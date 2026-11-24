@@ -7,6 +7,6 @@ export { Popover, PopoverAnchor, PopoverContent, PopoverItem, PopoverTrigger } f
 export { Select, type SelectOption } from "./Select";
 export { StepBar, StepForm, StepSection, useStepForm } from "./StepForm";
 export { PageHeader } from "./shell/PageHeader";
-export { Shell } from "./shell/Shell";
 export { Avatar, Card, Divider, Glass, Hint, Label, MonoLabel, Pill } from "./surfaces";
 export { TabPanel, Tabs, useTabsId, type TabDef } from "./Tabs";
+export { AddChip, CellInput, ParsedInput, PickChip, RowItem, RowTable, UploadZone } from "./editor";

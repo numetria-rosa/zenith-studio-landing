@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { GlassButton, PageHeader, PrimaryButton, Shell, ZIcon } from "@/components/zeen";
+import { GlassButton, PageHeader, PrimaryButton, ZIcon } from "@/components/zeen";
+import { Shell } from "@/components/zeen/shell/Shell";
 
 export const metadata = { title: "Zeen travel shell (development only)", robots: { index: false, follow: false } };
 

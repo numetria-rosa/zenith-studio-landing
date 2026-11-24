@@ -1746,6 +1746,9 @@ model WaAgency {
   promptRuns            WaPromptRun[]
   manualConnectRequests WaManualConnectRequest[]
   occasions             WaOccasion[]
+  unanswered            WaUnansweredQuestion[]
+  imports               WaImport[]
+  featureInterest       WaFeatureInterest[]
 
   @@index([status])
 }
@@ -1852,6 +1855,15 @@ enum WaKbDocumentKind {
   PDF
   DOCX
   CSV
+  TRIP // Zeen travel: one trip (see lib/zeen/kb)
+  INFO // Zeen travel: one general-info card (About, Hours, Payments...)
+  GROUP_PACKAGE // Zeen travel: a package with one price for the whole group
+}
+
+/// Zeen travel: a draft is saved as the owner types and is never used by the agent; LIVE is. Every Umrah document is LIVE.
+enum WaKbStatus {
+  DRAFT
+  LIVE
 }
 
 model WaKbDocument {
@@ -1861,7 +1873,8 @@ model WaKbDocument {
   title          String
   sourceFilename String?
   rawText        String // extracted/pasted text, chunked into WaKbChunk below. For PACKAGE and FAQ it is generated from `fields`.
-  fields         Json? // PACKAGE / FAQ only: the form values, so the owner can edit them again
+  fields         Json? // PACKAGE / FAQ / TRIP / INFO: the form values, so the owner can edit them again
+  status         WaKbStatus       @default(LIVE)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2345,3 +2358,74 @@ model OutreachContact {
 
   @@index([market])
 }
+
+/// Zeen travel: a customer question the agent could not answer from the knowledge base. Asks of the same question add to `count`.
+model WaUnansweredQuestion {
+  id           String    @id @default(cuid())
+  agencyId     String
+  question     String // the customer's wording (the first one seen)
+  key          String // the question lower-cased, punctuation removed: asks with the same key are counted together
+  count        Int       @default(1)
+  firstAskedAt DateTime  @default(now())
+  lastAskedAt  DateTime  @default(now())
+  /// OPEN until the owner saves it as an FAQ or info card (then SAVED, with `documentId`) or dismisses it.
+  status       String    @default("OPEN")
+  documentId   String?
+  resolvedAt   DateTime?
+
+  agency WaAgency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+
+  @@unique([agencyId, key])
+  @@index([agencyId, status, count])
+}
+
+/// Zeen travel: one spreadsheet import. Rows are reviewed before anything goes live.
+model WaImport {
+  id         String    @id @default(cuid())
+  agencyId   String
+  filename   String
+  /// REVIEW (waiting for the owner), DONE (applied) or CANCELLED.
+  status     String    @default("REVIEW")
+  createdAt  DateTime  @default(now())
+  appliedAt  DateTime?
+  addedCount Int       @default(0)
+
+  agency WaAgency      @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  rows   WaImportRow[]
+
+  @@index([agencyId, createdAt])
+}
+
+model WaImportRow {
+  id       String  @id @default(cuid())
+  importId String
+  /// trip, package, faq or info
+  kind     String
+  /// The row as a form-field object, the same shape the editor for that kind saves.
+  data     Json
+  /// Problems found in the row, shown in the review ("Missing price").
+  issues   Json?
+  /// The owner can untick a row in the review.
+  include  Boolean @default(true)
+
+  import WaImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+
+  @@index([importId])
+}
+
+/// Zeen travel: the "Would you use this?" vote on a feature that is coming soon. One current answer per agency and feature;
+/// Undo deletes it. The admin counts these and lists the agencies that said yes.
+model WaFeatureInterest {
+  id        String   @id @default(cuid())
+  agencyId  String
+  userId    String?
+  feature   String // website_import, pdf_import, pdf_attachments
+  answer    String // YES or NO
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  agency WaAgency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+
+  @@unique([agencyId, feature])
+}
+

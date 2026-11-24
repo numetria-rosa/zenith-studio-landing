@@ -3,6 +3,9 @@ import { chunkText } from "./chunk";
 import { embed, toVectorLiteral } from "./voyage";
 import { syncAgencyLive } from "../live";
 
+/** Kinds that are always embedded as one chunk (the Zeen travel kinds are labelled blocks too). */
+const WHOLE_KINDS = new Set<string>(["PACKAGE", "FAQ", "TRIP", "GROUP_PACKAGE", "INFO"]);
+
 export type IngestResult = { ok: true; chunkCount: number } | { ok: false; error: string };
 
 /** Chunks a document's rawText, embeds every chunk as "document" type
@@ -16,8 +19,8 @@ export async function ingestDocument(documentId: string): Promise<IngestResult> 
   const doc = await db.waKbDocument.findUnique({ where: { id: documentId }, select: { id: true, agencyId: true, rawText: true, kind: true } });
   if (!doc) return { ok: false, error: "not_found" };
 
-  // A package or FAQ is already one short, labelled block: keep it whole so a price never lands in a different chunk to its hotel.
-  const chunks = doc.kind === "PACKAGE" || doc.kind === "FAQ" ? [doc.rawText.trim()].filter(Boolean) : chunkText(doc.rawText);
+  // A package, FAQ, trip or info card is already one labelled block: keep it whole so a price never lands in a different chunk to its hotel.
+  const chunks = WHOLE_KINDS.has(doc.kind) ? [doc.rawText.trim()].filter(Boolean) : chunkText(doc.rawText);
   if (chunks.length === 0) return { ok: false, error: "no content to embed after chunking" };
 
   const result = await embed(chunks, "document");
