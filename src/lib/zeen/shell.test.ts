@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { firstName, greeting, initialOf, shellStatus, teamLine } from "./shell";
+import { firstName, greeting, initialOf, shellStatus, teamRole } from "./shell";
 
 describe("shellStatus", () => {
   const base = { status: "LIVE", agentPausedAt: null, connected: true };
-  it("is mint when live", () => expect(shellStatus(base)).toEqual({ color: "#3DDC97", text: "Zeen is live" }));
+  it("is mint when live", () => expect(shellStatus(base)).toEqual({ color: "#3DDC97", text: "{agent} is live" }));
   it("is ember when WhatsApp is not connected, even if live", () => expect(shellStatus({ ...base, connected: false }).color).toBe("#FF9BB0"));
-  it("is amber when the owner paused it", () => expect(shellStatus({ ...base, agentPausedAt: new Date() })).toEqual({ color: "#FFD27A", text: "Zeen is paused" }));
+  it("is amber when the owner paused it", () => expect(shellStatus({ ...base, agentPausedAt: new Date() })).toEqual({ color: "#FFD27A", text: "{agent} is paused" }));
   it("is amber while still onboarding", () => expect(shellStatus({ ...base, status: "ONBOARDING" }).text).toBe("Not live yet"));
 });
 
@@ -21,9 +21,9 @@ describe("names", () => {
     expect(firstName("  ")).toBe("there");
   });
   it("uses an upper-case initial", () => expect(initialOf("sarah")).toBe("S"));
-  it("describes the team", () => {
-    expect(teamLine("OWNER", 3)).toBe("Owner · 3 on team");
-    expect(teamLine("AGENT", 2)).toBe("Team member · 2 on team");
-    expect(teamLine("OWNER", 1)).toBe("Owner");
+  it("names the role", () => {
+    expect(teamRole("OWNER")).toBe("Owner");
+    expect(teamRole("AGENT")).toBe("Team member");
+    expect(teamRole(undefined)).toBe("Owner");
   });
 });

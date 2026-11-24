@@ -4,6 +4,14 @@
    The wording has not been reviewed by a native speaker yet. */
 export const UI_FR: Record<string, string> = {
   // ---- navigation and shell
+  "{greeting}, {name}": "{greeting}, {name}",
+  "Good morning": "Bonjour",
+  "Good afternoon": "Bon après-midi",
+  "Good evening": "Bonsoir",
+  "{who} · {n} on team": "{who} · {n} dans l'équipe",
+  "{n} need you": "{n} ont besoin de vous",
+  "{n} unanswered": "{n} sans réponse",
+  "Before Zeen goes live": "Avant la mise en ligne de Zeen",
   "Overview": "Vue d'ensemble",
   "Knowledge base": "Base de connaissances",
   "Occasions": "Occasions",

@@ -6,7 +6,7 @@ import { getOwnedAgency, getUsageSummary } from "@/lib/whatsapp-umrah/dashboard-
 import { countWaitingConversations } from "@/lib/whatsapp-umrah/handoff-alerts";
 import { needsTerms } from "@/lib/whatsapp-umrah/terms";
 import { asVertical } from "@/lib/whatsapp-umrah/vertical";
-import { initialOf, shellStatus, teamLine } from "@/lib/zeen/shell";
+import { initialOf, shellStatus, teamRole } from "@/lib/zeen/shell";
 import { TermsGate } from "./TermsGate";
 
 /* The Zeen travel app frame. Same agency, membership and usage data as the Umrah dashboard, scoped to the signed-in owner;
@@ -39,7 +39,7 @@ export default async function ZeenLayout({ children, params }: { children: React
         unanswered: 0, // wired to the Unanswered list in the knowledge-base step
         usage: { used: usage.used, cap: usage.cap },
         team: members.map((m) => ({ initial: initialOf(m.user.name, m.user.email) })),
-        me: { name: session.user.name || session.user.email || "Account", line: teamLine(mine?.role, members.length) },
+        me: { name: session.user.name || session.user.email || "Account", role: teamRole(mine?.role), teamSize: members.length },
       }}
     >
       {needsTerms(agency) ? <TermsGate agencyId={agencyId} /> : children}

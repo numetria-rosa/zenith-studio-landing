@@ -9,8 +9,8 @@ const EMBER = "#FF9BB0";
 /** The card under the agency name: mint when live, ember when WhatsApp is not connected, amber when paused or not live yet. */
 export function shellStatus(a: { status: string; agentPausedAt: Date | null; connected: boolean }): ShellStatus {
   if (!a.connected) return { color: EMBER, text: "WhatsApp not connected" };
-  if (a.agentPausedAt || a.status === "PAUSED") return { color: AMBER, text: "Zeen is paused" };
-  if (a.status === "LIVE") return { color: MINT, text: "Zeen is live" };
+  if (a.agentPausedAt || a.status === "PAUSED") return { color: AMBER, text: "{agent} is paused" };
+  if (a.status === "LIVE") return { color: MINT, text: "{agent} is live" };
   return { color: AMBER, text: "Not live yet" };
 }
 
@@ -25,8 +25,5 @@ export const initialOf = (name: string | null | undefined, email?: string | null
 /** The colours the design gives the stacked team avatars, in order. */
 export const AVATAR_COLORS = ["#9BDDFF", "#C7B0FF", "#FFD27A"] as const;
 
-/** "Owner · 3 on team" (or "Team member · 3 on team"; "Owner" alone when it is just them). */
-export function teamLine(role: "OWNER" | "AGENT" | string | undefined, count: number): string {
-  const who = role === "AGENT" ? "Team member" : "Owner";
-  return count > 1 ? `${who} · ${count} on team` : who;
-}
+/** The role label key for the team row ("Owner" or "Team member"); the Sidebar adds "· N on team" when there is more than one person. */
+export const teamRole = (role: "OWNER" | "AGENT" | string | undefined): "Owner" | "Team member" => (role === "AGENT" ? "Team member" : "Owner");

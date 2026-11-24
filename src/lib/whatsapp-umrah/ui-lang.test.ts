@@ -5,7 +5,7 @@ import { UI_FR } from "./ui-fr";
 import { fill, langFromAcceptLanguage, translate, uiLocale } from "./ui-lang";
 
 // Every t("English text") in the dashboard code must have a French entry, and a French entry must keep its {placeholders}.
-const ROOTS = ["src/app/(dashboard)/whatsapp-umrah", "src/components/wa"];
+const ROOTS = ["src/app/(dashboard)/whatsapp-umrah", "src/components/wa", "src/app/(dashboard)/zeen", "src/components/zeen"];
 const files: string[] = [];
 const walk = (dir: string) => {
   for (const name of readdirSync(dir)) {
