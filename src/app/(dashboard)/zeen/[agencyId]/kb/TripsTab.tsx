@@ -67,9 +67,9 @@ export function TripsTab({ agencyId, trips }: { agencyId: string; trips: TripCar
           <span className="absolute left-[13px] top-3 text-mist"><ZIcon name="search" size={17} /></span>
           <Input aria-label="Search trips" placeholder="Search trips, destinations, hotels" value={q} onChange={(e) => setQ(e.target.value)} className="h-10! pl-[38px]! text-[14px]!" />
         </div>
-        <Select aria-label="Destination" className="h-10! w-auto min-w-[170px] text-[13.5px]!" value={dest} onChange={setDest} options={[{ value: ALL, label: "All destinations" }, ...destinations.map((d) => ({ value: d, label: d }))]} />
-        <Select aria-label="Trip type" className="h-10! w-auto min-w-[150px] text-[13.5px]!" value={type} onChange={setType} options={[{ value: ALL, label: "All trip types" }, ...types.map((d) => ({ value: d, label: d }))]} />
-        <Select aria-label="Availability" className="h-10! w-auto min-w-[140px] text-[13.5px]!" value={avail} onChange={setAvail} options={AVAIL} />
+        <Select variant="pill" aria-label="Destination" value={dest} onChange={setDest} options={[{ value: ALL, label: "All destinations" }, ...destinations.map((d) => ({ value: d, label: d }))]} />
+        <Select variant="pill" aria-label="Trip type" value={type} onChange={setType} options={[{ value: ALL, label: "All trip types" }, ...types.map((d) => ({ value: d, label: d }))]} />
+        <Select variant="pill" aria-label="Availability" value={avail} onChange={setAvail} options={AVAIL} />
       </div>
       {shown.length === 0 ? (
         <p className="m-0 py-10 text-center text-[14px] text-mist">No trips match. Clear a filter or search for something else.</p>

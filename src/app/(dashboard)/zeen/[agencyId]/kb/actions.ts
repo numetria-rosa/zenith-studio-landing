@@ -6,9 +6,11 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getOwnedAgency } from "@/lib/whatsapp-umrah/dashboard-data";
 import { asVertical } from "@/lib/whatsapp-umrah/vertical";
+import { cleanFaq, faqToText } from "@/lib/zeen/kb/faq";
+import { cleanInfo, infoToText } from "@/lib/zeen/kb/info";
 import { cleanPackage, packageToText } from "@/lib/zeen/kb/package";
 import { cleanTrip, tripToText } from "@/lib/zeen/kb/trip";
-import { agencyCurrency, deleteDoc, saveDoc, type SaveResult } from "@/lib/zeen/kb/store";
+import { agencyCurrency, deleteDoc, resolveUnanswered, saveDoc, setFeatureInterest, type SaveResult } from "@/lib/zeen/kb/store";
 
 /* Server actions for the Zeen travel knowledge base. Each one first proves the signed-in user belongs to this travel agency;
    a document id from the browser is only ever used together with that agency. */
@@ -71,4 +73,73 @@ export async function deletePackageAction(agencyId: string, id: string): Promise
   const ok = await deleteDoc(agency.id, id, "GROUP_PACKAGE");
   refreshKb(agencyId);
   return ok;
+}
+
+/** Saves an FAQ. The question and the answer are needed. Going live from an unanswered question clears that question from the list. */
+export async function saveFaqAction(agencyId: string, id: string | null, input: unknown, publish: boolean, fromUnansweredId?: string | null): Promise<SaveResult> {
+  const { agency } = await requireAgency(agencyId);
+  const fields = cleanFaq(input);
+  if (!fields.question) return { ok: false, error: "Write the question first." };
+  if (publish && !fields.answer) return { ok: false, error: "Write the answer before it goes live." };
+  const scope = fields.scope === "only" && fields.only.length ? await db.waKbDocument.findMany({ where: { id: { in: fields.only }, agencyId: agency.id, kind: { in: ["TRIP", "GROUP_PACKAGE"] } }, select: { id: true, title: true } }) : [];
+  fields.only = scope.map((d) => d.id);
+  const result = await saveDoc({ agencyId: agency.id, kind: "FAQ", id, title: fields.question, fields, text: faqToText(fields, scope.map((d) => d.title)), status: publish ? "LIVE" : "DRAFT" });
+  if (result.ok && result.status === "LIVE" && fromUnansweredId) await resolveUnanswered(agency.id, fromUnansweredId, "SAVED", result.id);
+  if (result.ok) refreshKb(agencyId);
+  return result;
+}
+
+export async function deleteFaqAction(agencyId: string, id: string): Promise<boolean> {
+  const { agency } = await requireAgency(agencyId);
+  const ok = await deleteDoc(agency.id, id, "FAQ");
+  refreshKb(agencyId);
+  return ok;
+}
+
+/** Saves a general-info card. The title is needed; the review reminder counts from this save. */
+export async function saveInfoAction(agencyId: string, id: string | null, input: unknown, publish: boolean): Promise<SaveResult> {
+  const { agency } = await requireAgency(agencyId);
+  const fields = cleanInfo(input);
+  if (!fields.title) return { ok: false, error: "Give it a title first." };
+  if (publish && !fields.content) return { ok: false, error: "Write the content before it goes live." };
+  fields.reviewedAt = new Date().toISOString();
+  const result = await saveDoc({ agencyId: agency.id, kind: "INFO", id, title: fields.title, fields, text: infoToText(fields), status: publish ? "LIVE" : "DRAFT" });
+  if (result.ok) refreshKb(agencyId);
+  return result;
+}
+
+export async function deleteInfoAction(agencyId: string, id: string): Promise<boolean> {
+  const { agency } = await requireAgency(agencyId);
+  const ok = await deleteDoc(agency.id, id, "INFO");
+  refreshKb(agencyId);
+  return ok;
+}
+
+/** From the Unanswered list: the owner writes the answer once, and it becomes a live FAQ (or an info card) and leaves the list. */
+export async function answerUnansweredAction(agencyId: string, questionId: string, answer: string, as: "faq" | "info"): Promise<SaveResult> {
+  const { agency } = await requireAgency(agencyId);
+  const q = await db.waUnansweredQuestion.findFirst({ where: { id: questionId, agencyId: agency.id, status: "OPEN" } });
+  if (!q) return { ok: false, error: "That question has already been dealt with." };
+  const text = answer.trim();
+  if (!text) return { ok: false, error: "Write the answer first." };
+  const result = as === "faq" ? await saveFaqAction(agencyId, null, { ...cleanFaq({ question: q.question, answer: text }) }, true, q.id) : await saveInfoAction(agencyId, null, { type: "other", title: q.question, content: text, useWhen: q.question }, true);
+  if (result.ok && result.status === "LIVE" && as === "info") await resolveUnanswered(agency.id, q.id, "SAVED", result.id);
+  if (result.ok) refreshKb(agencyId);
+  return result;
+}
+
+export async function dismissUnansweredAction(agencyId: string, questionId: string): Promise<void> {
+  const { agency } = await requireAgency(agencyId);
+  await resolveUnanswered(agency.id, questionId, "DISMISSED");
+  refreshKb(agencyId);
+}
+
+const FEATURES = ["website_import", "pdf_import", "pdf_attachments"] as const;
+
+/** The "Would you use this?" vote on a coming-soon feature. `answer: null` takes the vote back. */
+export async function voteFeatureAction(agencyId: string, feature: string, answer: "YES" | "NO" | null): Promise<void> {
+  const { agency, userId } = await requireAgency(agencyId);
+  if (!(FEATURES as readonly string[]).includes(feature)) throw new Error("unknown_feature");
+  await setFeatureInterest(agency.id, userId, feature, answer);
+  refreshKb(agencyId);
 }

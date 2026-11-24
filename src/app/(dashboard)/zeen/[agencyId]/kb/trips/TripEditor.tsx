@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AddChip, Card, CellInput, Chip, Field, GlassButton, Hint, Input, MoneyInput, MonoLabel, PageHeader, ParsedInput, PickChip, Pill, PrimaryButton, RowItem, RowTable, Segmented, Select, StepForm, StepSection, Textarea, ToggleRow, UploadZone, ZIcon, cx, useStepForm, type StepDef } from "@/components/zeen";
 import { TripCover } from "@/components/zeen/kb/TripCover";
@@ -9,6 +10,8 @@ import { formatMoney, parseCount, parseMoney, symbolFor, type Currency } from "@
 import { ACCOMMODATION, AIRPORTS, BALANCE_DUE, BOARDS, BOOK_AT_LEAST, DURATION_STYLES, EXTRA_PER, FROM_PRICE_AS, PRICE_BASES, TRIP_TYPES, durationLabel, fromPrice, nextDeparture, nightsLabel, seatStatus, shortDay, tripAvailability, tripCoverage, tripPreview, tripStepsComplete, tripSummaryLine, type DurationStyle, type TripFields } from "@/lib/zeen/kb/trip";
 import { useDocEditor } from "@/components/zeen/useDocEditor";
 import { saveTripAction } from "../actions";
+import { ConfirmRemove } from "@/components/zeen/kb/parts";
+import { deleteTripAction } from "../actions";
 
 type Props = { agencyId: string; currency: Currency; initial: { id: string | null; status: "DRAFT" | "LIVE" | null; fields: TripFields }; faqs: { id: string; title: string }[]; infos: { id: string; title: string }[] };
 
@@ -28,6 +31,7 @@ const without = <T,>(list: T[], i: number) => list.filter((_, j) => j !== i);
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 export function TripEditor({ agencyId, currency, initial, faqs, infos }: Props) {
+  const router = useRouter();
   const [t, setT] = useState<TripFields>(initial.fields);
   const form = useStepForm(STEP_TITLES.map((title) => ({ id: title, title, complete: false })), 0);
   const upd = (patch: Partial<TripFields>) => setT((x) => ({ ...x, ...patch }));
@@ -111,11 +115,11 @@ export function TripEditor({ agencyId, currency, initial, faqs, infos }: Props) 
               <RowItem key={i} cols={HOTEL_COLS} removeLabel={`Remove hotel ${i + 1}`} onRemove={() => upd({ hotels: without(t.hotels, i) })}>
                 <CellInput aria-label="Hotel name" value={h.name} onChange={(e) => upd({ hotels: swap(t.hotels, i, { name: e.target.value }) })} />
                 <ParsedInput value={h.stars} format={(v) => (v ? `${v} ★` : "")} parse={(s) => { const n = parseCount(s.replace(/[^\d]/g, "").slice(0, 1)); return n && n >= 1 && n <= 5 ? n : null; }} onValue={(stars) => upd({ hotels: swap(t.hotels, i, { stars }) })}>
-                  {(p) => <CellInput aria-label="Stars" mono tone="amber" {...p} />}
+                  {(p) => <CellInput aria-label="Stars" tone="amber" {...p} />}
                 </ParsedInput>
                 <Select aria-label="Board" value={h.board} onChange={(board) => upd({ hotels: swap(t.hotels, i, { board }) })} options={opts(BOARDS, h.board)} />
                 <ParsedInput value={h.nights} format={(v) => (v === null ? "" : String(v))} parse={parseCount} onValue={(nights) => upd({ hotels: swap(t.hotels, i, { nights }) })}>
-                  {(p) => <CellInput aria-label="Nights at this hotel" mono inputMode="numeric" {...p} />}
+                  {(p) => <CellInput aria-label="Nights at this hotel" inputMode="numeric" {...p} />}
                 </ParsedInput>
               </RowItem>
             ))}
@@ -126,10 +130,10 @@ export function TripEditor({ agencyId, currency, initial, faqs, infos }: Props) 
               <RowItem key={i} cols={ROOM_COLS} removeLabel={`Remove room type ${i + 1}`} onRemove={() => upd({ rooms: without(t.rooms, i) })}>
                 <CellInput aria-label="Room" value={r.name} onChange={(e) => upd({ rooms: swap(t.rooms, i, { name: e.target.value }) })} />
                 <ParsedInput value={r.supplement} format={(v) => (v === null ? "" : v === 0 ? "Included" : `+ ${money(v)}`)} parse={(s) => (/^\s*incl/i.test(s) ? 0 : parseMoney(s.replace(/^\s*\+/, "")))} onValue={(supplement) => upd({ rooms: swap(t.rooms, i, { supplement }) })}>
-                  {(p) => <CellInput aria-label="Supplement per person" mono tone={r.supplement === 0 ? "mint" : "amber"} {...p} />}
+                  {(p) => <CellInput aria-label="Supplement per person" tone={r.supplement === 0 ? "mint" : "amber"} {...p} />}
                 </ParsedInput>
                 <ParsedInput value={r.sleeps} format={(v) => (v === null ? "" : String(v))} parse={parseCount} onValue={(sleeps) => upd({ rooms: swap(t.rooms, i, { sleeps }) })}>
-                  {(p) => <CellInput aria-label="Sleeps" mono inputMode="numeric" {...p} />}
+                  {(p) => <CellInput aria-label="Sleeps" inputMode="numeric" {...p} />}
                 </ParsedInput>
               </RowItem>
             ))}
@@ -166,10 +170,10 @@ export function TripEditor({ agencyId, currency, initial, faqs, infos }: Props) 
             {t.seasons.map((s, i) => (
               <RowItem key={i} cols={SEASON_COLS} removeLabel={`Remove season ${i + 1}`} onRemove={() => upd({ seasons: without(t.seasons, i) })}>
                 <CellInput aria-label="Season" value={s.name} onChange={(e) => upd({ seasons: swap(t.seasons, i, { name: e.target.value }) })} />
-                <CellInput aria-label="Dates" mono value={s.dates} onChange={(e) => upd({ seasons: swap(t.seasons, i, { dates: e.target.value }) })} />
+                <CellInput aria-label="Dates" value={s.dates} onChange={(e) => upd({ seasons: swap(t.seasons, i, { dates: e.target.value }) })} />
                 {(["adult", "child", "single"] as const).map((k) => (
                   <ParsedInput key={k} value={s[k]} format={money} parse={parseMoney} onValue={(v) => upd({ seasons: swap(t.seasons, i, { [k]: v }) })}>
-                    {(p) => <CellInput aria-label={k === "adult" ? "Adult price" : k === "child" ? "Child price" : "Single supplement"} mono tone={k === "adult" ? "mint" : "frost"} {...p} />}
+                    {(p) => <CellInput aria-label={k === "adult" ? "Adult price" : k === "child" ? "Child price" : "Single supplement"} tone={k === "adult" ? "mint" : "frost"} {...p} />}
                   </ParsedInput>
                 ))}
               </RowItem>
@@ -213,10 +217,10 @@ export function TripEditor({ agencyId, currency, initial, faqs, infos }: Props) 
                 const s = seatStatus(d.seats);
                 return (
                   <RowItem key={i} cols={DEPARTURE_COLS} removeLabel={`Remove departure ${i + 1}`} onRemove={() => upd({ departures: without(t.departures, i) })}>
-                    <CellInput aria-label="Departure date" mono placeholder="14 Jun 2027" value={d.date} onChange={(e) => upd({ departures: swap(t.departures, i, { date: e.target.value }) })} />
+                    <CellInput aria-label="Departure date" placeholder="14 Jun 2027" value={d.date} onChange={(e) => upd({ departures: swap(t.departures, i, { date: e.target.value }) })} />
                     <CellInput aria-label="Departs from" value={d.from} onChange={(e) => upd({ departures: swap(t.departures, i, { from: e.target.value }) })} />
                     <ParsedInput value={d.seats} format={(v) => (v === null ? "" : String(v))} parse={parseCount} onValue={(seats) => upd({ departures: swap(t.departures, i, { seats }) })}>
-                      {(p) => <CellInput aria-label="Seats left" mono inputMode="numeric" {...p} />}
+                      {(p) => <CellInput aria-label="Seats left" inputMode="numeric" {...p} />}
                     </ParsedInput>
                     <span><Pill color={s === "available" ? "#3DDC97" : s === "few" ? "#FFD27A" : "#FF9BB0"} dot>{s === "available" ? "Available" : s === "few" ? "Few left" : "Sold out"}</Pill></span>
                   </RowItem>
@@ -245,7 +249,7 @@ export function TripEditor({ agencyId, currency, initial, faqs, infos }: Props) 
               <RowItem key={i} cols={EXTRA_COLS} removeLabel={`Remove extra ${i + 1}`} onRemove={() => upd({ extras: without(t.extras, i) })}>
                 <CellInput aria-label="Extra" value={x.name} onChange={(e) => upd({ extras: swap(t.extras, i, { name: e.target.value }) })} />
                 <ParsedInput value={x.price} format={money} parse={parseMoney} onValue={(price) => upd({ extras: swap(t.extras, i, { price }) })}>
-                  {(p) => <CellInput aria-label="Price" mono tone="mint" {...p} />}
+                  {(p) => <CellInput aria-label="Price" tone="mint" {...p} />}
                 </ParsedInput>
                 <Select aria-label="Per" value={x.per} onChange={(per) => upd({ extras: swap(t.extras, i, { per }) })} options={opts(EXTRA_PER, x.per)} />
               </RowItem>
@@ -319,6 +323,11 @@ export function TripEditor({ agencyId, currency, initial, faqs, infos }: Props) 
           <Hint className="mt-3 text-center" aria-live="polite">
             {live ? "Changes go live when you save." : note?.kind === "saving" ? "Saving..." : note?.kind === "saved" ? "Draft saved. You can publish at any step; Zeen uses it as soon as it's live." : "Saved as you go. You can publish at any step; Zeen uses it as soon as it's live."}
           </Hint>
+          {id && (
+            <div className="mt-1 flex justify-center">
+              <ConfirmRemove title="Remove this trip?" description="Zeen will stop using it straight away. This cannot be undone." onConfirm={async () => { await deleteTripAction(agencyId, id); router.push(`/zeen/${agencyId}/kb?tab=trips`); router.refresh(); }} />
+            </div>
+          )}
         </div>
 
         <aside className="sticky top-5">

@@ -2032,6 +2032,8 @@ model WaMessage {
   metaBillable      Boolean            @default(false) // counted separately from ai_replies in usage metering
   flaggedAt         DateTime? // an AI reply the owner marked as wrong
   costEstimateCents Int?
+  /// Zeen travel: the knowledge-base documents (trip, package, FAQ, info) this AI reply was answered from, for "Answered from ..." and the use counts.
+  sourceDocIds      String[]           @default([])
 
   createdAt DateTime @default(now())
 
@@ -2368,6 +2370,8 @@ model WaUnansweredQuestion {
   count        Int       @default(1)
   firstAskedAt DateTime  @default(now())
   lastAskedAt  DateTime  @default(now())
+  /// Who asked it last (the customer display name), shown as "last 2h ago by Emma C."
+  lastAskedBy  String?
   /// OPEN until the owner saves it as an FAQ or info card (then SAVED, with `documentId`) or dismisses it.
   status       String    @default("OPEN")
   documentId   String?

@@ -5,6 +5,8 @@
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
+import { emptyFaq, faqToText, type FaqFields } from "../src/lib/zeen/kb/faq";
+import { defaultInfoTitle, emptyInfo, infoToText, STANDARD_INFO } from "../src/lib/zeen/kb/info";
 import { emptyPackage, packageToText, type PackageFields } from "../src/lib/zeen/kb/package";
 import { DEFAULT_INCLUDED, emptyTrip, tripToText, type TripFields } from "../src/lib/zeen/kb/trip";
 
@@ -74,6 +76,33 @@ const PACKAGES: { trip: string; live: boolean; fields: PackageFields }[] = [
   { trip: "Greek Islands Cruise", live: true, fields: pkg({ name: "Company Retreat, Santorini", group: "Group", adults: 12, rooms: "Rooms to be confirmed", total: 21600, deposit: 2000, travelWindow: "May – Jun 2027", extras: ["Meeting room", "Private transfers", "Group dinner"] }) },
 ];
 
+const FAQS: [string, string, string, string[]][] = [
+  ["Booking & payments", "How do I book?", "Choose a trip and date, pay the deposit, and our team confirms everything by email within one working day.", ["How can I reserve?", "What are the steps to book?"]],
+  ["Booking & payments", "How much is the deposit?", "The deposit is £200 per person, or 20% for trips over £3,000.", ["Do I pay everything now?"]],
+  ["Booking & payments", "Can I pay in instalments?", "Yes. After the deposit you can spread the balance monthly, as long as it's paid 8 weeks before departure.", ["Monthly payments?"]],
+  ["Cancellations & changes", "What is your cancellation policy?", "More than 8 weeks before departure you lose the deposit only. 8 to 4 weeks: 50%. Less than 4 weeks: no refund.", ["Can I get a refund?"]],
+  ["Cancellations & changes", "Can I change my dates?", "Yes, up to 8 weeks before departure for a £50 change fee per booking, subject to availability.", []],
+  ["Travel documents", "Do I need a visa?", "It depends on your passport and destination. Zeen tells you what our General info says for that country, and our team confirms.", ["Visa for Bali?", "Visa for Dubai?"]],
+  ["Travel documents", "How long must my passport be valid?", "At least 6 months after you return for most destinations.", []],
+  ["Flights & baggage", "Which airports do you fly from?", "London Heathrow, Gatwick, Manchester and Birmingham. Each trip lists its own airports.", ["Do you fly from Manchester?"]],
+  ["Flights & baggage", "How much luggage can I take?", "23kg checked bag and 7kg cabin bag per person on most of our flights.", []],
+  ["Protection & policies", "Is my holiday ATOL protected?", "Yes. All our flight packages are ATOL protected.", []],
+];
+const INFOS: Record<string, string> = {
+  about: "Family-run agency in Leeds since 2009. 3 travel consultants. Holidays, tours, cruises and Umrah.",
+  hours: "Mon–Fri 09:00–18:00, Sat 10:00–14:00. Office in Leeds city centre.",
+  payments: "Card, bank transfer and Klarna. No cash. Deposits by card only.",
+  protection: "All our flight packages are ATOL protected. We are ABTA members.",
+  visas: "UAE, Indonesia, USA (ESTA), Saudi Arabia, Maldives. Linked to official government pages.",
+};
+const UNANSWERED: [string, number, number, string][] = [
+  ["Do you include travel insurance?", 4, 2, "Emma C."],
+  ["Can I pay in instalments for the Maldives?", 3, 26, "Daniel"],
+  ["Is there a kids club at the Orlando hotel?", 2, 28, "Hughes"],
+  ["Do I need a visa for Bali with an Indian passport?", 2, 50, "Priya"],
+  ["Can we bring our dog on the ski trip?", 1, 74, "Lena F."],
+];
+
 async function main() {
   const user = await db.user.upsert({ where: { email: "sarah@bluewave-demo.test" }, update: {}, create: { email: "sarah@bluewave-demo.test", name: "Sarah Collins" } });
   const existing = await db.waAgency.findUnique({ where: { slug: "bluewave-travel-demo" } });
@@ -93,9 +122,21 @@ async function main() {
     const t = TRIPS.find((x) => x.name === k.trip);
     await db.waKbDocument.create({ data: { agencyId: agency.id, kind: "GROUP_PACKAGE", title: f.name, rawText: packageToText(f, "GBP", t ? { name: t.name, nights: t.nights } : null), fields: f as object, status: k.live ? "LIVE" : "DRAFT" } });
   }
+  for (const [category, question, answer, alts] of FAQS) {
+    const f: FaqFields = { ...emptyFaq(), question, answer, category, alts };
+    await db.waKbDocument.create({ data: { agencyId: agency.id, kind: "FAQ", title: question, rawText: faqToText(f), fields: f as object, status: "LIVE" } });
+  }
+  for (const type of STANDARD_INFO) {
+    if (!INFOS[type]) continue;
+    const f = { ...emptyInfo(type), title: defaultInfoTitle(type, agency.name, "GB"), content: INFOS[type]!, reviewedAt: new Date().toISOString() };
+    await db.waKbDocument.create({ data: { agencyId: agency.id, kind: "INFO", title: f.title, rawText: infoToText(f), fields: f as object, status: "LIVE" } });
+  }
+  for (const [question, count, hoursAgo, by] of UNANSWERED) {
+    await db.waUnansweredQuestion.create({ data: { agencyId: agency.id, question, key: question.toLowerCase().replace(/[^a-z0-9 ]/g, ""), count, lastAskedAt: new Date(Date.now() - hoursAgo * 3600_000), lastAskedBy: by } });
+  }
   const token = randomBytes(32).toString("hex");
   await db.session.create({ data: { sessionToken: token, userId: user.id, expires: new Date(Date.now() + 7 * 24 * 3600 * 1000) } });
-  console.log(`Seeded ${agency.name} (${agency.id}), ${TRIPS.length} trips, ${PACKAGES.length} packages.`);
+  console.log(`Seeded ${agency.name} (${agency.id}), ${TRIPS.length} trips, ${PACKAGES.length} packages, ${FAQS.length} FAQs, ${UNANSWERED.length} unanswered.`);
   console.log(`Open  http://localhost:3000/zeen/${agency.id}`);
   console.log(`Cookie  authjs.session-token=${token}`);
 }

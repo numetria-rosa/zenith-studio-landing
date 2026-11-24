@@ -17,7 +17,7 @@ export function Textarea({ className, rows = 3, ...props }: ComponentPropsWithou
   return <textarea rows={rows} className={cx(INPUT_CLASS, "h-auto! resize-y py-3 leading-[1.55]", className)} {...props} />;
 }
 
-/** A money field: the currency symbol sits inside the field and the number is mono. `size="lg"` is the big group-price field. */
+/** A money field: the currency symbol sits inside the field (the design sets the number in the sans font). `size="lg"` is the big group-price field. */
 export function MoneyInput({ symbol = "£", size = "md", className, ...props }: { symbol?: string; size?: "md" | "lg" } & Omit<ComponentPropsWithoutRef<"input">, "size">) {
   const lg = size === "lg";
   return (
@@ -25,7 +25,7 @@ export function MoneyInput({ symbol = "£", size = "md", className, ...props }: 
       <span className={cx("absolute text-mist", lg ? "left-4 top-[17px] text-[20px]" : "left-[14px] top-[13px]")} aria-hidden="true">
         {symbol}
       </span>
-      <Input inputMode="decimal" className={cx("font-mono", lg ? "h-[62px]! pl-9! text-[26px]! text-mint-text!" : "pl-[30px]!", className)} {...props} />
+      <Input inputMode="decimal" className={cx(lg ? "h-[62px]! pl-9! text-[26px]! text-mint-text!" : "pl-[30px]!", className)} {...props} />
     </div>
   );
 }

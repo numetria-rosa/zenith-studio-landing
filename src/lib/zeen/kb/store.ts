@@ -74,3 +74,34 @@ export async function editorContext(agencyId: string): Promise<{ currency: Curre
 
 /** Questions customers asked that Zeen could not answer and the owner has not dealt with yet (the badge on Unanswered and in the sidebar). */
 export const countOpenUnanswered = (agencyId: string) => db.waUnansweredQuestion.count({ where: { agencyId, status: "OPEN" } });
+
+/** How many AI replies each knowledge-base document was behind since a date: { documentId: count }. */
+export async function kbUseCounts(agencyId: string, since: Date): Promise<Record<string, number>> {
+  const rows = await db.$queryRaw<{ doc: string; n: bigint }[]>`
+    SELECT d AS doc, count(*)::bigint AS n
+    FROM "WaMessage" m, unnest(m."sourceDocIds") AS d
+    WHERE m."agencyId" = ${agencyId} AND m."sender"::text = 'AI' AND m."createdAt" >= ${since}
+    GROUP BY d`;
+  return Object.fromEntries(rows.map((r) => [r.doc, Number(r.n)]));
+}
+
+export const startOfMonth = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+
+/** Open unanswered questions, most asked first. */
+export const listOpenUnanswered = (agencyId: string) => db.waUnansweredQuestion.findMany({ where: { agencyId, status: "OPEN" }, orderBy: [{ count: "desc" }, { lastAskedAt: "desc" }], take: 200 });
+
+/** Marks an unanswered question as dealt with (saved as a FAQ or info card, or dismissed). Only this agency's own. */
+export async function resolveUnanswered(agencyId: string, id: string, status: "SAVED" | "DISMISSED", documentId?: string) {
+  return db.waUnansweredQuestion.updateMany({ where: { id, agencyId, status: "OPEN" }, data: { status, documentId: documentId ?? null, resolvedAt: new Date() } });
+}
+
+/** The "Would you use this?" vote: one current answer per agency and feature. `null` takes it back (Undo). */
+export async function setFeatureInterest(agencyId: string, userId: string, feature: string, answer: "YES" | "NO" | null) {
+  if (answer === null) return db.waFeatureInterest.deleteMany({ where: { agencyId, feature } });
+  return db.waFeatureInterest.upsert({ where: { agencyId_feature: { agencyId, feature } }, create: { agencyId, userId, feature, answer }, update: { answer, userId } });
+}
+
+export async function featureVotes(agencyId: string): Promise<Record<string, "YES" | "NO">> {
+  const rows = await db.waFeatureInterest.findMany({ where: { agencyId }, select: { feature: true, answer: true } });
+  return Object.fromEntries(rows.map((r) => [r.feature, r.answer === "YES" ? "YES" : "NO"]));
+}

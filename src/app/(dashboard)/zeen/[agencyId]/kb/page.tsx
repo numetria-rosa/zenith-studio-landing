@@ -1,11 +1,19 @@
 import { GlassButton, PageHeader, PrimaryButton, ZIcon } from "@/components/zeen";
-import { countDocs, countOpenUnanswered, agencyCurrency, listDocs } from "@/lib/zeen/kb/store";
+import { db } from "@/lib/db";
+import { agencyCurrency, countDocs, countOpenUnanswered, featureVotes, kbUseCounts, listDocs, listOpenUnanswered, startOfMonth } from "@/lib/zeen/kb/store";
 import { cleanTrip, fromPrice, nextDeparture, nightsLabel, shortDay, tripAvailability, tripSummaryLine } from "@/lib/zeen/kb/trip";
 import { formatMoney } from "@/lib/zeen/kb/money";
 import { asKbTab, type KbTab } from "@/lib/zeen/kb/tabs";
+import { cleanFaq } from "@/lib/zeen/kb/faq";
+import { INFO_TYPES, STANDARD_INFO, cleanInfo, defaultInfoTitle, emptyInfo, type InfoType } from "@/lib/zeen/kb/info";
 import { cleanPackage } from "@/lib/zeen/kb/package";
+import { timeAgo } from "@/lib/zeen/time";
 import { KbTabs } from "./KbTabs";
 import { PackagesTab, type PackageCardData } from "./PackagesTab";
+import { FaqsTab, type FaqRow } from "./FaqsTab";
+import { ImportTab, type ImportHistoryRow } from "./ImportTab";
+import { InfoTab, type InfoCard } from "./InfoTab";
+import { UnansweredTab, type UnansweredRow } from "./UnansweredTab";
 import { TripsTab, type TripCardData } from "./TripsTab";
 
 export const metadata = { title: "Knowledge base" };
@@ -47,6 +55,10 @@ export default async function KnowledgeBasePage({ params, searchParams }: { para
       <KbTabs agencyId={agencyId} tab={tab} counts={{ trips: counts.TRIP, packages: counts.GROUP_PACKAGE, faqs: counts.FAQ, info: counts.INFO, unanswered }}>
         {tab === "trips" && <TripsPanel agencyId={agencyId} />}
         {tab === "packages" && <PackagesPanel agencyId={agencyId} />}
+        {tab === "faqs" && <FaqsPanel agencyId={agencyId} />}
+        {tab === "info" && <InfoPanel agencyId={agencyId} />}
+        {tab === "unanswered" && <UnansweredPanel agencyId={agencyId} />}
+        {tab === "import" && <ImportPanel agencyId={agencyId} />}
       </KbTabs>
     </>
   );
@@ -83,4 +95,41 @@ async function PackagesPanel({ agencyId }: { agencyId: string }) {
     return { id: d.id, status: d.status, fields, trip: trips.find((t) => t.id === fields.tripRef) ?? null };
   });
   return <PackagesTab agencyId={agencyId} currency={currency} packages={packages} trips={trips} />;
+}
+
+async function FaqsPanel({ agencyId }: { agencyId: string }) {
+  const [docs, used] = await Promise.all([listDocs(agencyId, "FAQ"), kbUseCounts(agencyId, startOfMonth())]);
+  const faqs: FaqRow[] = docs.map((d) => ({ id: d.id, status: d.status, fields: cleanFaq(d.fields), used: used[d.id] ?? 0 }));
+  return <FaqsTab agencyId={agencyId} faqs={faqs} />;
+}
+
+/** The six standard cards first (empty until filled in), then any extra ones. A second card of a standard type shows as an extra. */
+async function InfoPanel({ agencyId }: { agencyId: string }) {
+  const [docs, agency] = await Promise.all([listDocs(agencyId, "INFO"), db.waAgency.findUnique({ where: { id: agencyId }, select: { name: true, country: true } })]);
+  const parsed = docs.map((d) => ({ doc: d, fields: cleanInfo(d.fields) }));
+  const used = new Set<string>();
+  const cards: InfoCard[] = STANDARD_INFO.map((type) => {
+    const hit = parsed.find((p) => p.fields.type === type);
+    if (hit) used.add(hit.doc.id);
+    return { key: type, id: hit?.doc.id ?? null, status: hit?.doc.status ?? null, type, fields: hit?.fields ?? emptyInfo(type), defaultTitle: defaultInfoTitle(type, agency?.name ?? "your agency", agency?.country ?? "GB") };
+  });
+  for (const p of parsed) if (!used.has(p.doc.id)) cards.push({ key: p.doc.id, id: p.doc.id, status: p.doc.status, type: (INFO_TYPES as readonly string[]).includes(p.fields.type) ? (p.fields.type as InfoType) : "other", fields: p.fields, defaultTitle: p.doc.title });
+  return <InfoTab agencyId={agencyId} cards={cards} />;
+}
+
+async function UnansweredPanel({ agencyId }: { agencyId: string }) {
+  const [open, answered] = await Promise.all([listOpenUnanswered(agencyId), db.waUnansweredQuestion.count({ where: { agencyId, status: "SAVED", resolvedAt: { gte: startOfMonth() } } })]);
+  const rows: UnansweredRow[] = open.map((q) => ({ id: q.id, question: q.question, count: q.count, ago: timeAgo(q.lastAskedAt), by: q.lastAskedBy }));
+  return <UnansweredTab agencyId={agencyId} rows={rows} answeredThisMonth={answered} />;
+}
+
+async function ImportPanel({ agencyId }: { agencyId: string }) {
+  const [votes, imports] = await Promise.all([featureVotes(agencyId), db.waImport.findMany({ where: { agencyId, status: { not: "CANCELLED" } }, orderBy: { createdAt: "desc" }, take: 20, include: { rows: { select: { kind: true, issues: true, include: true } } } })]);
+  const history: ImportHistoryRow[] = imports.map((i) => {
+    const n = (k: string) => i.rows.filter((r) => r.kind === k).length;
+    const parts = [["trip", "trip"], ["package", "package"], ["faq", "FAQ"], ["info", "info card"]].flatMap(([k, w]) => (n(k!) ? [`${n(k!)} ${w}${n(k!) === 1 ? "" : "s"}`] : []));
+    const need = i.rows.filter((r) => ((r.issues as string[] | null) ?? []).some((x) => x !== "Duplicate")).length;
+    return { id: i.id, filename: i.filename, summary: parts.join(" · ") || "Nothing", state: i.status === "REVIEW" ? { text: "Waiting for your review", tone: "amber" as const } : need ? { text: `${need} need checking`, tone: "amber" as const } : { text: "All checked", tone: "mint" as const }, ago: timeAgo(i.createdAt), reviewable: i.status === "REVIEW" };
+  });
+  return <ImportTab agencyId={agencyId} votes={votes} history={history} />;
 }

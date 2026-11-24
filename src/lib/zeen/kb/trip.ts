@@ -177,7 +177,7 @@ export function parseDay(text: string): Date | null {
 }
 
 /** "14 Jun" (no year), the way the cards show the next departure. */
-export const shortDay = (date: Date) => `${String(date.getUTCDate()).padStart(2, "0")} ${date.toLocaleString("en-GB", { month: "short", timeZone: "UTC" })}`;
+export const shortDay = (date: Date) => `${String(date.getUTCDate()).padStart(2, "0")} ${MONTHS[date.getUTCMonth()]!.replace(/^./, (c) => c.toUpperCase())}`;
 
 /** The soonest departure that is today or later and has seats, or null. */
 export function nextDeparture(t: TripFields, today = new Date()): { date: Date; from: string } | null {

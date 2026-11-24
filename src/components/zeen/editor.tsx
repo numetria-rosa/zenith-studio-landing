@@ -56,15 +56,15 @@ export function RowItem({ cols, children, onRemove, removeLabel }: { cols: strin
     <div className={cx("grid items-center gap-[10px] border-t border-[rgba(255,255,255,0.06)] py-2", cols)}>
       {children}
       <IconButton aria-label={removeLabel} onClick={onRemove}>
-        <ZIcon name="trash" size={15} />
+        <ZIcon name="x" size={14} />
       </IconButton>
     </div>
   );
 }
 
-/** A 40px input for a table cell. `tone` is the cell's text colour in the design (green for prices, amber for supplements). */
-export function CellInput({ mono = false, tone = "frost", className, ...props }: { mono?: boolean; tone?: "frost" | "mint" | "amber" } & ComponentPropsWithoutRef<"input">) {
-  return <Input className={cx("h-10! text-[14px]!", mono && "font-mono", tone === "mint" ? "text-mint-text!" : tone === "amber" ? "text-amber!" : "text-frost!", className)} {...props} />;
+/** A 40px input for a table cell. `tone` is the cell's text colour in the design (green for prices, amber for supplements). The design's "mono" cells render in the sans font (its `.in` rule overrides `.mono`), so they do here too. */
+export function CellInput({ tone = "frost", className, ...props }: { tone?: "frost" | "mint" | "amber" } & ComponentPropsWithoutRef<"input">) {
+  return <Input className={cx("h-10! text-[14px]!", tone === "mint" ? "text-mint-text!" : tone === "amber" ? "text-amber!" : "text-frost!", className)} {...props} />;
 }
 
 /** A text field that shows a formatted value (£1,090, 4 ★, Included) but lets you type freely: it keeps your text while the field has focus,

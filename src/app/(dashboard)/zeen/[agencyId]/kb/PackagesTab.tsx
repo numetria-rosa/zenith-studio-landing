@@ -37,7 +37,7 @@ export function PackagesTab({ agencyId, currency, packages, trips }: { agencyId:
             const on = pk.id === selId;
             const types = pk.trip?.fields.types.length ? pk.trip.fields.types : [GROUP_FALLBACK_TYPE[f.group]];
             return (
-              <button key={pk.id} type="button" onClick={() => setSelId(pk.id)} aria-pressed={on} aria-label={`Edit ${f.name}`} className={cx("block w-full cursor-pointer overflow-hidden rounded-[22px] border border-[rgba(255,255,255,0.09)] bg-card p-0 text-left text-frost shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan", on && "shadow-[0_0_0_2px_rgba(92,200,255,0.55),0_20px_50px_rgba(0,0,0,0.4)]")}>
+              <button key={pk.id} type="button" onClick={() => setSelId(pk.id)} aria-pressed={on} aria-label={`Edit ${f.name}`} className={cx("block w-full cursor-pointer overflow-hidden rounded-[22px] border border-[rgba(255,255,255,0.09)] bg-card p-0 text-left text-frost shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan", on && "shadow-[0_0_0_2px_rgba(92,200,255,0.55),0_20px_50px_rgba(0,0,0,0.4)]!")}>
                 <div className="relative box-border h-[72px] px-4 py-[14px]" style={{ background: tripGradient(types) }}>
                   <div className="absolute inset-0" style={{ backgroundImage: COVER_DOTS, backgroundSize: "14px 14px" }} />
                   <div className="relative flex items-center justify-between">
@@ -134,7 +134,7 @@ function QuickEdit({ agencyId, currency, pkg, trips }: { agencyId: string; curre
       </div>
       <Field className="mt-[14px]" label="Price for the whole group">
         {(id) => (
-          <ParsedInput value={f.total} format={(v) => (v === null ? "" : v.toLocaleString("en-GB"))} parse={parseMoney} onValue={(total) => upd({ total })}>
+          <ParsedInput value={f.total} format={(v) => (v === null ? "" : String(v))} parse={parseMoney} onValue={(total) => upd({ total })}>
             {(x) => <MoneyInput id={id} symbol={symbolFor(currency)} size="lg" className="h-[54px]! text-[22px]!" {...x} />}
           </ParsedInput>
         )}

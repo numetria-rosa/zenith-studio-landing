@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AddChip, Card, Chip, Field, GlassButton, Hint, Input, MoneyInput, MonoLabel, PageHeader, ParsedInput, Pill, PrimaryButton, Segmented, Select, StepForm, StepSection, Stepper, Textarea, ToggleRow, ZIcon, cx, useStepForm, type StepDef, type ZIconName } from "@/components/zeen";
 import { TripCover } from "@/components/zeen/kb/TripCover";
@@ -8,7 +9,8 @@ import { useDocEditor } from "@/components/zeen/useDocEditor";
 import { formatMoney, parseCount, parseMoney, symbolFor, type Currency } from "@/lib/zeen/kb/money";
 import { GROUPS, GROUP_COLOR, GROUP_HINT, ROOMS, SOLD_OUT, bookedSeparately, includedLabels, packageCoverage, packagePreview, packageStepsComplete, perPayingPerson, travellers, whoShort, whoText, type Group, type PackageFields } from "@/lib/zeen/kb/package";
 import { AIRPORTS, BALANCE_DUE, durationLabel, nightsLabel, type TripFields } from "@/lib/zeen/kb/trip";
-import { savePackageAction } from "../actions";
+import { ConfirmRemove } from "@/components/zeen/kb/parts";
+import { deletePackageAction, savePackageAction } from "../actions";
 
 type TripOption = { id: string; title: string; fields: TripFields };
 type Props = { agencyId: string; currency: Currency; initial: { id: string | null; status: "DRAFT" | "LIVE" | null; fields: PackageFields }; trips: TripOption[] };
@@ -22,6 +24,7 @@ const opts = <T extends string>(list: readonly T[], current?: string) => {
 const toWord = (n: number | null, noun: string) => (n === null ? "" : `${n} ${noun}`);
 
 export function PackageEditor({ agencyId, currency, initial, trips }: Props) {
+  const router = useRouter();
   const [p, setP] = useState<PackageFields>(initial.fields);
   const upd = (patch: Partial<PackageFields>) => setP((x) => ({ ...x, ...patch }));
   const form = useStepForm(STEP_TITLES.map((title) => ({ id: title, title, complete: false })), 0);
@@ -169,7 +172,7 @@ export function PackageEditor({ agencyId, currency, initial, trips }: Props) {
               )}
             </Field>
             <Field label="Balance due">{(fid) => <Select id={fid} value={p.balanceDue} onChange={(balanceDue) => upd({ balanceDue })} options={opts(BALANCE_DUE, p.balanceDue)} />}</Field>
-            <Field label="Price valid until">{(fid) => <Input id={fid} type="date" value={p.validUntil} onChange={(e) => upd({ validUntil: e.target.value })} className="font-mono" style={{ colorScheme: "dark" }} />}</Field>
+            <Field label="Price valid until">{(fid) => <Input id={fid} type="date" value={p.validUntil} onChange={(e) => upd({ validUntil: e.target.value })} style={{ colorScheme: "dark" }} />}</Field>
           </div>
           <div className="mt-[10px]">
             <ToggleRow box="content" title="Show it as a deal" description="Zeen mentions the saving vs. booking separately" checked={p.showAsDeal} onChange={(showAsDeal) => upd({ showAsDeal })} />
@@ -189,7 +192,7 @@ export function PackageEditor({ agencyId, currency, initial, trips }: Props) {
             <div className="mt-4">
               {p.dates.map((d, i) => (
                 <div key={i} className="mb-2 flex items-center gap-[10px]">
-                  <Input aria-label={`Departure date ${i + 1}`} placeholder="14 Jun 2027" className="h-10! font-mono text-[14px]!" value={d} onChange={(e) => upd({ dates: p.dates.map((x, j) => (j === i ? e.target.value : x)) })} />
+                  <Input aria-label={`Departure date ${i + 1}`} placeholder="14 Jun 2027" className="h-10! text-[14px]!" value={d} onChange={(e) => upd({ dates: p.dates.map((x, j) => (j === i ? e.target.value : x)) })} />
                   <button type="button" aria-label={`Remove date ${i + 1}`} onClick={() => upd({ dates: p.dates.filter((_, j) => j !== i) })} className="cursor-pointer text-dim hover:text-frost"><ZIcon name="trash" size={15} /></button>
                 </div>
               ))}
@@ -281,6 +284,11 @@ export function PackageEditor({ agencyId, currency, initial, trips }: Props) {
           <Hint className="mt-3 text-center" aria-live="polite">
             {live ? "Changes go live when you save." : note?.kind === "saving" ? "Saving..." : note?.kind === "saved" ? "Draft saved. You can publish at any step; Zeen uses it as soon as it's live." : "Saved as you go. You can publish at any step; Zeen uses it as soon as it's live."}
           </Hint>
+          {id && (
+            <div className="mt-1 flex justify-center">
+              <ConfirmRemove title="Remove this package?" description="Zeen will stop using it straight away. This cannot be undone." onConfirm={async () => { await deletePackageAction(agencyId, id); router.push(`/zeen/${agencyId}/kb?tab=packages`); router.refresh(); }} />
+            </div>
+          )}
         </div>
 
         <aside className="sticky top-5">
