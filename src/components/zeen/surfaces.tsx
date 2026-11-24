@@ -41,3 +41,12 @@ export function Hint({ className = "", ...rest }: ComponentPropsWithoutRef<"div"
 export function Divider({ className = "" }: { className?: string }) {
   return <div className={cx("h-px bg-[rgba(255,255,255,0.07)]", className)} role="separator" />;
 }
+
+/** `.tile` as an avatar: a round initial (or glyph) on a colour. Pass the background in `style` (a colour or gradient). */
+export function Avatar({ size = 28, className = "", style, children }: { size?: number; className?: string; style?: CSSProperties; children?: ReactNode }) {
+  return (
+    <span className={cx("inline-flex shrink-0 items-center justify-center font-bold text-void", className)} style={{ width: size, height: size, borderRadius: size / 2, ...style }}>
+      {children}
+    </span>
+  );
+}

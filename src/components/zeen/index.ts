@@ -6,5 +6,7 @@ export { cx, formatAmount, parseAmount, type ChipState, type StepDef } from "./l
 export { Popover, PopoverAnchor, PopoverContent, PopoverItem, PopoverTrigger } from "./Popover";
 export { Select, type SelectOption } from "./Select";
 export { StepBar, StepForm, StepSection, useStepForm } from "./StepForm";
-export { Card, Divider, Glass, Hint, Label, MonoLabel, Pill } from "./surfaces";
+export { PageHeader } from "./shell/PageHeader";
+export { Shell } from "./shell/Shell";
+export { Avatar, Card, Divider, Glass, Hint, Label, MonoLabel, Pill } from "./surfaces";
 export { TabPanel, Tabs, useTabsId, type TabDef } from "./Tabs";
