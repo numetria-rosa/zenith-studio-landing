@@ -3,7 +3,9 @@ import { countDocs, countOpenUnanswered, agencyCurrency, listDocs } from "@/lib/
 import { cleanTrip, fromPrice, nextDeparture, nightsLabel, shortDay, tripAvailability, tripSummaryLine } from "@/lib/zeen/kb/trip";
 import { formatMoney } from "@/lib/zeen/kb/money";
 import { asKbTab, type KbTab } from "@/lib/zeen/kb/tabs";
+import { cleanPackage } from "@/lib/zeen/kb/package";
 import { KbTabs } from "./KbTabs";
+import { PackagesTab, type PackageCardData } from "./PackagesTab";
 import { TripsTab, type TripCardData } from "./TripsTab";
 
 export const metadata = { title: "Knowledge base" };
@@ -44,6 +46,7 @@ export default async function KnowledgeBasePage({ params, searchParams }: { para
       />
       <KbTabs agencyId={agencyId} tab={tab} counts={{ trips: counts.TRIP, packages: counts.GROUP_PACKAGE, faqs: counts.FAQ, info: counts.INFO, unanswered }}>
         {tab === "trips" && <TripsPanel agencyId={agencyId} />}
+        {tab === "packages" && <PackagesPanel agencyId={agencyId} />}
       </KbTabs>
     </>
   );
@@ -70,4 +73,14 @@ async function TripsPanel({ agencyId }: { agencyId: string }) {
     };
   });
   return <TripsTab agencyId={agencyId} trips={trips} />;
+}
+
+async function PackagesPanel({ agencyId }: { agencyId: string }) {
+  const [docs, tripDocs, currency] = await Promise.all([listDocs(agencyId, "GROUP_PACKAGE"), listDocs(agencyId, "TRIP"), agencyCurrency(agencyId)]);
+  const trips = tripDocs.map((d) => ({ id: d.id, title: d.title, fields: cleanTrip(d.fields) }));
+  const packages: PackageCardData[] = docs.map((d) => {
+    const fields = cleanPackage(d.fields);
+    return { id: d.id, status: d.status, fields, trip: trips.find((t) => t.id === fields.tripRef) ?? null };
+  });
+  return <PackagesTab agencyId={agencyId} currency={currency} packages={packages} trips={trips} />;
 }

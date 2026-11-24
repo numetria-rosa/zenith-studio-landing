@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getOwnedAgency } from "@/lib/whatsapp-umrah/dashboard-data";
 import { asVertical } from "@/lib/whatsapp-umrah/vertical";
+import { cleanPackage, packageToText } from "@/lib/zeen/kb/package";
 import { cleanTrip, tripToText } from "@/lib/zeen/kb/trip";
 import { agencyCurrency, deleteDoc, saveDoc, type SaveResult } from "@/lib/zeen/kb/store";
 
@@ -47,6 +48,27 @@ export async function saveTripAction(agencyId: string, id: string | null, input:
 export async function deleteTripAction(agencyId: string, id: string): Promise<boolean> {
   const { agency } = await requireAgency(agencyId);
   const ok = await deleteDoc(agency.id, id, "TRIP");
+  refreshKb(agencyId);
+  return ok;
+}
+
+/** Saves a package. Only the name is needed. The trip it is based on must belong to this agency. */
+export async function savePackageAction(agencyId: string, id: string | null, input: unknown, publish: boolean): Promise<SaveResult> {
+  const { agency } = await requireAgency(agencyId);
+  const fields = cleanPackage(input);
+  if (!fields.name) return { ok: false, error: "Give the package a name first." };
+  const trip = fields.tripRef ? await db.waKbDocument.findFirst({ where: { id: fields.tripRef, agencyId: agency.id, kind: "TRIP" }, select: { id: true, title: true, fields: true } }) : null;
+  fields.tripRef = trip?.id ?? null;
+  const tripFields = trip ? cleanTrip(trip.fields) : null;
+  const text = packageToText(fields, await agencyCurrency(agency.id), trip ? { name: trip.title, nights: tripFields?.nights ?? null } : null);
+  const result = await saveDoc({ agencyId: agency.id, kind: "GROUP_PACKAGE", id, title: fields.name, fields, text, status: publish ? "LIVE" : "DRAFT" });
+  if (result.ok) refreshKb(agencyId);
+  return result;
+}
+
+export async function deletePackageAction(agencyId: string, id: string): Promise<boolean> {
+  const { agency } = await requireAgency(agencyId);
+  const ok = await deleteDoc(agency.id, id, "GROUP_PACKAGE");
   refreshKb(agencyId);
   return ok;
 }

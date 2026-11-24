@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { AddChip, Card, CellInput, Chip, Field, GlassButton, Hint, Input, MoneyInput, MonoLabel, PageHeader, ParsedInput, PickChip, Pill, PrimaryButton, RowItem, RowTable, Segmented, Select, StepForm, StepSection, Textarea, ToggleRow, UploadZone, ZIcon, cx, useStepForm, type StepDef } from "@/components/zeen";
 import { TripCover } from "@/components/zeen/kb/TripCover";
 import { nextChipState } from "@/components/zeen/logic";
 import { formatMoney, parseCount, parseMoney, symbolFor, type Currency } from "@/lib/zeen/kb/money";
 import { ACCOMMODATION, AIRPORTS, BALANCE_DUE, BOARDS, BOOK_AT_LEAST, DURATION_STYLES, EXTRA_PER, FROM_PRICE_AS, PRICE_BASES, TRIP_TYPES, durationLabel, fromPrice, nextDeparture, nightsLabel, seatStatus, shortDay, tripAvailability, tripCoverage, tripPreview, tripStepsComplete, tripSummaryLine, type DurationStyle, type TripFields } from "@/lib/zeen/kb/trip";
+import { useDocEditor } from "@/components/zeen/useDocEditor";
 import { saveTripAction } from "../actions";
 
 type Props = { agencyId: string; currency: Currency; initial: { id: string | null; status: "DRAFT" | "LIVE" | null; fields: TripFields }; faqs: { id: string; title: string }[]; infos: { id: string; title: string }[] };
@@ -28,55 +28,28 @@ const without = <T,>(list: T[], i: number) => list.filter((_, j) => j !== i);
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 export function TripEditor({ agencyId, currency, initial, faqs, infos }: Props) {
-  const router = useRouter();
   const [t, setT] = useState<TripFields>(initial.fields);
-  const [id, setId] = useState(initial.id);
-  const status = initial.status;
-  const [busy, setBusy] = useState<"draft" | "publish" | null>(null);
-  const [note, setNote] = useState<{ kind: "saved" | "saving" | "error"; text: string } | null>(null);
   const form = useStepForm(STEP_TITLES.map((title) => ({ id: title, title, complete: false })), 0);
   const upd = (patch: Partial<TripFields>) => setT((x) => ({ ...x, ...patch }));
   const sym = symbolFor(currency);
   const money = (n: number | null) => (n === null ? "" : formatMoney(n, currency));
-
   const steps: StepDef[] = STEP_TITLES.map((title, i) => ({ id: title, title, complete: tripStepsComplete(t)[i] ?? false }));
-
-  /* Drafts save as you type (a live trip only changes when you save it on purpose). */
-  const last = useRef(JSON.stringify(initial.fields));
-  useEffect(() => {
-    if (status === "LIVE" || !t.name.trim() || JSON.stringify(t) === last.current) return;
-    const snapshot = JSON.stringify(t);
-    const timer = setTimeout(async () => {
-      setNote({ kind: "saving", text: "Saving..." });
-      const r = await saveTripAction(agencyId, id, t, false);
-      if (!r.ok) return setNote({ kind: "error", text: r.error });
-      last.current = snapshot;
-      if (!id) {
-        setId(r.id);
-        window.history.replaceState(null, "", `/zeen/${agencyId}/kb/trips/${r.id}/edit`);
-      }
-      setNote({ kind: "saved", text: "Draft saved" });
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, [t, status, agencyId, id]);
-
-  async function save(publish: boolean) {
-    setBusy(publish ? "publish" : "draft");
-    setNote(null);
-    const r = await saveTripAction(agencyId, id, t, publish);
-    setBusy(null);
-    if (!r.ok) return setNote({ kind: "error", text: r.error });
-    if (r.warning) return setNote({ kind: "error", text: r.warning });
-    router.push(`/zeen/${agencyId}/kb?tab=trips`);
-    router.refresh();
-  }
+  const { id, busy, note, live, saveNow } = useDocEditor({
+    value: t,
+    initialId: initial.id,
+    initialStatus: initial.status,
+    canSave: t.name.trim().length > 0,
+    save: (docId, value, publish) => saveTripAction(agencyId, docId, value, publish),
+    editPath: (docId) => `/zeen/${agencyId}/kb/trips/${docId}/edit`,
+    doneHref: `/zeen/${agencyId}/kb?tab=trips`,
+  });
+  const save = (publish: boolean) => saveNow(publish);
 
   const coverage = tripCoverage(t);
   const doneCount = coverage.filter((c) => c.done).length;
   const from = fromPrice(t);
   const next = nextDeparture(t);
   const preview = tripPreview(t, currency);
-  const live = status === "LIVE";
   const included = t.included.filter((x) => x.state === "included").length;
   const excluded = t.included.filter((x) => x.state === "excluded").length;
   const [adding, setAdding] = useState(false);

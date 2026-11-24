@@ -5,6 +5,7 @@
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
+import { emptyPackage, packageToText, type PackageFields } from "../src/lib/zeen/kb/package";
 import { DEFAULT_INCLUDED, emptyTrip, tripToText, type TripFields } from "../src/lib/zeen/kb/trip";
 
 // .env.local holds the branch URL (the last DATABASE_URL line wins), and it must beat whatever .env or the shell already set.
@@ -61,6 +62,18 @@ const TRIPS: TripFields[] = [
   }),
 ];
 
+const pkg = (p: Partial<PackageFields> & { extras: string[] }): PackageFields => {
+  const { extras, ...rest } = p;
+  return { ...emptyPackage(), ...rest, included: extras.map((label) => ({ label, on: true })) };
+};
+const PACKAGES: { trip: string; live: boolean; fields: PackageFields }[] = [
+  { trip: "Bali Escape", live: true, fields: pkg({ name: "Bali Honeymoon for Two", group: "Couple", adults: 2, rooms: "1 double room (sleeps 2)", total: 2780, deposit: 400, travelWindow: "Apr – Oct 2027", capacity: 10, extras: ["Beach villa", "Sunset dinner", "Spa for two"] }) },
+  { trip: "Orlando Parks", live: true, fields: pkg({ name: "Orlando Family Fun", group: "Family", adults: 2, children: 2, rooms: "1 family room (sleeps 4)", total: 4380, deposit: 400, travelWindow: "Jul – Aug 2027", capacity: 10, adjustForExtra: true, extraAdult: 1300, extraChild: 890, extraInfant: 150, notIncluded: "Meals, fuel, theme-park parking", extras: ["4-park tickets", "Car hire", "Family room"] }) },
+  { trip: "Val Thorens Ski Week", live: true, fields: pkg({ name: "Ski Week for 6 Friends", group: "Friends", adults: 6, rooms: "Shared chalet", total: 6420, deposit: 600, travelWindow: "Jan – Mar 2027", extras: ["Private chalet", "Lift passes", "Ski hire"] }) },
+  { trip: "Dubai City & Desert", live: false, fields: pkg({ name: "Dubai Family Break", group: "Family", adults: 2, children: 1, infants: 1, rooms: "1 family room (sleeps 4)", total: 2490, travelWindow: "Oct – Apr", extras: ["Desert safari", "Aquarium tickets"] }) },
+  { trip: "Greek Islands Cruise", live: true, fields: pkg({ name: "Company Retreat, Santorini", group: "Group", adults: 12, rooms: "Rooms to be confirmed", total: 21600, deposit: 2000, travelWindow: "May – Jun 2027", extras: ["Meeting room", "Private transfers", "Group dinner"] }) },
+];
+
 async function main() {
   const user = await db.user.upsert({ where: { email: "sarah@bluewave-demo.test" }, update: {}, create: { email: "sarah@bluewave-demo.test", name: "Sarah Collins" } });
   const existing = await db.waAgency.findUnique({ where: { slug: "bluewave-travel-demo" } });
@@ -73,10 +86,16 @@ async function main() {
       agentSettings: { create: { agentName: "Zeen" } },
     },
   });
-  for (const t of TRIPS) await db.waKbDocument.create({ data: { agencyId: agency.id, kind: "TRIP", title: t.name, rawText: tripToText(t), fields: t as object, status: "LIVE" } });
+  const tripIds = new Map<string, string>();
+  for (const t of TRIPS) tripIds.set(t.name, (await db.waKbDocument.create({ data: { agencyId: agency.id, kind: "TRIP", title: t.name, rawText: tripToText(t), fields: t as object, status: "LIVE" } })).id);
+  for (const k of PACKAGES) {
+    const f = { ...k.fields, tripRef: tripIds.get(k.trip) ?? null };
+    const t = TRIPS.find((x) => x.name === k.trip);
+    await db.waKbDocument.create({ data: { agencyId: agency.id, kind: "GROUP_PACKAGE", title: f.name, rawText: packageToText(f, "GBP", t ? { name: t.name, nights: t.nights } : null), fields: f as object, status: k.live ? "LIVE" : "DRAFT" } });
+  }
   const token = randomBytes(32).toString("hex");
   await db.session.create({ data: { sessionToken: token, userId: user.id, expires: new Date(Date.now() + 7 * 24 * 3600 * 1000) } });
-  console.log(`Seeded ${agency.name} (${agency.id}), ${TRIPS.length} trips.`);
+  console.log(`Seeded ${agency.name} (${agency.id}), ${TRIPS.length} trips, ${PACKAGES.length} packages.`);
   console.log(`Open  http://localhost:3000/zeen/${agency.id}`);
   console.log(`Cookie  authjs.session-token=${token}`);
 }

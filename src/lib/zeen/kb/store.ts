@@ -11,7 +11,7 @@ import type { Currency } from "./money";
 export type KbDoc<F = unknown> = { id: string; kind: WaKbDocumentKind; title: string; status: WaKbStatus; fields: F; updatedAt: Date };
 
 export async function listDocs<F = unknown>(agencyId: string, kind: WaKbDocumentKind): Promise<KbDoc<F>[]> {
-  const rows = await db.waKbDocument.findMany({ where: { agencyId, kind }, orderBy: { updatedAt: "desc" }, select: { id: true, kind: true, title: true, status: true, fields: true, updatedAt: true } });
+  const rows = await db.waKbDocument.findMany({ where: { agencyId, kind }, orderBy: { createdAt: "asc" }, select: { id: true, kind: true, title: true, status: true, fields: true, updatedAt: true } });
   return rows.map((r) => ({ ...r, fields: r.fields as F }));
 }
 

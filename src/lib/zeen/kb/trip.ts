@@ -322,14 +322,19 @@ export function tripToText(t: TripFields, currency: Currency = "GBP", refs: { ca
 
 const FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+/** The first month named in a date text ("1 Apr – 30 Jun" gives April), or null. */
+export function tripPreviewMonth(text: string): string | null {
+  const i = MONTHS.findIndex((m) => text.toLowerCase().includes(m));
+  return i >= 0 ? FULL_MONTHS[i]! : null;
+}
+
 export type TripPreview = { question: string; answer: string; bold: string | null };
 
 /** An example question and the answer Zeen could give, built from what has been entered so far. `bold` is the price part to highlight. */
 export function tripPreview(t: TripFields, currency: Currency = "GBP", today = new Date()): TripPreview {
   const place = t.name.trim().split(/\s+/)[0] || "this trip";
   const priced = t.seasons.find((s) => s.adult !== null);
-  const monthIdx = priced ? MONTHS.findIndex((m) => priced.dates.toLowerCase().includes(m)) : -1;
-  const month = monthIdx >= 0 ? FULL_MONTHS[monthIdx]! : null;
+  const month = priced ? tripPreviewMonth(priced.dates) : null;
   const question = `Any ${place} deals${month ? ` in ${month}` : ""} for 2?`;
   if (!t.name.trim() || !priced || priced.adult === null) return { question, answer: "I'll check the price with the team and come back to you.", bold: null };
   const bold = `${formatMoney(priced.adult, currency)} per person`;
