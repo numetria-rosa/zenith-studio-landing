@@ -19,6 +19,7 @@ const ITEMS: NavItem[] = [
   { href: "/admin/outreach-funnel", label: "Outreach funnel", icon: "flag" },
   { href: "/admin/demo-visits", label: "Demo visits", icon: "flag" },
   { href: "/admin/whatsapp-umrah", label: "WhatsApp Umrah", icon: "chat" },
+  { href: "/admin/zeen-interest", label: "Zeen interest", icon: "flag" },
   { href: "/admin/audits", label: "Audits", icon: "clipboard" as IconName },
   { href: "/admin/proposals", label: "Proposals", icon: "file" as IconName },
   { href: "/admin/tasks", label: "Tasks", icon: "check" },
