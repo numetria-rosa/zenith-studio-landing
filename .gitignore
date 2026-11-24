@@ -67,3 +67,6 @@ __pycache__/
 /leads/
 /doc-chaser-test-kit/
 /YOUR-PASSWORD.txt
+
+# Zeen travel design handoff: the 15 MB of reference screenshots stay local (the originals are in whatsapp-agent-handoff/)
+design-handoff/zeen-travel/reference/screenshots/

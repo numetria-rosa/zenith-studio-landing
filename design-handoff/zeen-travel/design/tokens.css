@@ -1,0 +1,33 @@
+/* Obsidian tokens for the WhatsApp AI Agent client app.
+   Every value is taken from reference/source/*.dc.html. Don't round or "improve" them. */
+@theme {
+  --color-void: #05060A;        /* page background, never #000 */
+  --color-sidebar: #07080D;     /* sidebar background */
+  --color-card: #0B0C12;        /* cards */
+  --color-popover: #0E0F16;     /* menus, dropdowns */
+  --color-bubble: #161821;      /* customer chat bubble */
+
+  --color-frost: #F5F6F8;       /* primary text */
+  --color-soft: #C9CCD4;        /* body text, secondary buttons */
+  --color-mist: #A9AEBA;        /* secondary text */
+  --color-dim: #7D8392;         /* labels, captions, mono */
+
+  --color-cyan: #5CC8FF;   --color-cyan-text: #9BDDFF;   /* nav active, focus, glow */
+  --color-mint: #3DDC97;   --color-mint-text: #7FF0BD;   /* primary button, Sara/AI, success, Won */
+  --color-amber: #FFD27A;                                /* needs you, warnings, Handed off */
+  --color-ember: #FF5C7A;  --color-ember-text: #FF9BB0;  /* Hot, delete */
+  --color-violet: #8B5CF6; --color-violet-text: #C7B0FF; /* Qualified, team/human, test mode */
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+/* Recipes (copy exactly) */
+/* card:   bg #0B0C12; border 1px rgba(255,255,255,.09); radius 22px; inset 0 1px 0 rgba(255,255,255,.05) */
+/* glass:  bg rgba(255,255,255,.035); border 1px rgba(255,255,255,.10); inset 0 1px 0 rgba(255,255,255,.08) */
+/* input:  h 46px; radius 14px; border 1px rgba(255,255,255,.12); bg rgba(255,255,255,.04); focus border rgba(92,200,255,.6) + 0 0 0 3px rgba(92,200,255,.15) */
+/* primary button: h 42px; radius 999px; bg #3DDC97; text #05060A 14.5px/600; shadow 0 0 24px rgba(61,220,151,.22) */
+/* secondary button: h 40px; radius 999px; glass; text #C9CCD4 14px */
+/* label: Geist Mono 11.5px; letter-spacing .16em; uppercase; #7D8392 */
+/* pill: h 24px; radius 999px; Geist Mono 11px; .06em; uppercase; bg <color>1A; border <color>55; text <color>; 6px dot */
+/* toggle: 44x26, radius 13; off bg rgba(255,255,255,.06) knob #7D8392; on border rgba(61,220,151,.6) bg rgba(61,220,151,.30) knob #7FF0BD */
+/* nav active: bg rgba(92,200,255,.10) + inset 0 0 0 1px rgba(92,200,255,.30) */
