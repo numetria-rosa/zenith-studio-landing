@@ -21,10 +21,10 @@ export type QueueQuestion = { id: string; question: string; count: number };
 
 export type QueueItem = { key: string; kind: QueueKind; title: string; detail: string; action: string; href: string };
 
-export const QUEUE_META: Record<QueueKind, { label: string; color: string; icon: "flame" | "userCheck" | "doc" | "help" | "clock"; action: string }> = {
+export const QUEUE_META: Record<QueueKind, { label: string; color: string; icon: "flame" | "userCheck" | "quote" | "help" | "clock"; action: string }> = {
   hot: { label: "Hot lead", color: "#FF9BB0", icon: "flame", action: "Send quote" },
   person: { label: "Wants a person", color: "#FFD27A", icon: "userCheck", action: "Reply" },
-  expiring: { label: "Quote expires today", color: "#5CC8FF", icon: "doc", action: "Follow up" },
+  expiring: { label: "Quote expires today", color: "#5CC8FF", icon: "quote", action: "Follow up" },
   unanswered: { label: "Zeen couldn't answer", color: "#C7B0FF", icon: "help", action: "Add answer" },
   quiet: { label: "Gone quiet", color: "#A9AEBA", icon: "clock", action: "Nudge" },
 };

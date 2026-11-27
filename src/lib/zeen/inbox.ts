@@ -37,3 +37,6 @@ export function startingTab(list: (TabInput & { id: string })[], meId: string, a
   const counts = tabCounts(list, meId);
   return counts.needs ? "needs" : counts.mine ? "mine" : "zeen";
 }
+
+/** Splits a message so every other part is a price, such as "£1,190 per person". */
+export const splitPrices = (text: string) => text.split(/((?:[£$€]|\b(?:AED|ZAR|TND)\s)\s?\d(?:[\d,.]*\d)?(?: per person)?)/g);

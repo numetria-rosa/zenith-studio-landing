@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Avatar, Card, GlassButton, IconButton, Input, MonoLabel, Pill, Popover, PopoverContent, PopoverItem, PopoverTrigger, PrimaryButton, Select, ZIcon, cx } from "@/components/zeen";
 import { isRtl } from "@/components/wa/tokens";
 import type { Currency } from "@/lib/zeen/kb/money";
-import { INBOX_TABS, inInboxTab, startingTab, tabCounts, type InboxTab } from "@/lib/zeen/inbox";
+import { INBOX_TABS, inInboxTab, splitPrices, startingTab, tabCounts, type InboxTab } from "@/lib/zeen/inbox";
 import type { Teammate } from "@/lib/zeen/crm";
 import type { Party } from "@/lib/zeen/quote";
 import { fillTemplate, type TemplateOption } from "@/lib/zeen/templates";
@@ -59,6 +59,18 @@ type Props = {
 
 const TAB_LABEL: Record<InboxTab, string> = { needs: "Needs you", mine: "Mine", zeen: "Zeen" };
 const EMPTY: Record<InboxTab, string> = { needs: "Nobody is waiting for a person.", mine: "No chats are assigned to you.", zeen: "Zeen has no open chats." };
+
+/** One pill after "Hot", as in the design: who has the chat, or Zeen, or where the quote stands. */
+function ChatPill({ chat, who }: { chat: ChatItem; who: string | undefined }) {
+  const [label, color] =
+    chat.status === "CLOSED" ? ["Closed", "#7D8392"]
+    : who ? [who.split(" ")[0]!, "#9BDDFF"]
+    : chat.status === "AI" ? ["Zeen", "#3DDC97"]
+    : chat.stageLabel ? [chat.stageLabel, chat.stageColor!]
+    : chat.waiting ? ["Needs you", "#FFD27A"]
+    : ["With your team", "#7D8392"];
+  return <Pill color={color} dot>{label}</Pill>;
+}
 
 export function InboxView(p: Props) {
   const router = useRouter();
@@ -117,11 +129,7 @@ export function InboxView(p: Props) {
                   <span dir={isRtl(c.preview) ? "rtl" : "ltr"} className="mt-[2px] block truncate text-left text-[13px] text-mist">{c.preview}</span>
                   <span className="mt-[7px] flex flex-wrap gap-[5px]">
                     {c.hot && <Pill color="#FF9BB0" dot>Hot</Pill>}
-                    {c.waiting && <Pill color="#FFD27A" dot>Needs you</Pill>}
-                    {who && <Pill color="#9BDDFF" dot>{who.name.split(" ")[0]}</Pill>}
-                    {!c.waiting && !who && c.stageLabel && <Pill color={c.stageColor!} dot>{c.stageLabel}</Pill>}
-                    {!c.waiting && !who && !c.stageLabel && c.status === "AI" && <Pill color="#3DDC97" dot>Zeen</Pill>}
-                    {c.status === "CLOSED" && <Pill color="#7D8392">Closed</Pill>}
+                    <ChatPill chat={c} who={who?.name} />
                   </span>
                 </span>
               </Link>
@@ -133,9 +141,9 @@ export function InboxView(p: Props) {
       {thread ? (
         <>
           <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex items-center gap-3 border-b border-[rgba(255,255,255,0.07)] px-5 py-[14px]">
+            <div className="flex flex-wrap items-center gap-2 border-b border-[rgba(255,255,255,0.07)] py-[14px] pl-5 pr-3">
               <Avatar size={40} className="text-[16px]" style={{ background: thread.color }}>{thread.name.charAt(0).toUpperCase()}</Avatar>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[166px] flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-[16px] font-semibold">{thread.name}</span>
                   {thread.hot && <Pill color="#FF9BB0" dot>Hot</Pill>}
@@ -180,7 +188,7 @@ export function InboxView(p: Props) {
                         e.who === "team" && "rounded-[18px_18px_6px_18px] border-[rgba(92,200,255,0.30)] bg-[rgba(92,200,255,0.10)]",
                       )}
                     >
-                      {e.body}
+                      {e.who === "ai" ? <WithPrices text={e.body} /> : e.body}
                       <div dir="ltr" className={cx("mt-[5px] font-mono text-[10.5px]", e.who === "customer" ? "text-dim" : e.who === "ai" ? "text-mint-text" : "text-cyan-text")}>
                         {e.who === "customer" ? thread.firstName : e.who === "ai" ? "Zeen · AI" : "Your team"}{e.template ? " · template" : ""} · {e.time}
                       </div>
@@ -222,6 +230,11 @@ export function InboxView(p: Props) {
   );
 }
 
+/** Prices in Zeen's replies stand out, so the team can check them at a glance. */
+function WithPrices({ text }: { text: string }) {
+  return <>{splitPrices(text).map((part, i) => (i % 2 ? <b key={i} className="text-mint-text">{part}</b> : part))}</>;
+}
+
 /** Assign to a teammate, and hand the chat back to Zeen or take it over. */
 function ChatControls({ agencyId, thread, team, assignee, onChanged }: { agencyId: string; thread: Thread; team: Teammate[]; assignee: Teammate | undefined; onChanged: () => void }) {
   const [open, setOpen] = useState(false);
@@ -239,7 +252,7 @@ function ChatControls({ agencyId, thread, team, assignee, onChanged }: { agencyI
       {error && <span role="alert" className="text-[12px] text-ember-text">{error}</span>}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <GlassButton className="h-9! text-[13px]!" disabled={pending}>
+          <GlassButton className="h-9! px-3! text-[13px]!" disabled={pending}>
             {assignee && <Avatar size={20} className="text-[8px]" style={{ background: assignee.color }}>{assignee.initial}</Avatar>}
             {assignee ? assignee.name.split(" ")[0] : "Assign"}
             <ZIcon name="chevronDown" size={14} />
@@ -256,9 +269,9 @@ function ChatControls({ agencyId, thread, team, assignee, onChanged }: { agencyI
         </PopoverContent>
       </Popover>
       {thread.status === "HUMAN" ? (
-        <GlassButton className="h-9! text-[13px]!" disabled={pending} onClick={() => run(() => backToZeenAction(agencyId, thread.id))}><ZIcon name="sparkle" size={15} className="text-mint-text" />Back to Zeen</GlassButton>
+        <GlassButton className="h-9! px-3! text-[13px]!" disabled={pending} onClick={() => run(() => backToZeenAction(agencyId, thread.id))}><ZIcon name="sparkle" size={15} className="text-mint-text" />Back to Zeen</GlassButton>
       ) : thread.status === "AI" ? (
-        <GlassButton className="h-9! text-[13px]!" disabled={pending} onClick={() => run(() => takeOverAction(agencyId, thread.id))}><ZIcon name="userCheck" size={15} />Take over</GlassButton>
+        <GlassButton className="h-9! px-3! text-[13px]!" disabled={pending} onClick={() => run(() => takeOverAction(agencyId, thread.id))}><ZIcon name="userCheck" size={15} />Take over</GlassButton>
       ) : null}
     </>
   );
@@ -301,8 +314,8 @@ function Composer({ agencyId, thread, onSent, onQuote, onPayment }: { agencyId: 
           <Input aria-label={mode === "note" ? "Internal note" : "Your reply"} autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === "note" ? "Note for your team. The customer never sees it." : `Reply to ${thread.firstName}…`} className={cx("rounded-full! px-[18px]!", mode === "note" && "border-dashed! border-[rgba(255,210,122,0.45)]!")} />
           {mode === "reply" && (
             <>
-              <IconButton size="lg" aria-label="Send quote" title="Send quote" onClick={onQuote}><ZIcon name="doc" size={18} /></IconButton>
-              <IconButton size="lg" aria-label="Payment link" title="Payment link" onClick={onPayment}><ZIcon name="card" size={18} /></IconButton>
+              <IconButton size="lg" aria-label="Send quote" title="Send quote" onClick={onQuote}><ZIcon name="quote" size={18} /></IconButton>
+              <IconButton size="lg" aria-label="Payment link" title="Payment link" onClick={onPayment}><ZIcon name="link" size={18} /></IconButton>
             </>
           )}
           <PrimaryButton type="submit" disabled={pending || !text.trim()} className="h-[46px]!">

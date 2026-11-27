@@ -77,8 +77,8 @@ export function LeadPanel(p: Props) {
       </div>
       {error && <div role="alert" className="text-[12.5px] text-ember-text">{error}</div>}
       <div className="mt-auto flex flex-col gap-2">
-        <PrimaryButton className="w-full" onClick={p.onQuote}><ZIcon name="doc" size={16} strokeWidth={2} />Build a quote</PrimaryButton>
-        <GlassButton className="w-full" onClick={p.onPayment}><ZIcon name="card" size={16} />Send payment link</GlassButton>
+        <PrimaryButton className="w-full" onClick={p.onQuote}><ZIcon name="quote" size={16} strokeWidth={2} />Build a quote</PrimaryButton>
+        <GlassButton className="w-full" onClick={p.onPayment}><ZIcon name="link" size={16} />Send payment link</GlassButton>
       </div>
     </aside>
   );

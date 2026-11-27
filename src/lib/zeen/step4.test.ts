@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nextInTurn, recipientsOf } from "./assign";
-import { inInboxTab, replyWindow, startingTab, tabCounts } from "./inbox";
+import { inInboxTab, replyWindow, splitPrices, startingTab, tabCounts } from "./inbox";
 import { emptyPackage } from "./kb/package";
 import { emptyTrip } from "./kb/trip";
 import { leadFlag, shortMoney, stageAfterAgent, sumValue, travelStart, type FlagInput } from "./leads";
@@ -112,5 +112,16 @@ describe("quotes", () => {
     expect(cleanPaymentUrl("https://pay.example.com/x")).toBe("https://pay.example.com/x");
     for (const bad of ["http://pay.example.com", "javascript:alert(1)", "https://user:pw@evil.com", "pay.example.com", "https://localhost"]) expect(cleanPaymentUrl(bad)).toBeNull();
     expect(paymentLinkMessage({ firstName: "Emma", amount: 400, what: "deposit", url: "https://pay.example.com/x", currency: "GBP", agencyName: "Bluewave" })).toContain("payment of £400 (deposit)");
+  });
+});
+
+describe("prices in a reply", () => {
+  it("puts each price in its own part and keeps the sentence", () => {
+    const text = "Our Bali Escape is £1,190 per person, deposit $200. We fly 14 June.";
+    const parts = splitPrices(text);
+    expect(parts.filter((_, i) => i % 2)).toEqual(["£1,190 per person", "$200"]);
+    expect(parts.join("")).toBe(text);
+    expect(splitPrices("From AED 4,500 today")[1]).toBe("AED 4,500");
+    expect(splitPrices("No price here, 2 adults.")).toEqual(["No price here, 2 adults."]);
   });
 });
