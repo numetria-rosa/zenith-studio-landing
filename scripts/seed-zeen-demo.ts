@@ -138,8 +138,7 @@ async function main() {
   }
   // A connection that looks real in the dashboard but can never send: local and preview environments never send (see
   // src/lib/whatsapp-umrah/provider/index.ts), and the token is a made-up value Meta would reject.
-  const key = readFileSync(".env", "utf8").split(/?
-/).find((l) => l.startsWith("META_ACCESS_TOKEN_ENCRYPTION_KEY="));
+  const key = readFileSync(".env", "utf8").split(/\r?\n/).find((l) => l.startsWith("META_ACCESS_TOKEN_ENCRYPTION_KEY="));
   if (key) process.env.META_ACCESS_TOKEN_ENCRYPTION_KEY = key.slice("META_ACCESS_TOKEN_ENCRYPTION_KEY=".length).replace(/^"|"$/g, "");
   await db.waWhatsAppAccount.create({ data: { agencyId: agency.id, status: "CONNECTED", wabaId: "demo-no-waba", phoneNumberId: `demo-never-sends-${agency.id}`, displayPhoneNumber: "+44 20 7946 0000", encryptedAccessToken: encryptSecret("demo-token-that-cannot-send", "META_ACCESS_TOKEN_ENCRYPTION_KEY"), connectedAt: new Date() } });
   await seedChats(db, agency.id, user.id);
