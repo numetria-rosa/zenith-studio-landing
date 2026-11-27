@@ -8,7 +8,7 @@ import { useT } from "@/components/wa/i18n";
 import { cx } from "../logic";
 
 const NAV: { href: string; label: string; icon: ZIconName }[] = [
-  { href: "", label: "Today", icon: "today" },
+  { href: "", label: "Overview", icon: "today" },
   { href: "/inbox", label: "Inbox", icon: "inbox" },
   { href: "/leads", label: "Leads", icon: "leads" },
   { href: "/kb", label: "Knowledge base", icon: "book" },

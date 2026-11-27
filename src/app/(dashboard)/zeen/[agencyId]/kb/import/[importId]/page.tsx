@@ -1,3 +1,4 @@
+import { requireTravelPage } from "@/lib/zeen/access";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { rowSummary, rowTitle, type ImportKind, type ParsedRow } from "@/lib/zeen/kb/import";
@@ -15,6 +16,7 @@ type Stored = { rowNumber: number; raw: Record<string, string>; fields: ParsedRo
 
 export default async function ImportReviewPage({ params }: { params: Promise<{ agencyId: string; importId: string }> }) {
   const { agencyId, importId } = await params;
+  await requireTravelPage(agencyId);
   const imp = await db.waImport.findFirst({ where: { id: importId, agencyId }, include: { rows: { orderBy: { id: "asc" } } } });
   if (!imp) notFound();
   if (imp.status !== "REVIEW") redirect(`/zeen/${agencyId}/kb?tab=import`);

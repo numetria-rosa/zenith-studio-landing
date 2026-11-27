@@ -11,6 +11,7 @@ export async function exportContactData(agencyId: string, contactId: string) {
         include: {
           messages: { orderBy: { createdAt: "asc" } },
           handoffs: true,
+          notes: { orderBy: { createdAt: "asc" } }, // the team's notes about this person are their data too
         },
       },
       leads: { include: { events: true } },

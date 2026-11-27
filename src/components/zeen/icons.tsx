@@ -35,6 +35,10 @@ const PATHS = {
   clock: "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17z M12 7.5V12l3 2",
   card: "M3 6.5h18v11H3z M3 10.5h18 M7 14.5h3",
   userCheck: "M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M2 21a7 7 0 0 1 12-5 M16 18l2 2 4-4",
+  moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",
+  pound: "M16 6a4 4 0 0 0-7 2.5V19 M7 13h7 M6 19h11",
+  phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
+  note: "M5 4h14v11l-5 5H5z M14 20v-5h5 M8 9h8 M8 12.5h5",
 } as const;
 
 export type ZIconName = keyof typeof PATHS;

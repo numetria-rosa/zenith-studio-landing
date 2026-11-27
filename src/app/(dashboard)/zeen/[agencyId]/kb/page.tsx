@@ -1,3 +1,4 @@
+import { requireTravelPage } from "@/lib/zeen/access";
 import { GlassButton, PageHeader, PrimaryButton, ZIcon } from "@/components/zeen";
 import { db } from "@/lib/db";
 import { agencyCurrency, countDocs, countOpenUnanswered, featureVotes, kbUseCounts, listDocs, listOpenUnanswered, startOfMonth } from "@/lib/zeen/kb/store";
@@ -29,6 +30,7 @@ const ADD: Record<KbTab, { label: string; path: string }> = {
 
 export default async function KnowledgeBasePage({ params, searchParams }: { params: Promise<{ agencyId: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { agencyId } = await params;
+  await requireTravelPage(agencyId);
   const { tab: raw } = await searchParams;
   const tab = asKbTab(raw);
   const [counts, unanswered] = await Promise.all([countDocs(agencyId), countOpenUnanswered(agencyId)]);
