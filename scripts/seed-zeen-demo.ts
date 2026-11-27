@@ -9,6 +9,8 @@ import { emptyFaq, faqToText, type FaqFields } from "../src/lib/zeen/kb/faq";
 import { defaultInfoTitle, emptyInfo, infoToText, STANDARD_INFO } from "../src/lib/zeen/kb/info";
 import { emptyPackage, packageToText, type PackageFields } from "../src/lib/zeen/kb/package";
 import { DEFAULT_INCLUDED, emptyTrip, tripToText, type TripFields } from "../src/lib/zeen/kb/trip";
+import { encryptSecret } from "../src/lib/secrets";
+import { seedChats } from "./seed-zeen-chats";
 
 // .env.local holds the branch URL (the last DATABASE_URL line wins), and it must beat whatever .env or the shell already set.
 const local = readFileSync(".env.local", "utf8").split(/\r?\n/).filter((l) => l.startsWith("DATABASE_URL="));
@@ -134,6 +136,13 @@ async function main() {
   for (const [question, count, hoursAgo, by] of UNANSWERED) {
     await db.waUnansweredQuestion.create({ data: { agencyId: agency.id, question, key: question.toLowerCase().replace(/[^a-z0-9 ]/g, ""), count, lastAskedAt: new Date(Date.now() - hoursAgo * 3600_000), lastAskedBy: by } });
   }
+  // A connection that looks real in the dashboard but can never send: local and preview environments never send (see
+  // src/lib/whatsapp-umrah/provider/index.ts), and the token is a made-up value Meta would reject.
+  const key = readFileSync(".env", "utf8").split(/?
+/).find((l) => l.startsWith("META_ACCESS_TOKEN_ENCRYPTION_KEY="));
+  if (key) process.env.META_ACCESS_TOKEN_ENCRYPTION_KEY = key.slice("META_ACCESS_TOKEN_ENCRYPTION_KEY=".length).replace(/^"|"$/g, "");
+  await db.waWhatsAppAccount.create({ data: { agencyId: agency.id, status: "CONNECTED", wabaId: "demo-no-waba", phoneNumberId: `demo-never-sends-${agency.id}`, displayPhoneNumber: "+44 20 7946 0000", encryptedAccessToken: encryptSecret("demo-token-that-cannot-send", "META_ACCESS_TOKEN_ENCRYPTION_KEY"), connectedAt: new Date() } });
+  await seedChats(db, agency.id, user.id);
   const token = randomBytes(32).toString("hex");
   await db.session.create({ data: { sessionToken: token, userId: user.id, expires: new Date(Date.now() + 7 * 24 * 3600 * 1000) } });
   console.log(`Seeded ${agency.name} (${agency.id}), ${TRIPS.length} trips, ${PACKAGES.length} packages, ${FAQS.length} FAQs, ${UNANSWERED.length} unanswered.`);
