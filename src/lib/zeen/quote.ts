@@ -20,6 +20,33 @@ export function priceTrip(t: TripFields, seasonIndex: number, p: Party): Priced 
   return { total: p.adults * s.adult + p.children * (s.child ?? s.adult) + p.infants * (t.infantPrice ?? 0), deposit, note: notes.join(" ") || null };
 }
 
+const MONTH = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const LAST_DAY = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+/** Every "14 Jun" or "Aug" in a text. A day range like "14–21 Jun" counts from its first day. */
+const datesIn = (text: string) =>
+  [...text.matchAll(/(?:\b(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s+)?\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/gi)].map((m) => ({ day: m[1] ? Number(m[1]) : null, month: MONTH.indexOf(m[2]!.slice(0, 3).toLowerCase()) }));
+
+/** The season that covers the customer's travel dates, or null when that isn't certain: a quote must never start on a guessed price.
+    Seasons repeat each year here, so years are ignored; two seasons that both fit also give null. */
+export function seasonFor(seasons: { dates: string }[], travelDates: string | null): number | null {
+  if (seasons.length === 1) return 0;
+  const want = datesIn(travelDates ?? "")[0];
+  if (!want) return null;
+  const at = (month: number, day: number) => month * 100 + day;
+  const first = at(want.month, want.day ?? 1);
+  const last = at(want.month, want.day ?? LAST_DAY[want.month]!);
+  const fits = seasons.flatMap((s, i) => {
+    const [a, b] = datesIn(s.dates);
+    if (!a || !b) return [];
+    const from = at(a.month, a.day ?? 1);
+    const to = at(b.month, b.day ?? LAST_DAY[b.month]!);
+    const covers = (d: number) => (from <= to ? d >= from && d <= to : d >= from || d <= to);
+    // A month with no day must sit wholly inside one season.
+    return covers(first) && covers(last) ? [i] : [];
+  });
+  return fits.length === 1 ? fits[0]! : null;
+}
+
 /** A package for a group. The package's own group pays the group total; a bigger group uses the extra-person prices when the
     package allows it. Anything else has no total. */
 export function pricePackage(f: PackageFields, p: Party): Priced {

@@ -39,6 +39,7 @@ export type Thread = {
   marketing: boolean;
   optedOut: boolean;
   quoteTitle: string | null;
+  travelDates: string | null;
   party: Party;
   exportHref: string;
 };
@@ -220,7 +221,7 @@ export function InboxView(p: Props) {
             onDeleted={() => { router.replace(`/zeen/${p.agencyId}/inbox`); router.refresh(); }}
           />
 
-          {quoting && <QuoteDialog agencyId={p.agencyId} conversationId={thread.id} firstName={thread.firstName} agencyName={p.agencyName} currency={p.currency} windowOpen={thread.window.open} open={quoting} onOpenChange={setQuoting} onSent={refresh} options={p.quoteOptions} startWith={thread.quoteTitle} party={thread.party} />}
+          {quoting && <QuoteDialog agencyId={p.agencyId} conversationId={thread.id} firstName={thread.firstName} agencyName={p.agencyName} currency={p.currency} windowOpen={thread.window.open} open={quoting} onOpenChange={setQuoting} onSent={refresh} options={p.quoteOptions} startWith={thread.quoteTitle} party={thread.party} travelDates={thread.travelDates} />}
           {paying && <PaymentDialog agencyId={p.agencyId} conversationId={thread.id} firstName={thread.firstName} agencyName={p.agencyName} currency={p.currency} windowOpen={thread.window.open} open={paying} onOpenChange={setPaying} onSent={refresh} defaultUrl={p.paymentUrl} suggestedAmount={null} canSaveDefault={p.isOwner} />}
         </>
       ) : (

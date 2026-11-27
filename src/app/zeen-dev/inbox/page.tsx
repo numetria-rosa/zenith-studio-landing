@@ -26,7 +26,7 @@ const THREAD: Thread = {
   ],
   window: { open: true, label: "Free reply window · 21h left" },
   lead: { id: "l", stage: "QUALIFIED", value: 2380, ownerId: "s", followUpAt: null, followUpLabel: "Today 14:00" },
-  pastTrips: ["Lisbon · 2025"], language: "English", marketing: true, optedOut: false, quoteTitle: "Bali Escape", party: { adults: 2, children: 0, infants: 0 }, exportHref: "#",
+  pastTrips: ["Lisbon · 2025"], language: "English", marketing: true, optedOut: false, quoteTitle: "Bali Escape", travelDates: "14 Jun", party: { adults: 2, children: 0, infants: 0 }, exportHref: "#",
 };
 
 /** The inbox with the design's sample chat, for checking against TtInbox without a database. Development only: it does not exist in production. */

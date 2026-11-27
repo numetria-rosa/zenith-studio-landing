@@ -4,7 +4,7 @@ import { inInboxTab, replyWindow, splitPrices, startingTab, tabCounts } from "./
 import { emptyPackage } from "./kb/package";
 import { emptyTrip } from "./kb/trip";
 import { leadFlag, shortMoney, stageAfterAgent, sumValue, travelStart, type FlagInput } from "./leads";
-import { cleanPaymentUrl, paymentLinkMessage, pricePackage, priceTrip, quoteMessage } from "./quote";
+import { cleanPaymentUrl, paymentLinkMessage, pricePackage, priceTrip, quoteMessage, seasonFor } from "./quote";
 
 const TZ = "Europe/London";
 const now = new Date("2027-03-10T12:00:00Z");
@@ -124,4 +124,27 @@ describe("prices in a reply", () => {
     expect(splitPrices("From AED 4,500 today")[1]).toBe("AED 4,500");
     expect(splitPrices("No price here, 2 adults.")).toEqual(["No price here, 2 adults."]);
   });
+});
+
+describe("the season a quote starts on", () => {
+  const bali = [{ dates: "1 Jan – 31 Mar" }, { dates: "1 Apr – 30 Jun" }, { dates: "1 Jul – 31 Aug" }];
+  it("follows the travel date", () => {
+    for (const d of ["14 Jun", "14–21 Jun", "14 June 2027", "Jun", "June 2027"]) expect(seasonFor(bali, d)).toBe(1);
+    expect(seasonFor(bali, "31 Mar")).toBe(0);
+  });
+  it("handles a season that runs over new year", () => {
+    const s = [{ dates: "1 May – 31 Oct" }, { dates: "16 Dec – 5 Jan" }];
+    expect(seasonFor(s, "20 Dec")).toBe(1);
+    expect(seasonFor(s, "2 Jan")).toBe(1);
+  });
+  it("picks nothing rather than guess", () => {
+    expect(seasonFor(bali, "Oct")).toBeNull();
+    expect(seasonFor(bali, null)).toBeNull();
+    expect(seasonFor(bali, "next summer")).toBeNull();
+    expect(seasonFor(bali, "a decent week for 2 adults")).toBeNull();
+    expect(seasonFor([{ dates: "1 May – 15 Sep" }, { dates: "16 Sep – 30 Apr" }], "Sep")).toBeNull();
+    expect(seasonFor([{ dates: "1 Jun – 30 Jun" }, { dates: "10 Jun – 20 Jun" }], "14 Jun")).toBeNull();
+    expect(seasonFor([{ dates: "Low" }, { dates: "Peak" }], "14 Jun")).toBeNull();
+  });
+  it("needs no choice when there is only one season", () => expect(seasonFor([{ dates: "" }], null)).toBe(0));
 });

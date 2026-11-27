@@ -142,8 +142,8 @@ export async function sendTemplateAction(agencyId: string, conversationId: strin
 
 /** The lead for a chat, made if there isn't one yet, so a quote or payment always has somewhere to be recorded. */
 async function leadFor(agencyId: string, chat: Chat, ownerId: string) {
-  const found = await db.waLead.findFirst({ where: { agencyId, conversationId: chat.id }, orderBy: { createdAt: "desc" }, select: { id: true, stage: true } });
-  return found ?? db.waLead.create({ data: { agencyId, conversationId: chat.id, contactId: chat.contactId, ownerId: chat.assigneeId ?? ownerId }, select: { id: true, stage: true } });
+  const found = await db.waLead.findFirst({ where: { agencyId, conversationId: chat.id }, orderBy: { createdAt: "desc" }, select: { id: true, stage: true, destination: true } });
+  return found ?? db.waLead.create({ data: { agencyId, conversationId: chat.id, contactId: chat.contactId, ownerId: chat.assigneeId ?? ownerId }, select: { id: true, stage: true, destination: true } });
 }
 
 /** Sends the quote text, then records it: stage Quote sent, the value, and when it runs out. */
@@ -160,7 +160,7 @@ export async function sendQuoteAction(agencyId: string, conversationId: string, 
   const now = new Date();
   const stage = lead.stage === "DEPOSIT_PAID" || lead.stage === "BOOKED" ? lead.stage : "QUOTE_SENT";
   await db.$transaction([
-    db.waLead.update({ where: { id: lead.id }, data: { stage, value: total, quoteSentAt: now, quoteExpiresAt: new Date(now.getTime() + days * 86_400_000), packagePreference: q.title.slice(0, 160) || undefined, destination: q.destination?.slice(0, 120) || undefined } }),
+    db.waLead.update({ where: { id: lead.id }, data: { stage, value: total, quoteSentAt: now, quoteExpiresAt: new Date(now.getTime() + days * 86_400_000), packagePreference: q.title.slice(0, 160) || undefined, destination: lead.destination ? undefined : q.destination?.slice(0, 120) || undefined } }),
     db.waLeadEvent.create({ data: { leadId: lead.id, type: "quote_sent", detail: String(total) } }),
   ]);
   refresh(agencyId);

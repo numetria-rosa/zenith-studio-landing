@@ -6,7 +6,7 @@ import { Modal } from "@/components/wa/ConfirmDialog";
 import { formatMoney, parseCount, parseMoney, symbolFor, type Currency } from "@/lib/zeen/kb/money";
 import type { PackageFields } from "@/lib/zeen/kb/package";
 import type { TripFields } from "@/lib/zeen/kb/trip";
-import { cleanPaymentUrl, includedFromPackage, includedFromTrip, paymentLinkMessage, pricePackage, priceTrip, quoteMessage, type Party } from "@/lib/zeen/quote";
+import { cleanPaymentUrl, includedFromPackage, includedFromTrip, paymentLinkMessage, pricePackage, priceTrip, quoteMessage, seasonFor, type Party } from "@/lib/zeen/quote";
 import { sendPaymentLinkAction, sendQuoteAction } from "./actions";
 
 export type QuoteOption = { id: string; title: string } & ({ kind: "trip"; fields: TripFields } | { kind: "package"; fields: PackageFields; nights: number | null; destination: string | null });
@@ -16,10 +16,12 @@ type Common = { agencyId: string; conversationId: string; firstName: string; age
 const CLOSED_NOTE = "The 24-hour free reply window has closed, so this can't be sent as a normal message. Send an approved template first; when the customer replies, the window opens again.";
 
 /** "Build a quote": pick a trip or package and the group, check the price from the knowledge base, edit the message, send. */
-export function QuoteDialog({ options, startWith, party, ...c }: Common & { options: QuoteOption[]; startWith: string | null; party: Party }) {
+export function QuoteDialog({ options, startWith, party, travelDates, ...c }: Common & { options: QuoteOption[]; startWith: string | null; party: Party; travelDates: string | null }) {
   const first = options.find((o) => startWith && o.title.toLowerCase() === startWith.toLowerCase()) ?? options[0];
   const [pick, setPick] = useState(first?.id ?? "");
-  const [season, setSeason] = useState("0");
+  // "" means no season is certain, so the teammate has to choose one.
+  const seasonOf = (o: QuoteOption | undefined) => (o?.kind === "trip" ? String(seasonFor(o.fields.seasons, travelDates) ?? "") : "");
+  const [season, setSeason] = useState(() => seasonOf(first));
   const [group, setGroup] = useState<Party>(first?.kind === "package" ? { adults: first.fields.adults, children: first.fields.children, infants: first.fields.infants } : party);
   const [totalText, setTotal] = useState<string | null>(null);
   const [depositText, setDeposit] = useState<string | null>(null);
@@ -28,7 +30,8 @@ export function QuoteDialog({ options, startWith, party, ...c }: Common & { opti
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const item = options.find((o) => o.id === pick);
-  const priced = !item ? null : item.kind === "trip" ? priceTrip(item.fields, Number(season), group) : pricePackage(item.fields, group);
+  const needSeason = item?.kind === "trip" && season === "";
+  const priced = !item ? null : item.kind === "trip" ? priceTrip(item.fields, needSeason ? -1 : Number(season), group) : pricePackage(item.fields, group);
   const total = totalText === null ? (priced?.total ?? null) : parseMoney(totalText);
   const deposit = depositText === null ? (priced?.deposit ?? null) : parseMoney(depositText);
   const validDays = parseCount(days) || 7;
@@ -41,7 +44,7 @@ export function QuoteDialog({ options, startWith, party, ...c }: Common & { opti
   const reset = () => { setTotal(null); setDeposit(null); setMessage(null); };
 
   async function send() {
-    if (!item || total === null) return setError("Set the total first.");
+    if (!item || needSeason || total === null) return setError(needSeason ? "Choose the season first." : "Set the total first.");
     setBusy(true);
     setError("");
     const r = await sendQuoteAction(c.agencyId, c.conversationId, { text, total, validDays, title: item.title, destination: item.kind === "trip" ? item.fields.destination.split(",")[0]!.trim() : item.destination });
@@ -58,8 +61,8 @@ export function QuoteDialog({ options, startWith, party, ...c }: Common & { opti
       ) : (
         <div className="flex flex-col gap-[14px]">
           <div className="grid grid-cols-2 gap-[14px]">
-            <Field label="Trip or package">{(id) => <Select id={id} value={pick} onChange={(v) => { setPick(v); setSeason("0"); const o = options.find((x) => x.id === v); setGroup(o?.kind === "package" ? { adults: o.fields.adults, children: o.fields.children, infants: o.fields.infants } : party); reset(); }} options={options.map((o) => ({ value: o.id, label: `${o.title} · ${o.kind === "trip" ? "Trip" : "Package"}` }))} />}</Field>
-            {item?.kind === "trip" && <Field label="Season">{(id) => <Select id={id} value={season} onChange={(v) => { setSeason(v); reset(); }} options={item.fields.seasons.map((s, i) => ({ value: String(i), label: `${s.name || `Season ${i + 1}`}${s.dates ? ` · ${s.dates}` : ""}${s.adult !== null ? ` · ${formatMoney(s.adult, c.currency)}` : ""}` }))} />}</Field>}
+            <Field label="Trip or package">{(id) => <Select id={id} value={pick} onChange={(v) => { setPick(v); const o = options.find((x) => x.id === v); setSeason(seasonOf(o)); setGroup(o?.kind === "package" ? { adults: o.fields.adults, children: o.fields.children, infants: o.fields.infants } : party); reset(); }} options={options.map((o) => ({ value: o.id, label: `${o.title} · ${o.kind === "trip" ? "Trip" : "Package"}` }))} />}</Field>
+            {item?.kind === "trip" && <Field label="Season">{(id) => <Select id={id} placeholder="Choose a season" value={season || null} onChange={(v) => { setSeason(v); reset(); }} options={item.fields.seasons.map((s, i) => ({ value: String(i), label: `${s.name || `Season ${i + 1}`}${s.dates ? ` · ${s.dates}` : ""}${s.adult !== null ? ` · ${formatMoney(s.adult, c.currency)}` : ""}` }))} />}</Field>}
           </div>
           <div className="flex gap-6">
             {([["adults", "Adults", 1], ["children", "Children", 0], ["infants", "Infants", 0]] as const).map(([k, label, min]) => (
@@ -69,7 +72,7 @@ export function QuoteDialog({ options, startWith, party, ...c }: Common & { opti
               </div>
             ))}
           </div>
-          {priced?.note && <div className="rounded-xl border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-3 py-2 text-[13px] text-soft">{priced.note}</div>}
+          {needSeason ? <div className="rounded-xl border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-3 py-2 text-[13px] text-soft">{travelDates ? `No single season matches "${travelDates}". Choose the right one before sending.` : "We don't know their travel dates yet. Choose the season before sending."}</div> : priced?.note && <div className="rounded-xl border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-3 py-2 text-[13px] text-soft">{priced.note}</div>}
           <div className="grid grid-cols-3 gap-[14px]">
             <Field label="Total">{(id) => <MoneyInput id={id} symbol={symbolFor(c.currency)} value={totalText ?? (priced?.total ?? "").toString()} onChange={(e) => { setTotal(e.target.value); setMessage(null); }} />}</Field>
             <Field label="Deposit">{(id) => <MoneyInput id={id} symbol={symbolFor(c.currency)} value={depositText ?? (priced?.deposit ?? "").toString()} onChange={(e) => { setDeposit(e.target.value); setMessage(null); }} />}</Field>
@@ -80,7 +83,7 @@ export function QuoteDialog({ options, startWith, party, ...c }: Common & { opti
           {error && <div role="alert" className="text-[13px] text-ember-text">{error}</div>}
           <div className="flex justify-end gap-2">
             <GhostButton onClick={() => c.onOpenChange(false)}>Cancel</GhostButton>
-            <PrimaryButton disabled={busy || !c.windowOpen || total === null || !text.trim()} onClick={send}>
+            <PrimaryButton disabled={busy || !c.windowOpen || needSeason || total === null || !text.trim()} onClick={send}>
               <ZIcon name="send" size={15} strokeWidth={2} />
               {busy ? "Sending..." : "Send quote"}
             </PrimaryButton>

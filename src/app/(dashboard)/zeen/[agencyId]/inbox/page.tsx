@@ -45,7 +45,8 @@ export default async function InboxPage({ params, searchParams }: { params: Prom
     const lead = c.leads[0];
     const name = customerName(c.contact);
     const preview = c.last?.body ?? (c.last ? "Sent a photo, file or voice note" : "");
-    const stage = lead && lead.stage !== "NEW" ? STAGE_META[lead.stage] : null;
+    // The only stage the design shows on a chat is a sent quote.
+    const stage = lead?.stage === "QUOTE_SENT" ? STAGE_META.QUOTE_SENT : null;
     return {
       id: c.id,
       name,
@@ -105,6 +106,7 @@ export default async function InboxPage({ params, searchParams }: { params: Prom
       marketing: !!raw.contact.marketingOptInAt,
       optedOut: raw.contact.optOut,
       quoteTitle: place.trip,
+      travelDates: lead?.travelDates ?? null,
       party: { adults: Math.min(lead?.travelers ?? 2, 30), children: 0, infants: 0 },
       exportHref: `/api/whatsapp-umrah/${agencyId}/contacts/${raw.contactId}/export`,
     };
