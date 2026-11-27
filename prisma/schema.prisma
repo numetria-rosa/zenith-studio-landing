@@ -1761,6 +1761,11 @@ model WaMembership {
   agencyId String
   userId   String
   role     WaMembershipRole @default(OWNER)
+  /// Zeen travel: the teammate's own WhatsApp number for hand-off alerts, and when they agreed to receive them.
+  alertPhone     String?
+  alertOptInAt   DateTime?
+  /// When a chat was last given to this person, for round-robin assignment.
+  lastAssignedAt DateTime?
 
   createdAt DateTime @default(now())
 
@@ -1937,6 +1942,12 @@ model WaAgentSettings {
   // UK GDPR (CLAUDE.md §7): "a per-agency retention setting (default 12
   // months) with a scheduled purge job." See src/lib/whatsapp-umrah/gdpr.ts.
   retentionMonths       Int        @default(12)
+  /// Zeen travel: the agency's own payment page, offered when sending a payment link. Zenith never takes the money.
+  paymentLinkUrl      String?
+  /// Zeen travel: "everyone" alerts all recipients; "round_robin" gives each hand-off to the next recipient in turn.
+  handoffMode         String   @default("everyone")
+  /// User ids who receive hand-offs. Empty = everyone on the team.
+  handoffRecipientIds String[] @default([])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1952,6 +1963,8 @@ model WaContact {
   language String? // last-detected language code, not a fixed setting
   optOut   Boolean @default(false)
 
+  /// Zeen travel: when the customer agreed to receive offers (PECR); null = no consent recorded.
+  marketingOptInAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1985,6 +1998,8 @@ model WaConversation {
   aiPausedUntil         DateTime? // auto-resume timer, when autoResumeIdleMinutes is set
   humanAlertedAt        DateTime? // when the team was last emailed that this chat needs a person (handoff-alerts.ts)
 
+  /// Zeen travel: the teammate this chat is assigned to (a User id).
+  assigneeId            String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1993,6 +2008,7 @@ model WaConversation {
   messages WaMessage[]
   leads    WaLead[]
   handoffs WaHandoff[]
+  notes    WaInternalNote[]
 
   @@index([agencyId])
   @@index([contactId])
@@ -2052,6 +2068,15 @@ enum WaLeadStatus {
   LOST
 }
 
+enum WaLeadStage {
+  NEW
+  QUALIFIED
+  QUOTE_SENT
+  DEPOSIT_PAID
+  BOOKED
+  LOST
+}
+
 model WaLead {
   id                String       @id @default(cuid())
   agencyId          String
@@ -2065,6 +2090,16 @@ model WaLead {
   hotelTier         String?
   packagePreference String?
   notes             String?
+  /// Zeen travel pipeline. `status` stays the agent's own view (hot or not); `stage` is where the sale has got to.
+  stage          WaLeadStage @default(NEW)
+  /// What the booking is worth, in whole units of the agency's currency.
+  value          Int?
+  ownerId        String?
+  followUpAt     DateTime?
+  quoteSentAt    DateTime?
+  quoteExpiresAt DateTime?
+  destination    String?
+  tripType       String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2431,5 +2466,21 @@ model WaFeatureInterest {
   agency WaAgency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
 
   @@unique([agencyId, feature])
+}
+
+/// Zeen travel: a note the team writes on a chat. Never sent to WhatsApp and never given to the AI.
+model WaInternalNote {
+  id             String   @id @default(cuid())
+  agencyId       String
+  conversationId String
+  authorId       String
+  authorName     String
+  body           String
+  createdAt      DateTime @default(now())
+
+  conversation WaConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([agencyId])
+  @@index([conversationId])
 }
 

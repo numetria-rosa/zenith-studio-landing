@@ -1,0 +1,66 @@
+/* The quote and payment-link messages a person sends from the inbox. Prices come only from the agency's own trips and
+   packages; anything the knowledge base cannot price is said plainly ("the team will confirm") and never guessed. */
+
+import { formatMoney, type Currency } from "./kb/money";
+import { adjustedTotal, includedLabels, whoText, type PackageFields } from "./kb/package";
+import type { TripFields } from "./kb/trip";
+
+export type Party = { adults: number; children: number; infants: number };
+export type Priced = { total: number | null; deposit: number | null; note: string | null };
+
+/** A trip for a group, at the chosen season: adults at the adult price, children at the child price (the adult price when
+    there is none), infants at the infant price. No season price means no total. */
+export function priceTrip(t: TripFields, seasonIndex: number, p: Party): Priced {
+  const s = t.seasons[seasonIndex];
+  const deposit = t.deposit === null ? null : t.deposit * (p.adults + p.children);
+  if (!s || s.adult === null) return { total: null, deposit, note: "This season has no price yet." };
+  const notes: string[] = [];
+  if (p.children > 0 && s.child === null) notes.push("No child price is set, so children are priced as adults.");
+  if (p.infants > 0 && t.infantPrice === null) notes.push("No infant price is set, so infants are not charged here. Check this before sending.");
+  return { total: p.adults * s.adult + p.children * (s.child ?? s.adult) + p.infants * (t.infantPrice ?? 0), deposit, note: notes.join(" ") || null };
+}
+
+/** A package for a group. The package's own group pays the group total; a bigger group uses the extra-person prices when the
+    package allows it. Anything else has no total. */
+export function pricePackage(f: PackageFields, p: Party): Priced {
+  if (f.total === null) return { total: null, deposit: f.deposit, note: "This package has no price yet." };
+  if (p.adults === f.adults && p.children === f.children && p.infants === f.infants) return { total: f.total, deposit: f.deposit, note: null };
+  const adjusted = f.adjustForExtra ? adjustedTotal(f, p) : null;
+  if (adjusted !== null) return { total: adjusted, deposit: f.deposit, note: "Worked out from the extra-person prices. Confirm it before sending." };
+  return { total: null, deposit: f.deposit, note: `This package is priced for ${whoText(f)}. Set the total yourself for a different group.` };
+}
+
+export type QuoteInput = { firstName: string; title: string; nights: number | null; party: Party; total: number; deposit: number | null; included: string[]; validDays: number; currency: Currency; agencyName: string };
+
+export function quoteMessage(q: QuoteInput): string {
+  const lines = [
+    `Hi ${q.firstName}, here is your quote from ${q.agencyName}:`,
+    "",
+    `${q.title}${q.nights ? ` (${q.nights} night${q.nights === 1 ? "" : "s"})` : ""}`,
+    `For ${whoText(q.party)}`,
+    `Total: ${formatMoney(q.total, q.currency)}`,
+    ...(q.deposit !== null && q.deposit > 0 ? [`Deposit to book: ${formatMoney(q.deposit, q.currency)}`] : []),
+    ...(q.included.length ? [`Includes: ${q.included.join(", ")}`] : []),
+    "",
+    `This price is held for ${q.validDays} day${q.validDays === 1 ? "" : "s"}, subject to availability. Reply here to go ahead.`,
+  ];
+  return lines.join("\n");
+}
+
+export const includedFromPackage = includedLabels;
+export const includedFromTrip = (t: TripFields) => t.included.filter((x) => x.state === "included").map((x) => x.label);
+
+/** A payment link must be the agency's own https page. Zenith never takes or holds the money. */
+export function cleanPaymentUrl(raw: string): string | null {
+  try {
+    const u = new URL(raw.trim());
+    return u.protocol === "https:" && u.hostname.includes(".") && !u.username && !u.password ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function paymentLinkMessage(a: { firstName: string; amount: number | null; what: string; url: string; currency: Currency; agencyName: string }): string {
+  const amount = a.amount !== null && a.amount > 0 ? ` of ${formatMoney(a.amount, a.currency)}` : "";
+  return [`Hi ${a.firstName}, here is the payment link from ${a.agencyName} for your payment${amount}${a.what.trim() ? ` (${a.what.trim()})` : ""}:`, a.url, "", "Pay only through this link. We will never ask you to send card details in this chat."].join("\n");
+}

@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import type { WaLeadStatus } from "@prisma/client";
 import { sendPlainEmail } from "@/lib/outreach-mail";
-import { MetaCloudWhatsAppProvider } from "./provider/meta";
+import { createWhatsAppProvider } from "./provider";
+import { stageAfterAgent } from "@/lib/zeen/leads";
 import type { WhatsAppProvider } from "./provider/types";
 import type { LeadFields, Intent } from "./agent/types";
 
@@ -73,7 +74,7 @@ export async function upsertLeadFromDraft(input: {
   const existing = await db.waLead.findFirst({
     where: { conversationId: input.conversationId },
     orderBy: { createdAt: "desc" },
-    select: { id: true, status: true, travelDates: true, travelers: true, budgetGbp: true, departureCity: true, hotelTier: true, packagePreference: true },
+    select: { id: true, status: true, stage: true, travelDates: true, travelers: true, budgetGbp: true, departureCity: true, hotelTier: true, packagePreference: true },
   });
 
   const existingFields: LeadFields = existing
@@ -99,6 +100,8 @@ export async function upsertLeadFromDraft(input: {
     hotelTier: merged.hotelTier ?? null,
     packagePreference: merged.packagePreference ?? null,
     status: nextStatus,
+    // The travel sales pipeline: a new lead the agent has qualified moves to Qualified; a stage a person set is never moved back.
+    stage: stageAfterAgent(existing?.stage ?? "NEW", nextStatus),
   };
 
   const lead = existing
@@ -136,7 +139,7 @@ export async function notifyOwnerOfHotLead(input: {
   );
 
   if (!input.ownerWhatsAppNumber || !input.ownerPhoneNumberId || !input.accessToken) return;
-  const provider = input.provider ?? new MetaCloudWhatsAppProvider(input.accessToken);
+  const provider = input.provider ?? createWhatsAppProvider(input.accessToken);
   await provider.sendTemplate({
     phoneNumberId: input.ownerPhoneNumberId,
     to: input.ownerWhatsAppNumber,

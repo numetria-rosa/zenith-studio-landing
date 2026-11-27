@@ -15,7 +15,7 @@ import { parseOccasionForm, SUGGESTED_OCCASIONS } from "@/lib/whatsapp-umrah/occ
 import { runAgentPipeline } from "@/lib/whatsapp-umrah/agent/pipeline";
 import { decryptSecret } from "@/lib/secrets";
 import { META_TOKEN_ENV } from "@/lib/whatsapp-umrah/inbound";
-import { MetaCloudWhatsAppProvider } from "@/lib/whatsapp-umrah/provider/meta";
+import { createWhatsAppProvider } from "@/lib/whatsapp-umrah/provider";
 import { deleteContactData } from "@/lib/whatsapp-umrah/gdpr";
 import type { BusinessHours } from "@/lib/whatsapp-umrah/hours";
 import { isKnownTimezone } from "@/lib/whatsapp-umrah/timezone";
@@ -85,6 +85,7 @@ export async function setAgentPausedAction(agencyId: string, paused: boolean): P
   await db.waAgency.update({ where: { id: agency.id }, data: { agentPausedAt: paused ? new Date() : null } });
   await logWaAuditEvent(agency.id, userId, paused ? "agent_paused" : "agent_resumed");
   revalidatePath(`/whatsapp-umrah/${agencyId}`, "layout");
+  revalidatePath(`/zeen/${agencyId}`, "layout");
 }
 
 /** The owner ticks every statement in TERMS_ITEMS; the time, who and which version are stored and audit logged. */
@@ -228,7 +229,7 @@ export async function sendHumanReplyAction(agencyId: string, conversationId: str
   }
 
   const accessToken = decryptSecret(agency.whatsapp.encryptedAccessToken, META_TOKEN_ENV);
-  const provider = new MetaCloudWhatsAppProvider(accessToken);
+  const provider = createWhatsAppProvider(accessToken);
   const sendResult = await provider.sendText({ phoneNumberId: agency.whatsapp.phoneNumberId, to: conversation.contact.phone, body });
   if (!sendResult.ok) throw new Error(sendResult.error || "Sending failed.");
 
@@ -344,6 +345,7 @@ export async function requestManualConnectAction(agencyId: string, formData: For
   });
   await logWaAuditEvent(agency.id, null, "manual_connect_requested", { businessName, contactEmail });
   revalidatePath(`/whatsapp-umrah/${agencyId}`);
+  revalidatePath(`/zeen/${agencyId}`, "layout");
 }
 
 export type SimulatorTurn = { role: "customer" | "ai"; text: string; language?: string; guardsTriggered?: string[]; sources?: { kind: string; title: string }[] };
@@ -405,6 +407,7 @@ export async function completeEmbeddedSignupAction(
     });
     if (result.syncErrors.length > 0) await logWaAuditEvent(agency.id, userId, "coexistence_sync_failed", { errors: result.syncErrors });
     revalidatePath(`/whatsapp-umrah/${agencyId}`);
+    revalidatePath(`/zeen/${agencyId}`, "layout");
     return { ok: true, displayPhoneNumber: result.displayPhoneNumber };
   } catch (err) {
     const error = err instanceof Error ? err.message : t("Connecting with Meta failed.");

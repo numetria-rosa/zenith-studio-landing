@@ -42,6 +42,11 @@ describe("describeCustomerMessage", () => {
 
 describe("handoffEmail", () => {
   const base = { agencyName: "Al Noor Travel", agencyId: "a1", conversationId: "v1", customer: "Sam", reason: "customer asked to speak to a person", message: "Can I speak to someone?" };
+  it("links a travel agency to the Zeen inbox", () => {
+    const { text } = handoffEmail({ ...base, repeat: false, travel: true });
+    expect(text).toContain("/zeen/a1/inbox?c=v1");
+    expect(text).not.toContain("/whatsapp-umrah/");
+  });
   it("says who, why, what they wrote, and links straight to the chat", () => {
     const { subject, text } = handoffEmail({ ...base, repeat: false });
     expect(subject).toBe("Al Noor Travel: Sam needs a person");

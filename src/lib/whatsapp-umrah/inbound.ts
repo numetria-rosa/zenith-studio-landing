@@ -4,7 +4,7 @@ import { sendPlainEmail } from "@/lib/outreach-mail";
 import { runAgentPipeline } from "./agent/pipeline";
 import { leadSummaryLine, loadKnownLeadFields, mergeLeadFields, upsertLeadFromDraft, notifyOwnerOfHotLead } from "./leads";
 import { BOOKING_READY_REASON } from "./agent/reasons";
-import { MetaCloudWhatsAppProvider } from "./provider/meta";
+import { createWhatsAppProvider } from "./provider";
 import { withinCap, recordAiReply } from "./entitlements";
 import { isWithinBusinessHours } from "./hours";
 import { resolveTimezone } from "./timezone";
@@ -32,7 +32,7 @@ type Delivery = { agencyId: string; conversationId: string; phoneNumberId: strin
     all of them count toward the agency's limit) and reports a failed send. Returns whether it went out. */
 async function deliver(d: Delivery, text: string, providerOverride?: WhatsAppProvider): Promise<boolean> {
   const accessToken = d.encryptedAccessToken ? decryptSecret(d.encryptedAccessToken, META_TOKEN_ENV) : null;
-  const provider = providerOverride ?? (accessToken ? new MetaCloudWhatsAppProvider(accessToken) : null);
+  const provider = providerOverride ?? (accessToken ? createWhatsAppProvider(accessToken) : null);
   if (!provider) return false;
   const sendResult = await provider.sendText({ phoneNumberId: d.phoneNumberId, to: d.to, body: text });
   await db.waMessage.create({

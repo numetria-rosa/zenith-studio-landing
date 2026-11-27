@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { sendPlainEmail } from "@/lib/outreach-mail";
+import { routeHandoff, sendTeamWhatsAppAlerts } from "@/lib/zeen/handoff-routing";
 import { containsSensitiveData } from "./agent/pre-guards";
 
 /* When the agent hands a chat to a person, the customer is told "someone will get back to you". Nothing told
@@ -28,8 +29,8 @@ export function describeCustomerMessage(message: string | null): string {
   return text.length > 300 ? `${text.slice(0, 297)}...` : text;
 }
 
-export function handoffEmail(input: { agencyName: string; agencyId: string; conversationId: string; customer: string; reason: string | null; message: string | null; summary?: string; repeat: boolean }) {
-  const link = `${SITE_URL}/whatsapp-umrah/${input.agencyId}/inbox?c=${input.conversationId}`;
+export function handoffEmail(input: { agencyName: string; agencyId: string; conversationId: string; customer: string; reason: string | null; message: string | null; summary?: string; repeat: boolean; /** Which dashboard the link opens: travel agencies use the Zeen one. */ travel?: boolean }) {
+  const link = `${SITE_URL}/${input.travel ? "zeen" : "whatsapp-umrah"}/${input.agencyId}/inbox?c=${input.conversationId}`;
   const subject = input.repeat ? `${input.agencyName}: ${input.customer} is still waiting for a reply` : `${input.agencyName}: ${input.customer} needs a person`;
   const lines = [
     input.repeat ? `${input.customer} has written again and nobody has replied yet. The agent stays quiet in this chat until you take over or resume it.` : `The agent has handed a WhatsApp chat to your team. The customer was told someone will get back to them.`,
@@ -44,21 +45,25 @@ export function handoffEmail(input: { agencyName: string; agencyId: string; conv
   return { subject, text: lines.join("\n") };
 }
 
-async function teamEmails(agencyId: string): Promise<{ agencyName: string; emails: string[] } | null> {
+/** The team's email addresses, or just the listed people's. */
+async function teamEmails(agencyId: string, onlyUserIds: string[] | null = null): Promise<{ agencyName: string; emails: string[] } | null> {
   const agency = await db.waAgency.findUnique({
     where: { id: agencyId },
-    select: { name: true, memberships: { select: { user: { select: { email: true } } } } },
+    select: { name: true, memberships: { ...(onlyUserIds ? { where: { userId: { in: onlyUserIds } } } : {}), select: { user: { select: { email: true } } } } },
   });
   if (!agency) return null;
   return { agencyName: agency.name, emails: agency.memberships.map((m) => m.user.email).filter((e): e is string => !!e) };
 }
 
 async function sendAlert(args: { agencyId: string; conversationId: string; reason: string | null; message: string | null; summary?: string; repeat: boolean }): Promise<void> {
-  const team = await teamEmails(args.agencyId);
-  if (!team || team.emails.length === 0) return;
+  // A travel agency may give the chat to one person (round robin) or tell only chosen people.
+  const routing = await routeHandoff(args.agencyId, args.conversationId);
+  const team = await teamEmails(args.agencyId, routing.recipientIds);
+  if (!team) return;
   const conversation = await db.waConversation.findUnique({ where: { id: args.conversationId }, select: { contact: { select: { name: true, phone: true } } } });
   const customer = conversation?.contact.name || (conversation?.contact.phone ? `+${conversation.contact.phone}` : "A customer");
-  const { subject, text } = handoffEmail({ agencyName: team.agencyName, agencyId: args.agencyId, conversationId: args.conversationId, customer, reason: args.reason, message: args.message, summary: args.summary, repeat: args.repeat });
+  const { subject, text } = handoffEmail({ agencyName: team.agencyName, agencyId: args.agencyId, conversationId: args.conversationId, customer, reason: args.reason, message: args.message, summary: args.summary, repeat: args.repeat, travel: routing.vertical === "travel" });
+  if (routing.vertical === "travel") await sendTeamWhatsAppAlerts(args.agencyId, routing.recipientIds, customer).catch((err) => console.error("[zeen] team alert failed", err));
   await db.waConversation.update({ where: { id: args.conversationId }, data: { humanAlertedAt: new Date() } });
   await Promise.all(team.emails.map((to) => sendPlainEmail(to, subject, text).catch((err) => console.error("[whatsapp-umrah] handoff alert email failed", err))));
 }
