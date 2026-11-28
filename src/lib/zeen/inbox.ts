@@ -39,7 +39,7 @@ export function startingTab(list: (TabInput & { id: string })[], meId: string, a
 }
 
 /** Splits a message so every other part is a price, such as "£1,190 per person". */
-export const splitPrices = (text: string) => text.split(/((?:[£$€]|\b(?:AED|ZAR|TND)\s)\s?\d(?:[\d,.]*\d)?(?: per person)?)/g);
+export const splitPrices = (text: string) => text.split(/((?:[£$€]|\b(?:AED|ZAR|TND)\s)\s?\d(?:[\d,.\u00a0\u202f]*\d)?(?: per person)?)/g);
 
 /** Splits a message so every other part is text WhatsApp shows in bold (written *like this*), without the asterisks. */
 export const splitBold = (text: string) => text.split(/\*([^*\s](?:[^*\n]*[^*\s])?)\*/g);

@@ -1,6 +1,6 @@
 import { AGENT_NAME } from "@/lib/whatsapp-umrah/agent-name";
 import { db } from "@/lib/db";
-import { LANGUAGES, type Language } from "./types";
+import { CORE_LANGUAGES, LANGUAGES, type Language } from "./types";
 
 /* The agency's own settings (name, agent name, tone, emoji, sign-off, languages) as they reach a reply. The
    dashboard offered all of these; the agent used none of them. Tone and names go to the model as a short style
@@ -10,7 +10,7 @@ import { LANGUAGES, type Language } from "./types";
 
 export type Persona = { agencyName: string; agentName: string; tone: "WARM" | "FORMAL"; emoji: boolean; signOff: string | null; languages: Language[] };
 
-export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", ar: "Arabic", tr: "Turkish", ur: "Urdu", fr: "French" };
+export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", ar: "Arabic", tr: "Turkish", ur: "Urdu", fr: "French", es: "Spanish", de: "German", it: "Italian", pt: "Portuguese" };
 
 // Owner-written text goes into a prompt, so it is flattened to one short line first.
 const oneLine = (text: string, max: number) => text.replace(/\s+/g, " ").trim().slice(0, max);
@@ -28,7 +28,7 @@ export function buildPersona(
     // The sign-off is "<agent>, <agency>" whenever the owner has it switched on. Any text saved before the name
     // became fixed (an old "Sara, ...") only counts as "on"; it is never sent.
     signOff: settings?.signOff?.trim() ? `${AGENT_NAME}, ${oneLine(agency?.name ?? "", 80) || "the agency"}` : null,
-    languages: settings ? (languages.length > 0 ? languages : ["en"]) : [...LANGUAGES],
+    languages: settings ? (languages.length > 0 ? languages : ["en"]) : [...CORE_LANGUAGES],
   };
 }
 

@@ -1,5 +1,5 @@
 import { DRAFT_SYSTEM_PROMPT } from "../../../../prompts/whatsapp-umrah/draft-system-v9";
-import { INTENTS, LANGUAGES, type AgentDraft, type GuardFailure } from "./types";
+import { CORE_LANGUAGES, INTENTS, type AgentDraft, type GuardFailure, type Language } from "./types";
 import { todayLine, type DraftInput, type DraftResult } from "./draft";
 
 /* Escalation step: one retry on Claude when Groq's draft fails a guard -
@@ -28,7 +28,7 @@ const AGENT_DRAFT_TOOL = {
     type: "object",
     properties: {
       reply: { type: "string" },
-      language: { type: "string", enum: LANGUAGES },
+      language: { type: "string", enum: CORE_LANGUAGES as readonly Language[] },
       intent: { type: "string", enum: INTENTS },
       leadFields: {
         type: ["object", "null"],
@@ -53,6 +53,11 @@ const AGENT_DRAFT_TOOL = {
   },
 } as const;
 
+const toolFor = (languages: readonly Language[]) => ({
+  ...AGENT_DRAFT_TOOL,
+  input_schema: { ...AGENT_DRAFT_TOOL.input_schema, properties: { ...AGENT_DRAFT_TOOL.input_schema.properties, language: { type: "string", enum: languages } } },
+});
+
 export async function escalateDraft(input: DraftInput, previousFailures: GuardFailure[]): Promise<DraftResult> {
   const userPrompt = `${input.persona ? `${input.persona}\n\n` : ""}${todayLine()}\n\nKNOWLEDGE BASE:\n${input.kbContext || "(nothing retrieved for this question)"}\n\n${input.extraContext ? `${input.extraContext}\n\n` : ""}RECENT CONVERSATION:\n${input.conversationHistory || "(no prior messages)"}\n\nCUSTOMER MESSAGE:\n${input.customerMessage}${previousFailures.length > 0 ? `\n\nA FIRST ATTEMPT AT THIS FAILED THESE CHECKS - do not repeat the same mistake:\n${previousFailures.map((f) => `- ${f.guard}: ${f.detail}`).join("\n")}` : ""}`;
 
@@ -69,7 +74,7 @@ export async function escalateDraft(input: DraftInput, previousFailures: GuardFa
         // Haiku 5.5 and 4,096 on Haiku 4.5 (ours is about 2,600, so on 4.5 this is silently a no-op), per
         // platform.claude.com/docs/en/build-with-claude/prompt-caching, read 2026-11-09.
         system: [{ type: "text", text: input.systemPrompt ?? DRAFT_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-        tools: [AGENT_DRAFT_TOOL],
+        tools: [toolFor(input.languages ?? CORE_LANGUAGES)],
         tool_choice: { type: "tool", name: "agent_draft" },
         messages: [{ role: "user", content: userPrompt }],
       }),

@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { guessLanguage } from "@/lib/whatsapp-umrah/agent/language";
 import { LANGUAGE_NAMES } from "@/lib/whatsapp-umrah/agent/persona";
+import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
 import { requireTravelPage } from "@/lib/zeen/access";
 import { agencyTimezone, colorFor, customerName, getThread, leadPlace, listInboxChats, liveTrips, teamMembers } from "@/lib/zeen/crm";
 import { replyWindow, startingTab, inInboxTab } from "@/lib/zeen/inbox";
@@ -102,7 +103,7 @@ export default async function InboxPage({ params, searchParams }: { params: Prom
       window: replyWindow(raw.lastCustomerMessageAt, now),
       lead: lead ? { id: lead.id, stage: lead.stage, value: lead.value, ownerId: lead.ownerId, followUpAt: lead.followUpAt?.toISOString() ?? null, followUpLabel: lead.followUpAt ? stamp(lead.followUpAt) : null } : null,
       pastTrips: raw.pastTrips,
-      language: customerWords.length ? LANGUAGE_NAMES[guessLanguage(customerWords[customerWords.length - 1]!.body!)] : "Not known yet",
+      language: customerWords.length ? LANGUAGE_NAMES[guessLanguage(customerWords[customerWords.length - 1]!.body!, LANGUAGES)] : "Not known yet",
       marketing: !!raw.contact.marketingOptInAt,
       optedOut: raw.contact.optOut,
       quoteTitle: place.trip,

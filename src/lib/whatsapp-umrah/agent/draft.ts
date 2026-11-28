@@ -1,5 +1,5 @@
 import { DRAFT_SYSTEM_PROMPT } from "../../../../prompts/whatsapp-umrah/draft-system-v9";
-import { INTENTS, LANGUAGES, type AgentDraft } from "./types";
+import { CORE_LANGUAGES, INTENTS, type AgentDraft, type Language } from "./types";
 
 /* Draft step: Groq, strict JSON schema mode (constrained decoding - the
    model literally cannot emit a schema-violating response, confirmed
@@ -32,7 +32,7 @@ const DRAFT_SCHEMA = {
   type: "object",
   properties: {
     reply: { type: "string" },
-    language: { type: "string", enum: LANGUAGES },
+    language: { type: "string", enum: CORE_LANGUAGES as readonly Language[] },
     intent: { type: "string", enum: INTENTS },
     leadFields: LEAD_FIELDS_SCHEMA,
     handoffReason: { type: ["string", "null"] },
@@ -54,6 +54,7 @@ export type DraftInput = {
   conversationHistory: string; // formatted recent turns, may be empty
   persona?: string; // the agency's style note, see persona.ts
   systemPrompt?: string; // the agency's vertical rules (see vertical.ts); the Umrah prompt when absent
+  languages?: readonly Language[]; // what the model may reply in (see vertical.ts); the five core languages when absent
 };
 
 export type DraftResult = { ok: true; draft: AgentDraft; promptTokens?: number; completionTokens?: number; latencyMs: number } | { ok: false; error: string; latencyMs: number };
@@ -64,7 +65,9 @@ function apiKey(): string {
   return key;
 }
 
-async function callGroq(userPrompt: string, model: string, systemPrompt: string): Promise<Response> {
+const schemaFor = (languages: readonly Language[]) => ({ ...DRAFT_SCHEMA, properties: { ...DRAFT_SCHEMA.properties, language: { type: "string", enum: languages } } });
+
+async function callGroq(userPrompt: string, model: string, systemPrompt: string, languages: readonly Language[]): Promise<Response> {
   return fetch(`${GROQ_API_BASE}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey()}`, "Content-Type": "application/json" },
@@ -75,7 +78,7 @@ async function callGroq(userPrompt: string, model: string, systemPrompt: string)
         { role: "user", content: userPrompt },
       ],
       temperature: 0.3,
-      response_format: { type: "json_schema", json_schema: { name: "agent_draft", strict: true, schema: DRAFT_SCHEMA } },
+      response_format: { type: "json_schema", json_schema: { name: "agent_draft", strict: true, schema: schemaFor(languages) } },
     }),
   });
 }
@@ -86,7 +89,8 @@ export async function draftReply(input: DraftInput, model = DRAFT_MODEL): Promis
 
   try {
     const systemPrompt = input.systemPrompt ?? DRAFT_SYSTEM_PROMPT;
-    let res = await callGroq(userPrompt, model, systemPrompt);
+    const languages = input.languages ?? CORE_LANGUAGES;
+    let res = await callGroq(userPrompt, model, systemPrompt, languages);
     // A rate limit here is a real, expected condition on a normal (not
     // enterprise) Groq account under real traffic, not just a test
     // artifact - one retry after Groq's own suggested wait, then give up
@@ -95,7 +99,7 @@ export async function draftReply(input: DraftInput, model = DRAFT_MODEL): Promis
       const body = await res.clone().json().catch(() => null);
       const waitMs = Math.min(Number(body?.error?.message?.match(/try again in ([\d.]+)s/)?.[1] ?? 2) * 1000, 8000);
       await new Promise((resolve) => setTimeout(resolve, waitMs));
-      res = await callGroq(userPrompt, model, systemPrompt);
+      res = await callGroq(userPrompt, model, systemPrompt, languages);
     }
     if (!res.ok) return { ok: false, error: `${res.status} ${await res.text()}`, latencyMs: Date.now() - startedAt };
     const body = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };

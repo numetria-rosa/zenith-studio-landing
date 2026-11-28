@@ -1,4 +1,5 @@
 import { toAsciiDigits } from "./digits";
+import type { Language } from "./types";
 
 /* Cheap, no-LLM checks run before the draft call - see CLAUDE.md 3.1 and
    the spec's pipeline step 3 ("Pre-guards (cheap, no LLM where possible)").
@@ -9,13 +10,23 @@ function normalize(text: string): string {
   return text.trim().toLowerCase().replace(/[.!?]+$/, "");
 }
 
-/** WhatsApp's own opt-out convention plus common variants, in the five languages we answer in. Matched as a
+/** WhatsApp's own opt-out convention plus common variants, in every language we answer in. Matched as a
     whole trimmed message (not a substring of a longer sentence) - a customer typing "stop worrying, what's
     the price" should not be treated as opting out. */
-const OPT_OUT_WORDS = ["stop", "unsubscribe", "opt out", "optout", "إيقاف", "ايقاف", "توقف", "إلغاء الاشتراك", "durdur", "abonelikten çık", "بند کریں", "arrêt", "arrêtez", "arrêter", "désabonner", "se désabonner", "désabonnement"];
+const OPT_OUT_WORDS = ["stop", "unsubscribe", "opt out", "optout", "إيقاف", "ايقاف", "توقف", "إلغاء الاشتراك", "durdur", "abonelikten çık", "بند کریں", "arrêt", "arrêtez", "arrêter", "désabonner", "se désabonner", "désabonnement",
+  // Spanish, German, Italian, Portuguese. A bare "cancel" is left out on purpose: it usually means a booking.
+  "baja", "darme de baja", "parar", "detener", "stopp", "abmelden", "abbestellen", "ferma", "annulla iscrizione", "disiscrivimi", "pare", "sair", "cancelar subscrição", "cancelar inscrição"];
 export function isOptOutMessage(text: string): boolean {
   return OPT_OUT_WORDS.includes(normalize(text));
 }
+
+// A single word is too short to guess a language from. Words used in more than one language ("stop", "parar") are left out.
+const OPT_OUT_LANGUAGE: Partial<Record<string, Language>> = {
+  "بند کریں": "ur", durdur: "tr", "abonelikten çık": "tr", "arrêt": "fr", "arrêtez": "fr", "arrêter": "fr", "désabonner": "fr", "se désabonner": "fr", "désabonnement": "fr",
+  baja: "es", "darme de baja": "es", detener: "es", stopp: "de", abmelden: "de", abbestellen: "de", ferma: "it", "annulla iscrizione": "it", disiscrivimi: "it", pare: "pt", sair: "pt", "cancelar subscrição": "pt", "cancelar inscrição": "pt",
+};
+/** The language a STOP word belongs to, when the word makes that certain. */
+export const optOutLanguage = (text: string): Language | null => OPT_OUT_LANGUAGE[normalize(text)] ?? null;
 
 /** The way back in after STOP. Same whole-message rule. */
 const OPT_IN_WORDS = ["start", "unstop", "subscribe"];

@@ -61,7 +61,11 @@ infrastructure:
   2026-09-28) and French (added by the user 2026-11-13, for the French
   market; the French wording has not been reviewed by a native speaker). Detect and reply in whatever
   the customer used for *that message*, not a conversation-level
-  setting.
+  setting. **Zeen (the general travel agent) also answers in Spanish,
+  German, Italian and Portuguese** (added by the user 2026-11-28); the
+  Umrah agent keeps the five above (see `languagesFor` in vertical.ts).
+  No fixed reply other than the English has been reviewed by a native
+  speaker.
 - UK agencies are ATOL-protected. The agent may relay an agency's own ATOL
   number if it's in the knowledge base. It never claims protection itself
   and never states or implies ATOL coverage that isn't explicitly in the

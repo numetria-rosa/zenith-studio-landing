@@ -25,7 +25,7 @@ describe("saving settings", () => {
     expect(r.ok && [r.value.recipients, r.value.replyLimit]).toEqual([["u1"], "1500"]);
   });
   it("refuses a save that would break the agent", () => {
-    expect(error({ languages: ["es"] })).toMatch(/language/);
+    expect(error({ languages: ["sv"] })).toMatch(/language/);
     expect(error({ open247: false, days: daysFrom(null) })).toMatch(/office hours/);
     expect(error({ days: { ...week, mon: { on: true, open: "18:00", close: "09:00" } } })).toMatch(/Mon/);
     expect(error({ timezone: "Mars/Base" })).toMatch(/time zone/);

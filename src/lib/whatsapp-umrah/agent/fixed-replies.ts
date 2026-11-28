@@ -1,8 +1,8 @@
 import type { Language } from "./types";
 
 /* Replies that go out without the model: a handoff holding message, and the answers to a passport or card
-   number, an image or document, a voice note, and STOP / START. Five languages, per CLAUDE.md section 1.
-   The Arabic, Turkish, Urdu and French wording has not been reviewed by a native speaker yet. */
+   number, an image or document, a voice note, and STOP / START. The five core languages (CLAUDE.md section 1), plus the four
+   travel agencies also have. Only the English has been reviewed: no other wording has been checked by a native speaker yet. */
 
 export const HOLDING_MESSAGES: Record<Language, string> = {
   en: "Thanks for your message. Someone from our team will get back to you shortly.",
@@ -10,6 +10,10 @@ export const HOLDING_MESSAGES: Record<Language, string> = {
   tr: "Mesajınız için teşekkürler. Ekibimizden biri kısa süre içinde size dönecek.",
   ur: "آپ کے پیغام کا شکریہ۔ ہماری ٹیم کا کوئی رکن جلد آپ سے رابطہ کرے گا۔",
   fr: "Merci pour votre message. Un membre de notre équipe vous répondra très prochainement.",
+  es: "Gracias por su mensaje. Una persona de nuestro equipo le responderá en breve.",
+  de: "Vielen Dank für Ihre Nachricht. Jemand aus unserem Team meldet sich in Kürze bei Ihnen.",
+  it: "Grazie per il suo messaggio. Una persona del nostro team le risponderà a breve.",
+  pt: "Obrigado pela sua mensagem. Uma pessoa da nossa equipa vai responder-lhe em breve.",
 };
 
 /** Added to the holding message when the chat is handed off only because the answer isn't in the knowledge base
@@ -20,6 +24,10 @@ export const HOLDING_FOLLOW_UPS: Record<Language, string> = {
   tr: "Bu arada, hangi tarihleri düşünüyorsunuz ve kaç kişi seyahat edecek?",
   ur: "اس دوران، آپ کون سی تاریخیں سوچ رہے ہیں اور کتنے لوگ سفر کریں گے؟",
   fr: "En attendant, quelles dates envisagez-vous et combien de personnes voyageront ?",
+  es: "Mientras tanto, ¿en qué fechas está pensando y cuántas personas viajarán?",
+  de: "Welche Reisedaten haben Sie in der Zwischenzeit im Sinn, und wie viele Personen reisen mit?",
+  it: "Nel frattempo, a quali date sta pensando e quante persone viaggeranno?",
+  pt: "Entretanto, em que datas está a pensar e quantas pessoas vão viajar?",
 };
 
 export const SENSITIVE_DATA_REPLIES: Record<Language, string> = {
@@ -28,6 +36,10 @@ export const SENSITIVE_DATA_REPLIES: Record<Language, string> = {
   tr: "Güvenliğiniz için lütfen buraya belge veya kart bilgisi göndermeyin. Ekibimiz gerekenleri güvenli şekilde toplayacaktır.",
   ur: "آپ کی حفاظت کے لیے، براہ کرم دستاویزات یا کارڈ کی تفصیلات یہاں نہ بھیجیں۔ ہماری ٹیم محفوظ طریقے سے ضرورت کی چیزیں جمع کرے گی۔",
   fr: "Pour votre sécurité, merci de ne pas envoyer de documents ni de coordonnées bancaires ici. Notre équipe recueillera de manière sécurisée tout ce qui est nécessaire.",
+  es: "Por su seguridad, no envíe aquí documentos ni datos de tarjetas. Nuestro equipo recogerá de forma segura todo lo necesario.",
+  de: "Bitte senden Sie zu Ihrer Sicherheit keine Dokumente oder Kartendaten hierher. Unser Team erfasst alles Nötige auf sicherem Weg.",
+  it: "Per la sua sicurezza, non invii qui documenti o dati della carta. Il nostro team raccoglierà in modo sicuro tutto il necessario.",
+  pt: "Para sua segurança, não envie aqui documentos nem dados de cartões. A nossa equipa recolherá de forma segura tudo o que for necessário.",
 };
 
 export const VOICE_NOTE_REPLIES: Record<Language, string> = {
@@ -36,6 +48,10 @@ export const VOICE_NOTE_REPLIES: Record<Language, string> = {
   tr: "Sesli mesajınız için teşekkürler. Yalnızca yazılı mesajları okuyabiliyorum; ekibimizden biri dinleyip kısa süre içinde size dönecek.",
   ur: "آپ کے صوتی پیغام کا شکریہ۔ میں صرف تحریری پیغامات پڑھ سکتا ہوں، اس لیے ہماری ٹیم کا کوئی رکن اسے سن کر جلد آپ کو جواب دے گا۔",
   fr: "Merci pour votre message vocal. Je ne peux lire que les messages écrits ; un membre de notre équipe l'écoutera et vous répondra très prochainement.",
+  es: "Gracias por su mensaje de voz. Solo puedo leer mensajes de texto, así que una persona de nuestro equipo lo escuchará y le responderá en breve.",
+  de: "Vielen Dank für Ihre Sprachnachricht. Ich kann nur Textnachrichten lesen, daher hört sie jemand aus unserem Team an und antwortet Ihnen in Kürze.",
+  it: "Grazie per il suo messaggio vocale. Posso leggere solo messaggi di testo, quindi una persona del nostro team lo ascolterà e le risponderà a breve.",
+  pt: "Obrigado pela sua mensagem de voz. Só consigo ler mensagens de texto, por isso uma pessoa da nossa equipa vai ouvi-la e responder-lhe em breve.",
 };
 
 export const OPT_OUT_REPLIES: Record<Language, string> = {
@@ -44,6 +60,10 @@ export const OPT_OUT_REPLIES: Record<Language, string> = {
   tr: "Aboneliğiniz iptal edildi, bu asistandan artık mesaj almayacaksınız. Fikrinizi değiştirirseniz START yazın.",
   ur: "آپ کی رکنیت ختم کر دی گئی ہے اور آپ کو اس اسسٹنٹ کی طرف سے مزید پیغامات نہیں ملیں گے۔ اگر آپ کا ارادہ بدل جائے تو START بھیجیں۔",
   fr: "Vous êtes désabonné(e) et ne recevrez plus de messages de cet assistant. Envoyez START si vous changez d'avis.",
+  es: "Se ha dado de baja y no recibirá más mensajes de este asistente. Envíe START si cambia de opinión.",
+  de: "Sie wurden abgemeldet und erhalten keine weiteren Nachrichten von diesem Assistenten. Senden Sie START, falls Sie es sich anders überlegen.",
+  it: "L'iscrizione è stata annullata e non riceverà altri messaggi da questo assistente. Invii START se cambia idea.",
+  pt: "A sua subscrição foi cancelada e não receberá mais mensagens deste assistente. Envie START se mudar de ideias.",
 };
 
 export const OPT_IN_REPLIES: Record<Language, string> = {
@@ -52,6 +72,10 @@ export const OPT_IN_REPLIES: Record<Language, string> = {
   tr: "Tekrar hoş geldiniz. Bu asistandan yeniden yanıt alacaksınız. Size nasıl yardımcı olabiliriz?",
   ur: "خوش آمدید۔ آپ کو اس اسسٹنٹ کی طرف سے دوبارہ جوابات ملیں گے۔ ہم آپ کی کیا مدد کر سکتے ہیں؟",
   fr: "Bon retour parmi nous. Vous recevrez de nouveau les réponses de cet assistant. Comment pouvons-nous vous aider ?",
+  es: "Bienvenido de nuevo. Volverá a recibir respuestas de este asistente. ¿En qué podemos ayudarle?",
+  de: "Willkommen zurück. Sie erhalten wieder Antworten von diesem Assistenten. Wie können wir Ihnen helfen?",
+  it: "Bentornato. Riceverà di nuovo le risposte di questo assistente. Come possiamo aiutarla?",
+  pt: "Bem-vindo de volta. Voltará a receber respostas deste assistente. Como podemos ajudar?",
 };
 
 /** Turned down politely, in the customer's language, and the chat stays with the agent (Meta bans open-ended
@@ -62,6 +86,10 @@ export const OFF_TOPIC_REPLIES: Record<Language, string> = {
   tr: "Yalnızca Umre ve Hac paketlerimiz ve rezervasyonunuzla ilgili yardımcı olabilirim. Yolculuğunuzla ilgili yardımcı olabileceğim bir şey var mı?",
   ur: "میں صرف ہمارے عمرہ اور حج کے پیکجز اور آپ کی بکنگ میں مدد کر سکتا ہوں۔ کیا آپ کے سفر کے بارے میں کوئی ایسی بات ہے جس میں میں مدد کر سکوں؟",
   fr: "Je peux seulement vous aider pour nos forfaits Omra et Hajj et votre réservation. Y a-t-il quelque chose concernant votre voyage pour lequel je peux vous aider ?",
+  es: "Solo puedo ayudarle con nuestros paquetes de Umrah y Hajj y con su reserva. ¿Puedo ayudarle con algo sobre su viaje?",
+  de: "Ich kann nur bei unseren Umrah- und Hadsch-Paketen und Ihrer Buchung helfen. Kann ich Ihnen bei etwas zu Ihrer Reise helfen?",
+  it: "Posso aiutarla solo con i nostri pacchetti Umrah e Hajj e con la sua prenotazione. C'è qualcosa sul suo viaggio con cui posso aiutarla?",
+  pt: "Só posso ajudar com os nossos pacotes de Umrah e Hajj e com a sua reserva. Há algo sobre a sua viagem em que possa ajudar?",
 };
 
 /** The same refusal for a general travel agency (WaAgency.vertical "travel"). The French wording has not been reviewed by a native speaker. */
@@ -71,6 +99,10 @@ export const TRAVEL_OFF_TOPIC_REPLIES: Record<Language, string> = {
   tr: "Yalnızca seyahat paketlerimiz ve rezervasyonunuzla ilgili yardımcı olabilirim. Yolculuğunuzla ilgili yardımcı olabileceğim bir şey var mı?",
   ur: "میں صرف ہمارے سفری پیکجز اور آپ کی بکنگ میں مدد کر سکتا ہوں۔ کیا آپ کے سفر کے بارے میں کوئی ایسی بات ہے جس میں میں مدد کر سکوں؟",
   fr: "Je peux seulement vous aider pour nos forfaits de voyage et votre réservation. Y a-t-il quelque chose concernant votre voyage pour lequel je peux vous aider ?",
+  es: "Solo puedo ayudarle con nuestros paquetes de viaje y con su reserva. ¿Puedo ayudarle con algo sobre su viaje?",
+  de: "Ich kann nur bei unseren Reisepaketen und Ihrer Buchung helfen. Kann ich Ihnen bei etwas zu Ihrer Reise helfen?",
+  it: "Posso aiutarla solo con i nostri pacchetti di viaggio e con la sua prenotazione. C'è qualcosa sul suo viaggio con cui posso aiutarla?",
+  pt: "Só posso ajudar com os nossos pacotes de viagem e com a sua reserva. Há algo sobre a sua viagem em que possa ajudar?",
 };
 
 /** "Are you a real person or a bot?" Never claims to be human (CLAUDE.md 3.1), and offers a person. */
@@ -81,6 +113,10 @@ export function identityReply(language: Language, agentName: string, agencyName:
     tr: `Ben ${agentName}, ${agencyName} sanal asistanıyım. Paketlerimizle ilgili sorularınızı yanıtlayabilirim; dilerseniz ekibimizden biri de devreye girebilir.`,
     ur: `میں ${agentName} ہوں، ${agencyName} کا ورچوئل اسسٹنٹ۔ میں ہمارے پیکجز کے بارے میں آپ کے سوالات کے جواب دے سکتا ہوں، اور آپ چاہیں تو ہماری ٹیم کا کوئی رکن بھی بات کر سکتا ہے۔`,
     fr: `Je suis ${agentName}, l'assistant virtuel de ${agencyName}. Je peux répondre à vos questions sur nos forfaits, et un membre de notre équipe peut prendre le relais dès que vous le souhaitez.`,
+    es: `Soy ${agentName}, el asistente virtual de ${agencyName}. Puedo responder preguntas sobre nuestros paquetes, y una persona de nuestro equipo puede intervenir cuando quiera.`,
+    de: `Ich bin ${agentName}, der virtuelle Assistent von ${agencyName}. Ich beantworte Fragen zu unseren Paketen, und jemand aus unserem Team übernimmt, wann immer Sie möchten.`,
+    it: `Sono ${agentName}, l'assistente virtuale di ${agencyName}. Posso rispondere alle domande sui nostri pacchetti e una persona del nostro team può intervenire quando vuole.`,
+    pt: `Sou ${agentName}, o assistente virtual da ${agencyName}. Posso responder a perguntas sobre os nossos pacotes, e uma pessoa da nossa equipa pode intervir quando quiser.`,
   };
   return text[language];
 }

@@ -1,4 +1,4 @@
-import { loadVertical, offTopicRepliesFor, systemPromptFor } from "../vertical";
+import { languagesFor, loadVertical, offTopicRepliesFor, systemPromptFor } from "../vertical";
 import { loadKbChunks, type RetrievedChunk } from "../kb/retrieve";
 import { loadOccasions, occasionsPrompt } from "../occasions";
 import { isKnowledgeGap, withNamedPackages } from "@/lib/zeen/agent-rules";
@@ -8,6 +8,7 @@ import { quoteRequest } from "../kb/quote-sentence";
 import { containsSensitiveData, isIdentityQuestion, isOptOutMessage } from "./pre-guards";
 import { plainHandoffReason, TECHNICAL_PROBLEM_REASON } from "./reasons";
 import { guessLanguage } from "./language";
+import { plainThousands } from "./digits";
 import { applyPersona, LANGUAGE_NAMES, loadPersona, personaPrompt, replyLanguageAllowed, type Persona } from "./persona";
 import { HOLDING_FOLLOW_UPS, HOLDING_MESSAGES, identityReply, SENSITIVE_DATA_REPLIES } from "./fixed-replies";
 import { draftReply, type DraftResult } from "./draft";
@@ -88,7 +89,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   if (containsSensitiveData(input.customerMessage)) {
     // CLAUDE.md 3.1: say the team will collect it securely, and hand off. In the customer's own language, read
     // from the message itself since the model hasn't run.
-    const language = input.detectedLanguage ?? guessLanguage(input.customerMessage);
+    const language = input.detectedLanguage ?? guessLanguage(input.customerMessage, languagesFor(await loadVertical(input.agencyId)));
     return {
       action: "handoff",
       reason: "customer sent what looks like a passport or card number",
@@ -103,7 +104,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
 
   const persona = await loadPersona(input.agencyId);
   if (isIdentityQuestion(input.customerMessage)) {
-    const language = input.detectedLanguage ?? guessLanguage(input.customerMessage);
+    const language = input.detectedLanguage ?? guessLanguage(input.customerMessage, languagesFor(await loadVertical(input.agencyId)));
     return fixedReplyResult(identityReply(language, persona.agentName, persona.agencyName), language, "identity_question", "identity_question", persona, []);
   }
 
@@ -122,7 +123,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   const travel = vertical === "travel" ? await loadTravelContext(input.agencyId, input.customerMessage, input.knownFields) : null;
   const extraContext = [quotes.text, quoteLine, travel?.promptLine, occasionsPrompt(await loadOccasions(input.agencyId)), known].filter(Boolean).join("\n\n");
   const prompt = systemPromptFor(vertical);
-  const draftInput = { customerMessage: input.customerMessage, kbContext, extraContext, conversationHistory: input.conversationHistory ?? "", persona: personaPrompt(persona), systemPrompt: prompt.text };
+  const draftInput = { customerMessage: input.customerMessage, kbContext, extraContext, conversationHistory: input.conversationHistory ?? "", persona: personaPrompt(persona), systemPrompt: prompt.text, languages: languagesFor(vertical) };
   const promptRuns: PromptRunRecord[] = [];
 
   let drafter: "groq" | "claude" = input.firstDrafter ?? "groq";
@@ -184,7 +185,7 @@ async function withTeamReason(agencyId: string, travel: TravelContext | null, dr
   if (!travel || result.action !== "reply") return result;
   const sources = withNamedPackages(result.sources, result.text, travel.matches);
   // A committed booking goes to the team anyway.
-  const reason = draft.readyToBook ? null : await teamReasonFor(agencyId, travel, result.text, draft.leadFields, sources);
+  const reason = draft.readyToBook ? null : await teamReasonFor(agencyId, travel, plainThousands(result.text, result.language), draft.leadFields, sources);
   return { ...result, sources, ...(reason ? { teamReason: reason } : {}) };
 }
 

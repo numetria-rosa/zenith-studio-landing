@@ -21,9 +21,11 @@ export const metadata = { title: "Settings" };
 export default async function SettingsPage({ params }: { params: Promise<{ agencyId: string }> }) {
   const { agencyId } = await params;
   const { agency, userId } = await requireTravelPage(agencyId);
-  const [settings, memberships, members, occasions, usage, currency] = await Promise.all([
+  const [settings, memberships, myAlerts, members, occasions, usage, currency] = await Promise.all([
     db.waAgentSettings.findUnique({ where: { agencyId } }),
-    db.waMembership.findMany({ where: { agencyId }, orderBy: { createdAt: "asc" }, select: { userId: true, role: true, alertPhone: true, alertOptInAt: true, user: { select: { email: true } } } }),
+    db.waMembership.findMany({ where: { agencyId }, orderBy: { createdAt: "asc" }, select: { userId: true, role: true, alertOptInAt: true, user: { select: { email: true } } } }),
+    // Phone numbers are only ever loaded for the person looking: a teammate's number is theirs, so it never reaches this page.
+    db.waMembership.findFirst({ where: { agencyId, userId }, select: { alertPhone: true } }),
     teamMembers(agencyId),
     db.waOccasion.findMany({ where: { agencyId }, orderBy: { startDate: "asc" } }),
     withinCap(agencyId),
@@ -40,9 +42,9 @@ export default async function SettingsPage({ params }: { params: Promise<{ agenc
       initial: look?.initial ?? "?",
       color: look?.color ?? "#9BDDFF",
       owner: m.role === "OWNER",
-      // A teammate's phone number is theirs: only they see it.
-      alertPhone: mine ? m.alertPhone : null,
-      alertsOn: !!m.alertOptInAt && !!m.alertPhone,
+      alertPhone: mine ? (myAlerts?.alertPhone ?? null) : null,
+      // A consent date is only ever saved together with a number (see saveMyAlertsAction).
+      alertsOn: !!m.alertOptInAt,
     };
   });
   const meOwner = team.some((m) => m.userId === userId && m.owner);

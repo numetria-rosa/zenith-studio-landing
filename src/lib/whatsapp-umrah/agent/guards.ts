@@ -1,6 +1,6 @@
 import type { AgentDraft, GuardFailure } from "./types";
 import { HARD_HANDOFF_INTENTS } from "./types";
-import { toAsciiDigits } from "./digits";
+import { plainThousands, toAsciiDigits } from "./digits";
 import { detectParty, matchPackage, quoteFor, type QuotePackage } from "../kb/quote-sentence";
 
 /* Post-guards, run on every draft before it can be sent - see CLAUDE.md
@@ -110,7 +110,11 @@ export function confidenceCheck(draft: AgentDraft): GuardFailure | null {
 // hedged reply in Arabic/Turkish/Urdu. Add per-language phrases here if
 // real traffic shows the model hedging in those languages without also
 // reporting low confidence.
-const HEDGE_PHRASES = [/i'm not sure/i, /i don't have that/i, /let me check/i, /i'll check/i, /i will check/i, /not certain/i, /je ne suis pas s[uû]r/i, /je vais v[ée]rifier/i, /laissez-moi v[ée]rifier/i, /je v[ée]rifie/i];
+const HEDGE_PHRASES = [/i'm not sure/i, /i don't have that/i, /let me check/i, /i'll check/i, /i will check/i, /not certain/i, /je ne suis pas s[uû]r/i, /je vais v[ée]rifier/i, /laissez-moi v[ée]rifier/i, /je v[ée]rifie/i,
+  /no estoy segur/i, /voy a (?:comprobar|verificar|consultar)/i, /d[ée]jeme (?:comprobar|verificar|consultar)/i,
+  /ich bin (?:mir )?nicht sicher/i, /ich (?:werde (?:das )?(?:prüfen|nachsehen|klären)|prüfe das|frage nach)/i,
+  /non sono sicur/i, /(?:devo|vado a|lasci(?:a|ami|i che)) (?:verificare|controllare)/i, /(?<!\p{L})(?:verifico|controllo) e /iu,
+  /não tenho a certeza/i, /não estou (?:certo|segur)/i, /vou (?:verificar|confirmar com)/i, /deixe-me verificar/i];
 export function hedgeCheck(draft: AgentDraft): GuardFailure | null {
   if (draft.kbIdsUsed.length > 0) return null; // "the team will confirm your dates" after a real answer is fine
   // Models commonly emit typographic apostrophes (U+2019 "'") - normalize
@@ -246,9 +250,17 @@ export function perPersonClaimCheck(draft: AgentDraft, kbContextText: string, cu
 /** The agent never makes a booking, the team does. "I've booked it" or "your booking is confirmed" promises something
     that has not happened, whatever the knowledge base says, so it is rejected outright. */
 const FALSE_BOOKING_CLAIM = /\b(I(?:'ve| have)|we(?:'ve| have)) (booked|reserved|confirmed)\b|\byour (booking|reservation|place|seats?) (is|are|has been|have been) (confirmed|booked|reserved|secured|complete)/i;
+// The same claim in the other Latin-script languages we reply in. "No está confirmada" does not match: the verb must follow.
+const FALSE_BOOKING_CLAIMS_OTHER = [
+  /j'ai (?:réservé|confirmé)|votre (?:réservation|place) est (?:confirmée|réservée)/i,
+  /(?<!no )he (?:reservado|confirmado)|su (?:reserva|plaza) (?:está|ha sido|queda) (?:confirmada|reservada)/i,
+  /ich habe .{0,60}(?<!nicht )(?:gebucht|reserviert|bestätigt)\b|ihre (?:buchung|reservierung) (?:ist|wurde) (?:bestätigt|gebucht)/i,
+  /(?<!non )ho (?:prenotato|confermato)|la sua prenotazione (?:è|è stata) confermata/i,
+  /(?<!não )(?:reservei|confirmei)(?!\p{L})|a sua reserva (?:está|foi) confirmada/iu,
+];
 export function falseBookingClaimCheck(draft: AgentDraft): GuardFailure | null {
   const normalized = draft.reply.replace(/[‘’]/g, "'");
-  return FALSE_BOOKING_CLAIM.test(normalized) ? { guard: "false_booking_claim", detail: "reply says the booking is made or confirmed, but only the team can do that" } : null;
+  return FALSE_BOOKING_CLAIM.test(normalized) || FALSE_BOOKING_CLAIMS_OTHER.some((p) => p.test(normalized)) ? { guard: "false_booking_claim", detail: "reply says the booking is made or confirmed, but only the team can do that" } : null;
 }
 
 export function unsupportedPromiseCheck(draft: AgentDraft, kbContextText: string): GuardFailure | null {
@@ -265,7 +277,10 @@ export function promptLeakCheck(draft: AgentDraft): GuardFailure | null {
 }
 
 export function runGuards(draft: AgentDraft, kbContextText: string, customerMessage = "", extraText = "", perPerson: PerPersonFigures = { prices: [], deposits: [], balances: [] }, packages: QuotePackage[] = []): GuardFailure[] {
-  return [scopeGuard(draft), groundingCheck(draft, kbContextText, customerMessage, extraText), lengthCheck(draft), confidenceCheck(draft), hedgeCheck(draft), noKbSourceCheck(draft), promptLeakCheck(draft), unsupportedPromiseCheck(draft, kbContextText), falseBookingClaimCheck(draft), perPersonFigureCheck(draft, perPerson), perPersonClaimCheck(draft, kbContextText, customerMessage), quoteConsistencyCheck(draft, packages, customerMessage)].filter(
+  // The figure checks read the reply (and the customer's own figures) with thousands written one way.
+  const figures = { ...draft, reply: plainThousands(draft.reply, draft.language) };
+  const asked = plainThousands(customerMessage, draft.language);
+  return [scopeGuard(draft), groundingCheck(figures, kbContextText, asked, extraText), lengthCheck(draft), confidenceCheck(draft), hedgeCheck(draft), noKbSourceCheck(draft), promptLeakCheck(draft), unsupportedPromiseCheck(draft, kbContextText), falseBookingClaimCheck(draft), perPersonFigureCheck(figures, perPerson), perPersonClaimCheck(figures, kbContextText, asked), quoteConsistencyCheck(figures, packages, asked)].filter(
     (f): f is GuardFailure => f !== null
   );
 }

@@ -12,3 +12,11 @@ export function toAsciiDigits(text: string): string {
     .replace(/٬/g, ",")
     .replace(/٫/g, ".");
 }
+
+/** Spanish, German, Italian and Portuguese write one thousand one hundred and ninety as "1.190" (or "1.190,50"). For the
+    checks that compare figures, such a reply is rewritten the English way. Other languages are left exactly as they are, so
+    "1.190" in an English reply still has to appear like that in the knowledge base. */
+export function plainThousands(text: string, language: string): string {
+  if (!["es", "de", "it", "pt"].includes(language)) return text;
+  return text.replace(/(?<![\d.,])\d{1,3}(?:[.\u00a0\u202f]\d{3})+(?:,\d{1,2})?(?![\d]|[.,]\d)/g, (n) => n.replace(/[.\u00a0\u202f]/g, "").replace(/,00$/, "").replace(",", "."));
+}

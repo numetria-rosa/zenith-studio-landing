@@ -12,13 +12,14 @@ import { marketForWhopPlanId } from "./whop-plans";
 import { trackSend, noteSendFailure } from "./send-failure";
 import { alertHandoff, alertWaitingCustomer } from "./handoff-alerts";
 import { resumeIfIdle } from "./handoff";
-import { containsSensitiveData, isOptInMessage, isOptOutMessage } from "./agent/pre-guards";
+import { containsSensitiveData, isOptInMessage, isOptOutMessage, optOutLanguage } from "./agent/pre-guards";
 import { guessLanguage } from "./agent/language";
 import { HOLDING_MESSAGES, OPT_IN_REPLIES, OPT_OUT_REPLIES, SENSITIVE_DATA_REPLIES, VOICE_NOTE_REPLIES } from "./agent/fixed-replies";
 import type { WhatsAppProvider } from "./provider/types";
 import type { EchoedStaffMessage, FailedDelivery, InboundMediaMessage, InboundTextMessage } from "./webhook";
 import type { Language } from "./agent/types";
 import { recordUnanswered } from "@/lib/zeen/agent-travel";
+import { asVertical, languagesFor } from "./vertical";
 
 export const META_TOKEN_ENV = "META_ACCESS_TOKEN_ENCRYPTION_KEY";
 
@@ -132,7 +133,7 @@ export async function processInboundMessage(msg: InboundTextMessage, providerOve
   const ctx = await resolveInbound(msg);
   if (!ctx) return;
   const { account, agency, contact, ownerEmail } = ctx;
-  const language = guessLanguage(msg.body);
+  const language = guessLanguage(msg.body, languagesFor(asVertical(agency.vertical)));
 
   // STOP is honoured for good: nothing more is sent to an opted-out contact until they send START.
   if (contact.optOut) {
@@ -152,7 +153,8 @@ export async function processInboundMessage(msg: InboundTextMessage, providerOve
 
   if (isOptOutMessage(msg.body)) {
     await db.waContact.update({ where: { id: contact.id }, data: { optOut: true } });
-    await deliver(delivery, OPT_OUT_REPLIES[language], providerOverride);
+    const said = optOutLanguage(msg.body);
+    await deliver(delivery, OPT_OUT_REPLIES[said && languagesFor(asVertical(agency.vertical)).includes(said) ? said : language], providerOverride);
     await db.waConversation.update({ where: { id: conversation.id }, data: { status: "CLOSED" } });
     return;
   }
@@ -279,7 +281,7 @@ export async function processInboundMedia(msg: InboundMediaMessage, providerOver
   if (!(await underReplyLimit(agency, ownerEmail))) return;
 
   const lastText = await db.waMessage.findFirst({ where: { conversationId: conversation.id, direction: "IN", type: "TEXT" }, orderBy: { createdAt: "desc" }, select: { body: true } });
-  const language = guessLanguage(lastText?.body ?? "");
+  const language = guessLanguage(lastText?.body ?? "", languagesFor(asVertical(agency.vertical)));
   const replies = msg.reply === "security" ? SENSITIVE_DATA_REPLIES : msg.reply === "voice" ? VOICE_NOTE_REPLIES : HOLDING_MESSAGES;
   const reason = msg.reply === "security" ? "customer sent a photo, document or video" : msg.reply === "voice" ? "customer sent a voice note" : "customer shared a location or contact";
 

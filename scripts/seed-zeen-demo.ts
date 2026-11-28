@@ -129,7 +129,7 @@ async function main() {
       name: "Bluewave Travel", slug: "bluewave-travel-demo", country: "GB", vertical: "travel", status: "LIVE", termsAcceptedAt: new Date(), termsAcceptedById: user.id, termsVersion: "2026-11",
       memberships: { create: { userId: user.id, role: "OWNER" } },
       subscription: { create: { plan: "STARTER", status: "ACTIVE" } },
-      agentSettings: { create: { agentName: "Zeen" } },
+      agentSettings: { create: { agentName: "Zeen", languagesEnabled: ["en", "fr", "es", "ar"] } },
     },
   });
   const tripIds = new Map<string, string>();

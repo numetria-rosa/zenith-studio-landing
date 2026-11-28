@@ -30,11 +30,20 @@ export function cleanRules(input: unknown): HandoffRules {
 
 export type Group = { adults: number; children: number; infants: number };
 
+/** "2 personas", "4 Erwachsene": a head count in the other languages. Left alone when children are mentioned, so a
+    family is never matched to an adults-only package. */
+function otherLanguageParty(message: string): number | null {
+  if (/(?<!\p{L})(?:niños?|kinder|kind|bambini|bambino|crianças?|enfants?)(?!\p{L})/iu.test(message)) return null;
+  const m = message.match(/(?<!\d)(\d{1,2})\s*(?:personas|adultos|personen|erwachsene|persone|adulti|pessoas|personnes|adultes)(?!\p{L})/iu);
+  const n = m ? Number(m[1]) : 0;
+  return n >= 1 && n <= 30 ? n : null;
+}
+
 /** Who is travelling, from this message or what the customer said earlier. A bare "for 2" means two adults. */
 export function groupFrom(message: string, knownTravellers?: number): Group | null {
   const mixed = detectMixedParty(message);
   if (mixed) return mixed;
-  const n = detectParty(message) ?? knownTravellers ?? null;
+  const n = detectParty(message) ?? otherLanguageParty(message) ?? knownTravellers ?? null;
   return n ? { adults: n, children: 0, infants: 0 } : null;
 }
 
@@ -58,7 +67,7 @@ export function groupPackageLine(matches: GroupPackage[], currency: Currency): s
   return `GROUP PACKAGES PRICED FOR THIS GROUP (if one fits what they ask about, quote it FIRST, as one price for the whole group, using exactly these figures): ${list}.`;
 }
 
-const PER_PERSON = /(?:[£$€]|(?:AED|ZAR|TND)\s)\s?(\d(?:[\d,]*\d)?)(?:\.\d+)?\s*(?:per person|pp\b|each)/gi;
+const PER_PERSON = /(?:[£$€]|(?:AED|ZAR|TND)\s)\s?(\d(?:[\d,]*\d)?)(?:\.\d+)?\*?\s*(?:per person|pp\b|each|por persona|pro person|a persona|per persona|a testa|por pessoa|par personne)/gi;
 
 /** What the trip looks like it is worth: the customer's budget, a matching package the reply names, or the travellers times
     the one per-person price the reply gives. Null when there is nothing solid to go on. */
