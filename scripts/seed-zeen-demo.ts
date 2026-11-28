@@ -11,6 +11,7 @@ import { emptyPackage, packageToText, type PackageFields } from "../src/lib/zeen
 import { DEFAULT_INCLUDED, emptyTrip, tripToText, type TripFields } from "../src/lib/zeen/kb/trip";
 import { encryptSecret } from "../src/lib/secrets";
 import { seedChats } from "./seed-zeen-chats";
+import { embed, toVectorLiteral } from "../src/lib/whatsapp-umrah/kb/voyage";
 
 // .env.local holds the branch URL (the last DATABASE_URL line wins), and it must beat whatever .env or the shell already set.
 const local = readFileSync(".env.local", "utf8").split(/\r?\n/).filter((l) => l.startsWith("DATABASE_URL="));
@@ -105,6 +106,20 @@ const UNANSWERED: [string, number, number, string][] = [
   ["Can we bring our dog on the ski trip?", 1, 74, "Lena F."],
 ];
 
+/** Gives every live document its search chunk (one per document, as saving it in the dashboard does), so the Simulator can find it. */
+async function indexDocs(agencyId: string): Promise<string> {
+  const key = readFileSync(".env", "utf8").split(/\r?\n/).find((l) => l.startsWith("VOYAGE_API_KEY="));
+  if (!key) return "No VOYAGE_API_KEY, so nothing is indexed.";
+  process.env.VOYAGE_API_KEY = key.slice("VOYAGE_API_KEY=".length).replace(/^"|"$/g, "");
+  const docs = await db.waKbDocument.findMany({ where: { agencyId, status: "LIVE" }, select: { id: true, rawText: true } });
+  const result = await embed(docs.map((d) => d.rawText), "document");
+  if (!result.ok) return `Not indexed: ${result.error}`;
+  for (let i = 0; i < docs.length; i++) {
+    await db.$executeRaw`INSERT INTO "WaKbChunk" ("id", "agencyId", "documentId", "content", "embedding", "tokenCount", "createdAt") VALUES (${`seed_${docs[i]!.id}`}, ${agencyId}, ${docs[i]!.id}, ${docs[i]!.rawText}, ${toVectorLiteral(result.embeddings[i]!)}::vector, ${Math.ceil(docs[i]!.rawText.length / 4)}, now())`;
+  }
+  return `Indexed ${docs.length} live documents.`;
+}
+
 async function main() {
   const user = await db.user.upsert({ where: { email: "sarah@bluewave-demo.test" }, update: {}, create: { email: "sarah@bluewave-demo.test", name: "Sarah Collins" } });
   const existing = await db.waAgency.findUnique({ where: { slug: "bluewave-travel-demo" } });
@@ -142,6 +157,8 @@ async function main() {
   if (key) process.env.META_ACCESS_TOKEN_ENCRYPTION_KEY = key.slice("META_ACCESS_TOKEN_ENCRYPTION_KEY=".length).replace(/^"|"$/g, "");
   await db.waWhatsAppAccount.create({ data: { agencyId: agency.id, status: "CONNECTED", wabaId: "demo-no-waba", phoneNumberId: `demo-never-sends-${agency.id}`, displayPhoneNumber: "+44 20 7946 0000", encryptedAccessToken: encryptSecret("demo-token-that-cannot-send", "META_ACCESS_TOKEN_ENCRYPTION_KEY"), connectedAt: new Date() } });
   await seedChats(db, agency.id, user.id);
+  const indexed = await indexDocs(agency.id);
+  console.log(indexed);
   const token = randomBytes(32).toString("hex");
   await db.session.create({ data: { sessionToken: token, userId: user.id, expires: new Date(Date.now() + 7 * 24 * 3600 * 1000) } });
   console.log(`Seeded ${agency.name} (${agency.id}), ${TRIPS.length} trips, ${PACKAGES.length} packages, ${FAQS.length} FAQs, ${UNANSWERED.length} unanswered.`);

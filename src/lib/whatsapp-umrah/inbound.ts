@@ -18,6 +18,7 @@ import { HOLDING_MESSAGES, OPT_IN_REPLIES, OPT_OUT_REPLIES, SENSITIVE_DATA_REPLI
 import type { WhatsAppProvider } from "./provider/types";
 import type { EchoedStaffMessage, FailedDelivery, InboundMediaMessage, InboundTextMessage } from "./webhook";
 import type { Language } from "./agent/types";
+import { recordUnanswered } from "@/lib/zeen/agent-travel";
 
 export const META_TOKEN_ENV = "META_ACCESS_TOKEN_ENCRYPTION_KEY";
 
@@ -30,7 +31,7 @@ type Delivery = { agencyId: string; conversationId: string; phoneNumberId: strin
 
 /** Sends one text to the customer, stores it, meters it (every send is a message Meta bills the agency for, so
     all of them count toward the agency's limit) and reports a failed send. Returns whether it went out. */
-async function deliver(d: Delivery, text: string, providerOverride?: WhatsAppProvider): Promise<boolean> {
+async function deliver(d: Delivery, text: string, providerOverride?: WhatsAppProvider, sourceDocIds?: string[]): Promise<boolean> {
   const accessToken = d.encryptedAccessToken ? decryptSecret(d.encryptedAccessToken, META_TOKEN_ENV) : null;
   const provider = providerOverride ?? (accessToken ? createWhatsAppProvider(accessToken) : null);
   if (!provider) return false;
@@ -45,6 +46,7 @@ async function deliver(d: Delivery, text: string, providerOverride?: WhatsAppPro
       waMessageId: sendResult.ok ? sendResult.waMessageId : null,
       body: text,
       metaBillable: sendResult.ok, // billable service-message send from 1 Oct 2026, see CLAUDE.md
+      sourceDocIds,
     },
   });
   if (sendResult.ok) await recordAiReply(d.agencyId);
@@ -70,6 +72,7 @@ async function resolveInbound(msg: { phoneNumberId: string; from: string; waMess
       id: true,
       name: true,
       status: true,
+      vertical: true,
       agentPausedAt: true,
       memberships: { where: { role: "OWNER" }, take: 1, select: { user: { select: { email: true } } } },
       agentSettings: { select: { businessHours: true, awayMode: true, awayMessage: true, autoResumeIdleMinutes: true, timezone: true } },
@@ -217,13 +220,17 @@ export async function processInboundMessage(msg: InboundTextMessage, providerOve
     });
   }
 
-  const outboundText = result.action === "reply" ? result.text : result.holdingMessage;
-  if (outboundText) await deliver(delivery, outboundText, providerOverride);
+  // Why a person is needed, if one is: a hand-off, a committed booking, or one of a travel agency's own rules.
+  const handoffReason = result.action === "handoff" ? result.reason : result.readyToBook ? BOOKING_READY_REASON : (result.teamReason ?? null);
+  let outboundText = result.action === "reply" ? result.text : result.holdingMessage;
+  // Open 24/7, but the team is away: say when they are back (travel only; the owner writes this line in Settings).
+  if (outboundText && handoffReason && outsideHours && agency.vertical === "travel" && settings?.awayMessage?.trim()) outboundText = `${outboundText}\n\n${settings.awayMessage.trim()}`;
+  if (outboundText) await deliver(delivery, outboundText, providerOverride, result.action === "reply" && result.sources.length ? result.sources.map((s) => s.id) : undefined);
+  if (result.action === "handoff" && result.knowledgeGap) await recordUnanswered(agency.id, msg.body, msg.contactName);
   const summary = leadSummaryLine(mergeLeadFields(knownFields, result.leadFields));
-  if (result.action === "handoff") await handOff(agency.id, conversation.id, result.reason, msg.body, summary);
-  // The customer committed to booking: the agent has just confirmed the package, total, deposit and next step, and
-  // now the team takes the chat to collect documents and payment, with the details above ready for them.
-  else if (result.readyToBook) await handOff(agency.id, conversation.id, BOOKING_READY_REASON, msg.body, summary);
+  // For a committed booking the agent has just confirmed the package, total, deposit and next step; the team takes the
+  // chat to collect documents and payment, with the details above ready for them.
+  if (handoffReason) await handOff(agency.id, conversation.id, handoffReason, msg.body, summary);
 
   // Lead capture runs on a handoff too, not only a normal reply - a
   // customer who states their budget/dates/travellers and then gets

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nextInTurn, recipientsOf } from "./assign";
-import { inInboxTab, replyWindow, splitPrices, startingTab, tabCounts } from "./inbox";
+import { inInboxTab, replyWindow, splitBold, splitPrices, startingTab, tabCounts } from "./inbox";
 import { emptyPackage } from "./kb/package";
 import { emptyTrip } from "./kb/trip";
 import { leadFlag, shortMoney, stageAfterAgent, sumValue, travelStart, type FlagInput } from "./leads";
@@ -147,4 +147,11 @@ describe("the season a quote starts on", () => {
     expect(seasonFor([{ dates: "Low" }, { dates: "Peak" }], "14 Jun")).toBeNull();
   });
   it("needs no choice when there is only one season", () => expect(seasonFor([{ dates: "" }], null)).toBe(0));
+});
+
+describe("WhatsApp bold", () => {
+  it("drops the asterisks around bold text and leaves other asterisks alone", () => {
+    expect(splitBold("The *Bali Escape* is *£1,190 per person*.")).toEqual(["The ", "Bali Escape", " is ", "£1,190 per person", "."]);
+    expect(splitBold("2 * 3 * 4 and a lone * here")).toEqual(["2 * 3 * 4 and a lone * here"]);
+  });
 });

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { agencyHref } from "@/lib/whatsapp-umrah/claim-destination";
 import { getService, businessNameOf } from "@/lib/services";
 import { isSupportedPlan } from "@/lib/client-console-data";
 
@@ -48,14 +49,14 @@ export function serviceFromProject(p: { id: string; title: string; sourceService
   };
 }
 
-export function serviceFromAgency(a: { id: string; name: string; status: string; createdAt: Date }): OwnedService {
+export function serviceFromAgency(a: { id: string; name: string; status: string; createdAt: Date; vertical?: string | null }): OwnedService {
   return {
     key: `agency:${a.id}`,
     kind: "whatsapp",
     serviceId: "whatsapp-umrah",
-    title: "WhatsApp AI Agent",
+    title: a.vertical === "travel" ? "Zeen travel agent" : "WhatsApp AI Agent",
     subtitle: a.name,
-    href: `/whatsapp-umrah/${a.id}`,
+    href: agencyHref(a.id, a.vertical),
     status: AGENCY_STATUS[a.status] ?? SETTING_UP,
     createdAt: a.createdAt,
   };
@@ -65,7 +66,7 @@ export function serviceFromAgency(a: { id: string; name: string; status: string;
 export async function loadOwnedServices(userId: string): Promise<OwnedService[]> {
   const [projects, memberships] = await Promise.all([
     db.serviceProject.findMany({ where: { userId }, select: { id: true, title: true, sourceServiceId: true, stage: true, createdAt: true } }),
-    db.waMembership.findMany({ where: { userId }, select: { agency: { select: { id: true, name: true, status: true, createdAt: true } } } }),
+    db.waMembership.findMany({ where: { userId }, select: { agency: { select: { id: true, name: true, status: true, createdAt: true, vertical: true } } } }),
   ]);
   return [...projects.map(serviceFromProject), ...memberships.map((m) => serviceFromAgency(m.agency))].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }

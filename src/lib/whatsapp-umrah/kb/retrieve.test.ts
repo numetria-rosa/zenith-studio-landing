@@ -16,7 +16,7 @@ describe("loadKbChunks", () => {
     queryRaw.mockResolvedValue([{ id: "f1", documentId: "faq", content: "FAQ", distance: 0.2 }]);
     const r = await loadKbChunks("agency-a", "anything in March?");
     expect(r.ok && r.chunks.map((c) => c.id)).toEqual(["p0", "p1", "p2", "f1"]);
-    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { agencyId: "agency-a", document: { kind: "PACKAGE" } } }));
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { agencyId: "agency-a", document: { kind: { in: ["PACKAGE", "TRIP", "GROUP_PACKAGE"] } } } }));
   });
 
   it("still answers from the packages when the embedding service is down", async () => {

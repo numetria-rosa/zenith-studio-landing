@@ -27,21 +27,22 @@ export async function retrieveKbChunks(agencyId: string, customerMessage: string
     SELECT "id", "documentId", "content", (embedding <=> ${vectorLiteral}::vector) AS distance
     FROM "WaKbChunk"
     WHERE "agencyId" = ${agencyId}
-      AND (${!excludePackages}::boolean OR "documentId" NOT IN (SELECT "id" FROM "WaKbDocument" WHERE "agencyId" = ${agencyId} AND "kind"::text = 'PACKAGE'))
+      AND (${!excludePackages}::boolean OR "documentId" NOT IN (SELECT "id" FROM "WaKbDocument" WHERE "agencyId" = ${agencyId} AND "kind"::text IN ('PACKAGE', 'TRIP', 'GROUP_PACKAGE')))
     ORDER BY distance ASC
     LIMIT ${TOP_K}
   `;
   return { ok: true, chunks: rows };
 }
 
-/** An agency has a handful of packages, so the model is given ALL of them on every message (a "what do you have
+/** An agency has a handful of packages (a travel agency: trips and group packages), so the model is given ALL of them on every message (a "what do you have
     for ... ?" question can't be answered from the top few similar chunks), plus the closest FAQ / policy / text
     chunks by similarity. Past MAX_ALL_PACKAGES it falls back to plain similarity search so the prompt stays small.
     Package text still works if the embedding service is down. */
 const MAX_ALL_PACKAGES = 30;
 export async function loadKbChunks(agencyId: string, customerMessage: string): Promise<{ ok: true; chunks: RetrievedChunk[] } | { ok: false; error: string }> {
   const packages = await db.waKbChunk.findMany({
-    where: { agencyId, document: { kind: "PACKAGE" } },
+    // An agency only has the kinds of its own vertical. A travel draft has no chunks, so it can never be quoted.
+    where: { agencyId, document: { kind: { in: ["PACKAGE", "TRIP", "GROUP_PACKAGE"] } } },
     orderBy: { createdAt: "asc" },
     take: MAX_ALL_PACKAGES + 1,
     select: { id: true, documentId: true, content: true },

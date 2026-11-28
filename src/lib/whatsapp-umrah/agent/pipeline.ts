@@ -1,6 +1,8 @@
 import { loadVertical, offTopicRepliesFor, systemPromptFor } from "../vertical";
 import { loadKbChunks, type RetrievedChunk } from "../kb/retrieve";
 import { loadOccasions, occasionsPrompt } from "../occasions";
+import { isKnowledgeGap, withNamedPackages } from "@/lib/zeen/agent-rules";
+import { loadTravelContext, teamReasonFor, type TravelContext } from "@/lib/zeen/agent-travel";
 import { loadQuotes } from "../kb/quotes";
 import { quoteRequest } from "../kb/quote-sentence";
 import { containsSensitiveData, isIdentityQuestion, isOptOutMessage } from "./pre-guards";
@@ -116,8 +118,9 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   // model is told to use exactly it (and the guards check the reply against the same numbers).
   const request = quoteRequest({ message: input.customerMessage, knownPackage: input.knownFields?.packagePreference, knownTravellers: input.knownFields?.travelers }, quotes.packages);
   const quoteLine = request ? `QUOTE FOR THIS CUSTOMER (worked out in code: when you state a total, deposit or balance for them, use exactly these figures): ${request.sentence}` : "";
-  const extraContext = [quotes.text, quoteLine, occasionsPrompt(await loadOccasions(input.agencyId)), known].filter(Boolean).join("\n\n");
   const vertical = await loadVertical(input.agencyId);
+  const travel = vertical === "travel" ? await loadTravelContext(input.agencyId, input.customerMessage, input.knownFields) : null;
+  const extraContext = [quotes.text, quoteLine, travel?.promptLine, occasionsPrompt(await loadOccasions(input.agencyId)), known].filter(Boolean).join("\n\n");
   const prompt = systemPromptFor(vertical);
   const draftInput = { customerMessage: input.customerMessage, kbContext, extraContext, conversationHistory: input.conversationHistory ?? "", persona: personaPrompt(persona), systemPrompt: prompt.text };
   const promptRuns: PromptRunRecord[] = [];
@@ -150,7 +153,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   if (first.draft.intent === "identity_question") return fixedReplyResult(identityReply(lang, persona.agentName, persona.agencyName), lang, "identity_question", "identity_question", persona, promptRuns);
   if (first.draft.intent === "off_topic") return fixedReplyResult(offTopicRepliesFor(vertical)[lang], lang, "off_topic", "off_topic", persona, promptRuns);
   if (firstFailures.length === 0) {
-    return replyResult(first.draft, `${drafter}:${drafterModel}`, [], promptRuns, persona, await resolveSources(input.agencyId, first.draft.kbIdsUsed));
+    return withTeamReason(input.agencyId, travel, first.draft, replyResult(first.draft, `${drafter}:${drafterModel}`, [], promptRuns, persona, await resolveSources(input.agencyId, first.draft.kbIdsUsed)));
   }
 
   const escalated = await escalateDraft(draftInput, firstFailures);
@@ -161,21 +164,33 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     // still stated the customer's budget/dates) - see leads.ts on why
     // this must not be thrown away.
     console.error("[whatsapp-umrah pipeline] escalation failed:", escalated.error);
-    return handoffResult(plainHandoffReason(first.draft, firstFailures), first.draft.language, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns);
+    return withGap(travel, first.draft, handoffResult(plainHandoffReason(first.draft, firstFailures), first.draft.language, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns));
   }
   const secondFailures = runGuards(escalated.draft, kbContext, input.customerMessage, extraContext, quotes.perPerson, quotes.packages);
   promptRuns.push(toPromptRunRecord("ESCALATION", CLAUDE_MODEL(), escalated, guardNames(secondFailures), prompt.version));
   if (secondFailures.length === 0) {
-    return replyResult(escalated.draft, "claude:" + CLAUDE_MODEL(), guardNames(firstFailures), promptRuns, persona, await resolveSources(input.agencyId, escalated.draft.kbIdsUsed));
+    return withTeamReason(input.agencyId, travel, escalated.draft, replyResult(escalated.draft, "claude:" + CLAUDE_MODEL(), guardNames(firstFailures), promptRuns, persona, await resolveSources(input.agencyId, escalated.draft.kbIdsUsed)));
   }
 
-  return handoffResult(
-    plainHandoffReason(escalated.draft, secondFailures),
-    escalated.draft.language,
-    [...guardNames(firstFailures), ...guardNames(secondFailures)],
-    withKnown(escalated.draft, input.knownFields),
-    promptRuns
+  return withGap(
+    travel,
+    escalated.draft,
+    handoffResult(plainHandoffReason(escalated.draft, secondFailures), escalated.draft.language, [...guardNames(firstFailures), ...guardNames(secondFailures)], withKnown(escalated.draft, input.knownFields), promptRuns)
   );
+}
+
+/** Travel agencies: a quoted group package is listed as a source, and the owner's hand-off rules apply to the reply. */
+async function withTeamReason(agencyId: string, travel: TravelContext | null, draft: AgentDraft, result: PipelineResult): Promise<PipelineResult> {
+  if (!travel || result.action !== "reply") return result;
+  const sources = withNamedPackages(result.sources, result.text, travel.matches);
+  // A committed booking goes to the team anyway.
+  const reason = draft.readyToBook ? null : await teamReasonFor(agencyId, travel, result.text, draft.leadFields, sources);
+  return { ...result, sources, ...(reason ? { teamReason: reason } : {}) };
+}
+
+function withGap(travel: TravelContext | null, draft: AgentDraft, result: PipelineResult): PipelineResult {
+  if (!travel || result.action !== "handoff") return result;
+  return { ...result, knowledgeGap: isKnowledgeGap({ intent: draft.intent, kbIdsUsed: draft.kbIdsUsed, guards: result.guardsTriggered }) };
 }
 
 /** The draft with what the chat already told us filled in where the model left a field empty, so a hand-off's holding
@@ -206,7 +221,7 @@ async function resolveSources(agencyId: string, chunkIds: string[]): Promise<KbS
   for (const { document } of chunks) {
     if (seen.has(document.id)) continue;
     seen.add(document.id);
-    sources.push({ kind: document.kind, title: document.title });
+    sources.push({ id: document.id, kind: document.kind, title: document.title });
   }
   return sources;
 }

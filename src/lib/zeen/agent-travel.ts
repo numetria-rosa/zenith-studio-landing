@@ -1,0 +1,50 @@
+/* Loads what the travel rules in agent-rules.ts need. Every query is for one agency. */
+
+import { db } from "@/lib/db";
+import { containsSensitiveData } from "@/lib/whatsapp-umrah/agent/pre-guards";
+import type { KbSource, LeadFields } from "@/lib/whatsapp-umrah/agent/types";
+import { cleanRules, groupFrom, groupPackageLine, packagesFor, questionKey, ruleHit, travellersIn, tripValue, type Group, type GroupPackage, type HandoffRules } from "./agent-rules";
+import { cleanFaq } from "./kb/faq";
+import type { Currency } from "./kb/money";
+import { cleanPackage } from "./kb/package";
+import { agencyCurrency } from "./kb/store";
+
+export type TravelContext = { rules: HandoffRules; currency: Currency; group: Group | null; matches: GroupPackage[]; promptLine: string };
+
+export async function loadTravelContext(agencyId: string, message: string, known?: LeadFields): Promise<TravelContext> {
+  const [settings, currency, docs] = await Promise.all([
+    db.waAgentSettings.findUnique({ where: { agencyId }, select: { handoffRules: true } }),
+    agencyCurrency(agencyId),
+    db.waKbDocument.findMany({ where: { agencyId, kind: "GROUP_PACKAGE", status: "LIVE" }, take: 30, select: { id: true, fields: true } }),
+  ]);
+  const group = groupFrom(message, known?.travelers);
+  const matches = packagesFor(group, docs.map((d) => ({ ...cleanPackage(d.fields), id: d.id })));
+  return { rules: cleanRules(settings?.handoffRules), currency, group, matches, promptLine: groupPackageLine(matches, currency) };
+}
+
+/** Why a reply Zeen is about to send should also bring a person in: an answer marked "then hand over", or an owner rule. */
+export async function teamReasonFor(agencyId: string, context: TravelContext, reply: string, fields: LeadFields | null, sources: KbSource[]): Promise<string | null> {
+  const faqIds = sources.filter((s) => s.kind === "FAQ").map((s) => s.id);
+  if (faqIds.length) {
+    const faqs = await db.waKbDocument.findMany({ where: { agencyId, id: { in: faqIds } }, select: { title: true, fields: true } });
+    const flagged = faqs.find((f) => cleanFaq(f.fields).handoffAfter);
+    if (flagged) return `answered "${flagged.title}", which you set to hand over afterwards`;
+  }
+  const travellers = travellersIn(context.group, fields);
+  const value = tripValue({ budget: fields?.budgetGbp, travellers, reply, matches: context.matches });
+  return ruleHit(context.rules, { travellers, value }, context.currency);
+}
+
+/** Adds a question to Unanswered, or counts it again. One that was dealt with before and is still unanswered re-opens. */
+export async function recordUnanswered(agencyId: string, question: string, askedBy: string | null): Promise<boolean> {
+  const text = question.replace(/\s+/g, " ").trim().slice(0, 500);
+  const key = questionKey(text);
+  // A passport or card number never goes anywhere searchable.
+  if (key.length < 4 || containsSensitiveData(text)) return false;
+  await db.waUnansweredQuestion.upsert({
+    where: { agencyId_key: { agencyId, key } },
+    create: { agencyId, question: text, key, lastAskedBy: askedBy },
+    update: { count: { increment: 1 }, lastAskedAt: new Date(), lastAskedBy: askedBy, status: "OPEN", resolvedAt: null, documentId: null },
+  });
+  return true;
+}

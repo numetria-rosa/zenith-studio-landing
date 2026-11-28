@@ -105,7 +105,7 @@ describe("where a reply came from", () => {
     model.settings = settings;
     chunkRows.rows = [{ document: { id: "d1", kind: "PACKAGE", title: "7 Night Economy Umrah" } }, { document: { id: "d1", kind: "PACKAGE", title: "7 Night Economy Umrah" } }, { document: { id: "d2", kind: "FAQ", title: "Is the visa included?" } }];
     const r = await runAgentPipeline({ agencyId: "a1", customerMessage: "price?" });
-    expect(r.action === "reply" && r.sources).toEqual([{ kind: "PACKAGE", title: "7 Night Economy Umrah" }, { kind: "FAQ", title: "Is the visa included?" }]);
+    expect(r.action === "reply" && r.sources).toEqual([{ id: "d1", kind: "PACKAGE", title: "7 Night Economy Umrah" }, { id: "d2", kind: "FAQ", title: "Is the visa included?" }]);
   });
 
   it("is empty when the model used nothing from the knowledge base", async () => {

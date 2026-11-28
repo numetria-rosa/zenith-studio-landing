@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Avatar, Card, GlassButton, IconButton, Input, MonoLabel, Pill, Popover, PopoverContent, PopoverItem, PopoverTrigger, PrimaryButton, Select, ZIcon, cx } from "@/components/zeen";
 import { isRtl } from "@/components/wa/tokens";
+import { WithPrices } from "@/components/zeen/WithPrices";
 import type { Currency } from "@/lib/zeen/kb/money";
-import { INBOX_TABS, inInboxTab, splitPrices, startingTab, tabCounts, type InboxTab } from "@/lib/zeen/inbox";
+import { INBOX_TABS, inInboxTab, startingTab, tabCounts, type InboxTab } from "@/lib/zeen/inbox";
 import type { Teammate } from "@/lib/zeen/crm";
 import type { Party } from "@/lib/zeen/quote";
 import { fillTemplate, type TemplateOption } from "@/lib/zeen/templates";
@@ -229,11 +230,6 @@ export function InboxView(p: Props) {
       )}
     </Card>
   );
-}
-
-/** Prices in Zeen's replies stand out, so the team can check them at a glance. */
-function WithPrices({ text }: { text: string }) {
-  return <>{splitPrices(text).map((part, i) => (i % 2 ? <b key={i} className="text-mint-text">{part}</b> : part))}</>;
 }
 
 /** Assign to a teammate, and hand the chat back to Zeen or take it over. */

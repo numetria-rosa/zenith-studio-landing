@@ -32,10 +32,11 @@ export async function Sidebar({ base, agencyName, status, phone, needsYou, unans
         </div>
       </div>
 
-      <Glass className="mx-1 mb-4 mt-[18px] flex items-center gap-[10px] rounded-[14px] px-3 py-[11px]">
+      <Glass className="mx-1 mb-4 mt-[18px] flex flex-wrap items-center gap-x-[10px] gap-y-1 rounded-[14px] px-3 py-[11px]">
         <span className="size-2 shrink-0 rounded-[4px]" style={{ background: status.color, boxShadow: `0 0 10px ${status.color}` }} />
-        <div className="min-w-0 flex-1 truncate text-[13.5px]">{t(status.text, { agent: "Zeen" })}</div>
-        {phone && <span className="font-mono text-[11px] text-dim">{phone}</span>}
+        <div className="flex-1 whitespace-nowrap text-[13.5px]">{t(status.text, { agent: "Zeen" })}</div>
+        {/* A real number is long: it drops to its own line instead of cutting the status off. */}
+        {phone && <span className="whitespace-nowrap font-mono text-[11px] text-dim">{phone}</span>}
       </Glass>
 
       <ShellNav base={base} needsYou={needsYou} unanswered={unanswered} />

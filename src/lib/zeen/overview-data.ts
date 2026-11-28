@@ -28,7 +28,7 @@ export async function loadOverview(agencyId: string, base: string, now = new Dat
     db.waConversation.findMany({ where: { agencyId, createdAt: { gte: since30 }, messages: { some: { direction: "IN" } } }, select: { createdAt: true } }),
     db.waLeadEvent.findMany({ where: { createdAt: { gte: since30 }, type: { in: ["quote_sent", "stage_changed"] }, lead: { agencyId } }, select: { leadId: true, type: true, detail: true, createdAt: true, lead: { select: { value: true, stage: true } } } }),
     db.waLead.findMany({ where: { agencyId, createdAt: { gte: since30 } }, select: { id: true, createdAt: true, value: true } }),
-    db.waAgentSettings.findUnique({ where: { agencyId }, select: { businessHours: true, tone: true, languagesEnabled: true } }),
+    db.waAgentSettings.findUnique({ where: { agencyId }, select: { businessHours: true, awayMode: true, tone: true, languagesEnabled: true } }),
     db.waPromptRun.count({ where: { agencyId, conversationId: null } }),
     countDocs(agencyId),
     db.waKbDocument.count({ where: { agencyId, status: "LIVE", kind: { in: ["TRIP", "GROUP_PACKAGE", "FAQ", "INFO"] } } }),
@@ -87,6 +87,6 @@ export async function loadOverview(agencyId: string, base: string, now = new Dat
       bookedValue: month.value,
     },
     destinations: topNames(cards.filter((c) => new Date(c.updatedAt) >= since7).map((c) => c.destination)),
-    setup: { liveDocs, counts, tested: tests > 0, tone: hours?.tone ?? null, languages: hours?.languagesEnabled.length ?? 0, open247: !hours?.businessHours, hasSettings: !!hours },
+    setup: { liveDocs, counts, tested: tests > 0, tone: hours?.tone ?? null, languages: hours?.languagesEnabled.length ?? 0, open247: hours?.awayMode !== "AWAY_MESSAGE_ONLY", hasSettings: !!hours },
   };
 }

@@ -1948,6 +1948,8 @@ model WaAgentSettings {
   handoffMode         String   @default("everyone")
   /// User ids who receive hand-offs. Empty = everyone on the team.
   handoffRecipientIds String[] @default([])
+  /// Zeen travel: the hand-off rules the owner can change (see lib/zeen/agent-rules.ts). Null = the defaults.
+  handoffRules        Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

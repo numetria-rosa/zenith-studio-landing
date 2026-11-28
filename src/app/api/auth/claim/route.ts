@@ -49,8 +49,8 @@ export async function GET(request: NextRequest) {
   // /welcome page.
   const [project, waMembership] = await Promise.all([
     db.serviceProject.findFirst({ where: { userId: claim.userId }, orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true } }),
-    db.waMembership.findFirst({ where: { userId: claim.userId }, orderBy: { createdAt: "desc" }, select: { agencyId: true, createdAt: true } }),
+    db.waMembership.findFirst({ where: { userId: claim.userId }, orderBy: { createdAt: "desc" }, select: { agencyId: true, createdAt: true, agency: { select: { vertical: true } } } }),
   ]);
-  const destination = claimDestination({ project, waMembership });
+  const destination = claimDestination({ project, waMembership: waMembership && { ...waMembership, vertical: waMembership.agency.vertical } });
   return NextResponse.redirect(new URL(destination, origin));
 }

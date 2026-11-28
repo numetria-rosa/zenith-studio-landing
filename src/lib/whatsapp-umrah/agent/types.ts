@@ -86,10 +86,10 @@ export type PromptRunRecord = {
 };
 
 /** A knowledge-base item a reply was drawn from (shown in the simulator as "Answered from ..."). */
-export type KbSource = { kind: string; title: string };
+export type KbSource = { id: string; kind: string; title: string };
 
 export type PipelineResult =
-  | { action: "reply"; text: string; language: Language; intent: Intent; leadFields: LeadFields | null; model: string; guardsTriggered: string[]; promptRuns: PromptRunRecord[]; sources: KbSource[]; readyToBook?: boolean }
+  | { action: "reply"; text: string; language: Language; intent: Intent; leadFields: LeadFields | null; model: string; guardsTriggered: string[]; promptRuns: PromptRunRecord[]; sources: KbSource[]; readyToBook?: boolean; /** Travel only: Zeen sends this reply and also brings a person in, for this reason. */ teamReason?: string }
   | {
       action: "handoff";
       reason: string;
@@ -99,4 +99,6 @@ export type PipelineResult =
       leadFields: LeadFields | null;
       guardsTriggered: string[];
       promptRuns: PromptRunRecord[];
+      /** Travel only: handed over because the knowledge base had no answer, so the question goes to Unanswered. */
+      knowledgeGap?: boolean;
     };

@@ -19,3 +19,10 @@ describe("claimDestination", () => {
     expect(claimDestination({ project: null, waMembership: null })).toBe("/welcome");
   });
 });
+
+describe("travel agencies", () => {
+  it("open the Zeen dashboard, not the Umrah one", () => {
+    expect(claimDestination({ project: null, waMembership: { agencyId: "t1", createdAt: recent, vertical: "travel" } })).toBe("/zeen/t1");
+    expect(claimDestination({ project: null, waMembership: { agencyId: "u1", createdAt: recent, vertical: "umrah" } })).toBe("/whatsapp-umrah/u1");
+  });
+});
