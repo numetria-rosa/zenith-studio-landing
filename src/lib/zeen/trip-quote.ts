@@ -1,0 +1,242 @@
+/* The travel price calculator. The model only reads what the customer asked for (who is travelling, which trip, when, which
+   extras); every price, sum, deposit and balance is worked out here from the agency's own trips and packages. The rule is
+   strict: anything missing is asked for, and anything the agency has not priced clearly goes to the team. It never guesses.
+   Pure; the loading is in agent-travel.ts. */
+
+import { toAsciiDigits } from "@/lib/whatsapp-umrah/agent/digits";
+import type { GuardFailure, TripQuoteRequest } from "@/lib/whatsapp-umrah/agent/types";
+import { formatMoney, type Currency } from "./kb/money";
+import { whoText, type PackageFields } from "./kb/package";
+import { parseDay, type TripFields } from "./kb/trip";
+import { pricePackage, seasonFor } from "./quote";
+
+export type PricedTrip = { id: string; fields: TripFields };
+export type PricedPackage = { id: string; fields: PackageFields };
+
+export type QuoteOutcome =
+  | { kind: "none" }
+  | { kind: "ask"; title: string; need: string }
+  | { kind: "team"; title: string; why: string }
+  | { kind: "ok"; title: string; source: { id: string; kind: "TRIP" | "GROUP_PACKAGE"; title: string }; travellers: number; total: number; lines: string[] };
+
+const MAX_PEOPLE = 100;
+
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** The one entry a name points at: the exact name, else the only one that contains it or is contained in it (whole words). */
+export function byName<T>(wanted: string | null | undefined, list: T[], name: (x: T) => string): T | null {
+  const w = plain(wanted ?? "");
+  if (w.length < 3) return null;
+  const exact = list.filter((x) => plain(name(x)) === w);
+  if (exact.length === 1) return exact[0]!;
+  const within = (a: string, b: string) => ` ${a} `.includes(` ${b} `);
+  const close = list.filter((x) => { const n = plain(name(x)); return n.length >= 3 && (within(n, w) || within(w, n)); });
+  return close.length === 1 ? close[0]! : null;
+}
+
+/** "2–11", "2 to 11": the ages that pay the child price. */
+export function childRange(text: string): { from: number; to: number } | null {
+  const m = toAsciiDigits(text).match(/^\D*(\d{1,2})\D+(\d{1,2})\D*$/);
+  const from = Number(m?.[1]);
+  const to = Number(m?.[2]);
+  return m && from <= to && to < 26 ? { from, to } : null;
+}
+
+const count = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= MAX_PEOPLE ? v : 0);
+
+/** The model's reading of the request, with anything unexpected dropped. */
+export function cleanRequest(input: TripQuoteRequest | null | undefined): TripQuoteRequest | null {
+  if (!input || typeof input !== "object") return null;
+  const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 120) : null);
+  return {
+    trip: text(input.trip),
+    adults: count(input.adults) || null,
+    childAges: Array.isArray(input.childAges) ? input.childAges.filter((a): a is number => Number.isInteger(a) && a >= 0 && a <= 25).slice(0, 20) : [],
+    childrenWithoutAge: count(input.childrenWithoutAge) || null,
+    travelDate: text(input.travelDate),
+    room: text(input.room),
+    extras: Array.isArray(input.extras) ? input.extras.map(text).filter((x): x is string => !!x).slice(0, 10) : [],
+  };
+}
+
+/** Whether a date text falls in a season. A season with no dates written covers any date. */
+const covers = (seasonDates: string, travelDate: string) => !seasonDates.trim() || seasonFor([{ dates: seasonDates }, { dates: "" }], travelDate) === 0;
+
+const hasDay = (travelDate: string) => /\d{1,2}\s*(?:[–-]\s*\d{1,2}\s+)?[a-z]{3}/i.test(travelDate) || !!parseDay(travelDate);
+
+/** "14 Jun 2027" and "14 June" are the same day. */
+const dayOf = (text: string) => text.trim().toLowerCase().match(/(\d{1,2})\s+([a-z]{3})/)?.slice(1).join(" ") ?? null;
+
+/** The trip's own reasons for a person to take over, which apply to the trip and to any package built on it. */
+function tripStops(t: TripFields, travellers: number, payers: number, date: string | null | undefined): string | null {
+  if (t.handoffAll) return `every ${t.name} enquiry is set to go to your team`;
+  if (t.askTeamGroups && travellers >= 8) return `groups of 8 or more on ${t.name} are set to go to your team`;
+  if (date && t.departureMode === "fixed") {
+    const flights = t.departures.filter((d) => dayOf(d.date) && dayOf(d.date) === dayOf(date));
+    if (flights.length && flights.every((d) => d.seats !== null && d.seats < payers)) return `the ${date} departure of ${t.name} doesn't have ${payers} seats left`;
+  }
+  return null;
+}
+
+/** Whether a package can be travelled on that date. Without a date there is nothing to rule it out yet. */
+function packageRuns(p: PackageFields, date: string | null | undefined): boolean {
+  if (!date) return true;
+  if (p.dateMode === "specific") return !p.dates.length || p.dates.some((d) => dayOf(d) !== null && dayOf(d) === dayOf(date));
+  return covers(p.travelWindow, date);
+}
+
+const expired = (p: PackageFields) => !!p.validUntil && Date.parse(p.validUntil) < Date.now() - 86_400_000;
+
+export function quoteTrip(raw: TripQuoteRequest | null | undefined, trips: PricedTrip[], packages: PricedPackage[], currency: Currency): QuoteOutcome {
+  const r = cleanRequest(raw);
+  if (!r?.trip) return { kind: "none" };
+  const named = byName(r.trip, packages, (p) => p.fields.name);
+  const trip = named ? (trips.find((t) => t.id === named.fields.tripRef) ?? null) : byName(r.trip, trips, (t) => t.fields.name);
+  if (!named && !trip) return { kind: "none" };
+  const title = named?.fields.name ?? trip!.fields.name;
+  const ask = (need: string): QuoteOutcome => ({ kind: "ask", title, need });
+  const team = (why: string): QuoteOutcome => ({ kind: "team", title, why });
+
+  if (r.childrenWithoutAge) return ask("the age of each child");
+  if (!r.adults) return ask("how many adults are travelling");
+  const range = childRange((named?.fields.childAges || trip?.fields.childAges) ?? "");
+  const ages = r.childAges ?? [];
+  if (ages.length && !range) return team(`${title} has no clear child age range`);
+  // Under the child range is an infant, above it pays as an adult.
+  const infants = ages.filter((a) => a < (range?.from ?? 0)).length;
+  const children = ages.filter((a) => range && a >= range.from && a <= range.to).length;
+  const adults = r.adults + ages.length - infants - children;
+  const group = { adults, children, infants };
+  const payers = adults + children;
+  const who = ages.length ? `${whoText(group)} (children's ages: ${ages.join(", ")})` : whoText(group);
+  const money = (n: number) => formatMoney(n, currency);
+  const extrasAsked = r.extras ?? [];
+
+  // A package priced for exactly this group comes first: one price for everyone.
+  const forGroup = (p: PricedPackage) => p.fields.adults === adults && p.fields.children === children && p.fields.infants === infants;
+  const matching = named ? [named] : packages.filter((p) => p.fields.tripRef === trip!.id && forGroup(p) && packageRuns(p.fields, r.travelDate) && !expired(p.fields));
+  const stop = trip ? tripStops(trip.fields, payers + infants, payers, r.travelDate) : null;
+  if (stop) return team(stop);
+  if (matching.length === 1 && (named || (!extrasAsked.length && !r.room))) {
+    const p = matching[0]!;
+    const priced = pricePackage(p.fields, group);
+    if (priced.total === null || priced.note) return team(priced.note ?? `${p.fields.name} has no price for this group`);
+    if (extrasAsked.length || r.room) return team(`extras or a room change on the ${p.fields.name} package`);
+    if (expired(p.fields)) return team(`the ${p.fields.name} price has passed its valid-until date`);
+    if (!packageRuns(p.fields, r.travelDate)) return team(`${p.fields.name} doesn't run on ${r.travelDate}`);
+    const lines = [`${p.fields.name}, one price for the whole group of ${who}: ${money(priced.total)}`, `Total: ${money(priced.total)}`];
+    if (priced.deposit !== null && priced.deposit > 0 && priced.deposit <= priced.total) lines.push(`Deposit for the group: ${money(priced.deposit)}`, `Balance after the deposit: ${money(priced.total - priced.deposit)} (due ${p.fields.balanceDue.toLowerCase()})`);
+    if (p.fields.dateMode === "window" && p.fields.travelWindow) lines.push(`For travel: ${p.fields.travelWindow}`);
+    // The package comes first, but the customer who asked about the trip also hears what it costs on its own.
+    const alone = !named && trip ? quoteTrip(raw, trips, [], currency) : null;
+    if (alone?.kind === "ok") lines.push(`Without the package, ${trip!.fields.name} on its own for the same people: ${money(alone.total)} in total`);
+    return { kind: "ok", title: p.fields.name, source: { id: p.id, kind: "GROUP_PACKAGE", title: p.fields.name }, travellers: payers + infants, total: priced.total, lines };
+  }
+  if (!trip) return team(`${title} could not be priced for this group`);
+
+  const t = trip.fields;
+  if (t.priceBasis !== "Per person, twin share" && t.priceBasis !== "Per person, any room") return team(`${t.name} is priced "${t.priceBasis}", which needs working out by hand`);
+  if (t.minTravellers !== null && payers < t.minTravellers) return team(`${t.name} needs at least ${t.minTravellers} travellers`);
+  if (t.maxTravellers !== null && payers > t.maxTravellers) return team(`${t.name} takes at most ${t.maxTravellers} travellers`);
+  const sharing = t.priceBasis === "Per person, twin share";
+  if (sharing && !children && adults > 1 && adults % 2 === 1) return team(`${adults} adults on a twin-share price: the rooms need confirming`);
+
+  const date = r.travelDate;
+  const seasons = t.seasons.filter((s) => s.name || s.dates || s.adult !== null);
+  let index: number | null = null;
+  if (seasons.length === 1) {
+    if (seasons[0]!.dates.trim() && !date) return ask("the travel date");
+    if (date && !covers(seasons[0]!.dates, date)) return hasDay(date) ? team(`${date} is outside the dates priced for ${t.name}`) : ask("the exact travel date");
+    index = 0;
+  } else if (seasons.length > 1) {
+    if (!date) return ask("the travel date");
+    index = seasonFor(seasons, date);
+    if (index === null) return hasDay(date) ? team(`no single season of ${t.name} matches ${date}`) : ask("the exact travel date");
+  }
+  const season = index === null ? null : seasons[index]!;
+  if (!season || season.adult === null) return team(`${t.name} has no price for that date`);
+
+  const lines: string[] = [`${t.name}${season.name ? `, ${season.name} season` : ""}${season.dates ? ` (${season.dates})` : ""}, for ${who}`];
+  let total = 0;
+  const add = (label: string, each: number, times: number) => {
+    const sum = each * times;
+    total += sum;
+    lines.push(times === 1 ? `${label}: ${money(sum)}` : `${label}: ${times} x ${money(each)} = ${money(sum)}`);
+  };
+  add("Adults", season.adult, adults);
+  if (children) {
+    if (season.child === null) return team(`${t.name} has no child price for that date`);
+    add("Children", season.child, children);
+  }
+  if (infants) {
+    if (t.infantPrice === null) return team(`${t.name} has no infant price`);
+    add("Infants", t.infantPrice, infants);
+  }
+  if (sharing && payers === 1) {
+    if (season.single === null) return team(`${t.name} has no single supplement for that date`);
+    if (season.single > 0) add("Single supplement", season.single, 1);
+  }
+  if (r.room) {
+    const room = byName(r.room, t.rooms.filter((x) => x.name), (x) => x.name);
+    if (!room || room.supplement === null) return team(`a room that isn't priced on ${t.name}: "${r.room}"`);
+    if (t.handoffSpecialRooms && room.supplement > 0) return team(`room upgrades on ${t.name} are set to go to your team`);
+    if (room.sleeps !== null && payers > room.sleeps) return team(`${room.name} sleeps ${room.sleeps}, so the rooms need confirming`);
+    if (room.supplement > 0) add(`${room.name} supplement (per person)`, room.supplement, payers);
+  }
+  const chosen = new Set<string>();
+  for (const wanted of extrasAsked) {
+    const extra = byName(wanted, t.extras.filter((x) => x.name), (x) => x.name);
+    if (!extra || extra.price === null) return team(`an extra that isn't priced on ${t.name}: "${wanted}"`);
+    if (chosen.has(extra.name)) continue;
+    chosen.add(extra.name);
+    if (extra.per === "Person") {
+      if (infants) return team(`${extra.name} is priced per person and an infant is travelling`);
+      add(extra.name, extra.price, payers);
+    } else if (extra.per === "Booking") add(extra.name, extra.price, 1);
+    else return team(`${extra.name} is priced per ${extra.per.toLowerCase()}, which needs working out by hand`);
+  }
+  lines.push(`Total: ${money(total)}`);
+  if (t.deposit !== null && t.deposit > 0) {
+    const deposit = t.deposit * payers;
+    if (deposit <= total) lines.push(`Deposit: ${money(t.deposit)} per person, ${money(deposit)} for ${payers}`, `Balance after the deposit: ${money(total - deposit)} (due ${t.balanceDue.toLowerCase()})`);
+  }
+  return { kind: "ok", title: t.name, source: { id: trip.id, kind: "TRIP", title: t.name }, travellers: payers + infants, total, lines };
+}
+
+/** What the model is told once the calculator has run. */
+export function quotePrompt(q: QuoteOutcome): string {
+  if (q.kind === "ok") return `EXACT QUOTE FOR THIS CUSTOMER (calculated by the system. Give this total exactly. The only prices you may mention are the ones in these lines. Never change or add up figures. Say it is subject to availability, and who it is priced for):\n${q.lines.map((l) => `- ${l}`).join("\n")}`;
+  if (q.kind === "ask") return `NO TOTAL YET for ${q.title}: the system needs ${q.need} before it can calculate. Ask for that in one short question. Do not state or work out any total; you may mention per-person prices exactly as the knowledge base writes them.`;
+  return "";
+}
+
+/* ---------- the checks on what the reply says ---------- */
+
+const NUMBER = /\d(?:[\d,]*\d)?(?:\.\d+)?/g;
+const SYMBOL = "(?:[£$€]|(?:AED|ZAR|TND|GBP|USD|EUR)(?![a-z]))";
+const WORD = "(?:pounds?|dollars?|euros?|libras?|pfund|sterline|dirhams?|GBP|USD|EUR|AED|ZAR|TND)(?![a-z])";
+const PRICE = new RegExp(`${SYMBOL}\\s?\\*?(\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?)|(\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?)\\*?\\s?(?:[£€$]|${WORD})`, "gi");
+
+const bare = (n: string) => n.replace(/,/g, "").replace(/\.0+$/, "");
+const numbersIn = (text: string) => (toAsciiDigits(text).match(NUMBER) ?? []).map(bare);
+export const pricesIn = (text: string) => [...toAsciiDigits(text).matchAll(PRICE)].map((m) => bare(m[1] ?? m[2]!));
+
+/** Every price in a travel reply (and any other number of 100 or more, so a sum without a currency sign is caught too) must
+    be written in the text the reply was built from: the knowledge base, the system's own quote lines or the chat so far.
+    A figure the model worked out for itself is in none of those. */
+export function writtenFiguresCheck(reply: string, sources: string[], now = new Date()): GuardFailure | null {
+  const written = new Set([...sources.flatMap(numbersIn), String(now.getFullYear()), String(now.getFullYear() + 1)]);
+  const said = [...pricesIn(reply), ...numbersIn(reply).filter((n) => Number(n) >= 100)];
+  const invented = [...new Set(said.filter((n) => !written.has(n)))];
+  return invented.length ? { guard: "calculated_by_ai", detail: `reply states figure(s) that are not written in the knowledge base or calculated by the system: ${invented.join(", ")}. Never add up or work out prices` } : null;
+}
+
+/** When the system has calculated a quote, the reply must give that total and no price from outside the quote. */
+export function exactQuoteCheck(reply: string, q: QuoteOutcome, customerMessage = ""): GuardFailure | null {
+  if (q.kind !== "ok") return null;
+  const said = pricesIn(reply);
+  if (!numbersIn(reply).includes(String(q.total))) return { guard: "quote_missing", detail: `reply must give the calculated total, ${q.total}` };
+  const allowed = new Set([...q.lines.flatMap(numbersIn), ...pricesIn(customerMessage)]);
+  const other = [...new Set(said.filter((n) => !allowed.has(n)))];
+  return other.length ? { guard: "quote_mismatch", detail: `reply mentions price(s) that are not part of this customer's quote: ${other.join(", ")}` } : null;
+}

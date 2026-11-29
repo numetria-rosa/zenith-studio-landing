@@ -7,31 +7,36 @@ import { cleanRules, groupFrom, groupPackageLine, packagesFor, questionKey, rule
 import { cleanFaq } from "./kb/faq";
 import type { Currency } from "./kb/money";
 import { cleanPackage } from "./kb/package";
+import { cleanTrip } from "./kb/trip";
+import type { PricedPackage, PricedTrip } from "./trip-quote";
 import { agencyCurrency } from "./kb/store";
 
-export type TravelContext = { rules: HandoffRules; currency: Currency; group: Group | null; matches: GroupPackage[]; promptLine: string };
+export type TravelContext = { rules: HandoffRules; currency: Currency; group: Group | null; matches: GroupPackage[]; promptLine: string; trips: PricedTrip[]; packages: PricedPackage[] };
 
 export async function loadTravelContext(agencyId: string, message: string, known?: LeadFields): Promise<TravelContext> {
   const [settings, currency, docs] = await Promise.all([
     db.waAgentSettings.findUnique({ where: { agencyId }, select: { handoffRules: true } }),
     agencyCurrency(agencyId),
-    db.waKbDocument.findMany({ where: { agencyId, kind: "GROUP_PACKAGE", status: "LIVE" }, take: 30, select: { id: true, fields: true } }),
+    db.waKbDocument.findMany({ where: { agencyId, kind: { in: ["TRIP", "GROUP_PACKAGE"] }, status: "LIVE" }, take: 200, select: { id: true, kind: true, fields: true } }),
   ]);
+  const trips = docs.filter((d) => d.kind === "TRIP").map((d) => ({ id: d.id, fields: cleanTrip(d.fields) }));
+  const packages = docs.filter((d) => d.kind === "GROUP_PACKAGE").map((d) => ({ id: d.id, fields: cleanPackage(d.fields) }));
   const group = groupFrom(message, known?.travelers);
-  const matches = packagesFor(group, docs.map((d) => ({ ...cleanPackage(d.fields), id: d.id })));
-  return { rules: cleanRules(settings?.handoffRules), currency, group, matches, promptLine: groupPackageLine(matches, currency) };
+  const matches = packagesFor(group, packages.map((p) => ({ ...p.fields, id: p.id })));
+  return { rules: cleanRules(settings?.handoffRules), currency, group, matches, promptLine: groupPackageLine(matches, currency), trips, packages };
 }
 
 /** Why a reply Zeen is about to send should also bring a person in: an answer marked "then hand over", or an owner rule. */
-export async function teamReasonFor(agencyId: string, context: TravelContext, reply: string, fields: LeadFields | null, sources: KbSource[]): Promise<string | null> {
+export async function teamReasonFor(agencyId: string, context: Pick<TravelContext, "rules" | "currency" | "group" | "matches">, reply: string, fields: LeadFields | null, sources: KbSource[], quoted?: { total: number; travellers: number }): Promise<string | null> {
   const faqIds = sources.filter((s) => s.kind === "FAQ").map((s) => s.id);
   if (faqIds.length) {
     const faqs = await db.waKbDocument.findMany({ where: { agencyId, id: { in: faqIds } }, select: { title: true, fields: true } });
     const flagged = faqs.find((f) => cleanFaq(f.fields).handoffAfter);
     if (flagged) return `answered "${flagged.title}", which you set to hand over afterwards`;
   }
-  const travellers = travellersIn(context.group, fields);
-  const value = tripValue({ budget: fields?.budgetGbp, travellers, reply, matches: context.matches });
+  // A calculated quote is the exact head count and value; otherwise they are read from the chat.
+  const travellers = quoted?.travellers ?? travellersIn(context.group, fields);
+  const value = quoted ? Math.max(quoted.total, fields?.budgetGbp ?? 0) : tripValue({ budget: fields?.budgetGbp, travellers, reply, matches: context.matches });
   return ruleHit(context.rules, { travellers, value }, context.currency);
 }
 

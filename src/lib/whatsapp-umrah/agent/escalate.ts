@@ -1,5 +1,6 @@
 import { DRAFT_SYSTEM_PROMPT } from "../../../../prompts/whatsapp-umrah/draft-system-v9";
 import { CORE_LANGUAGES, INTENTS, type AgentDraft, type GuardFailure, type Language } from "./types";
+import { TRIP_QUOTE_SCHEMA } from "./quote-schema";
 import { todayLine, type DraftInput, type DraftResult } from "./draft";
 
 /* Escalation step: one retry on Claude when Groq's draft fails a guard -
@@ -53,9 +54,13 @@ const AGENT_DRAFT_TOOL = {
   },
 } as const;
 
-const toolFor = (languages: readonly Language[]) => ({
+const toolFor = (languages: readonly Language[], tripQuote: boolean) => ({
   ...AGENT_DRAFT_TOOL,
-  input_schema: { ...AGENT_DRAFT_TOOL.input_schema, properties: { ...AGENT_DRAFT_TOOL.input_schema.properties, language: { type: "string", enum: languages } } },
+  input_schema: {
+    ...AGENT_DRAFT_TOOL.input_schema,
+    properties: { ...AGENT_DRAFT_TOOL.input_schema.properties, language: { type: "string", enum: languages }, ...(tripQuote ? { tripQuote: TRIP_QUOTE_SCHEMA } : {}) },
+    required: [...AGENT_DRAFT_TOOL.input_schema.required, ...(tripQuote ? ["tripQuote"] : [])],
+  },
 });
 
 export async function escalateDraft(input: DraftInput, previousFailures: GuardFailure[]): Promise<DraftResult> {
@@ -74,7 +79,7 @@ export async function escalateDraft(input: DraftInput, previousFailures: GuardFa
         // Haiku 5.5 and 4,096 on Haiku 4.5 (ours is about 2,600, so on 4.5 this is silently a no-op), per
         // platform.claude.com/docs/en/build-with-claude/prompt-caching, read 2026-11-09.
         system: [{ type: "text", text: input.systemPrompt ?? DRAFT_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-        tools: [toolFor(input.languages ?? CORE_LANGUAGES)],
+        tools: [toolFor(input.languages ?? CORE_LANGUAGES, !!input.tripQuote)],
         tool_choice: { type: "tool", name: "agent_draft" },
         messages: [{ role: "user", content: userPrompt }],
       }),

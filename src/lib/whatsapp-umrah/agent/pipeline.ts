@@ -3,6 +3,7 @@ import { loadKbChunks, type RetrievedChunk } from "../kb/retrieve";
 import { loadOccasions, occasionsPrompt } from "../occasions";
 import { isKnowledgeGap, withNamedPackages } from "@/lib/zeen/agent-rules";
 import { loadTravelContext, teamReasonFor, type TravelContext } from "@/lib/zeen/agent-travel";
+import { exactQuoteCheck, quotePrompt, quoteTrip, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
 import { loadQuotes } from "../kb/quotes";
 import { quoteRequest } from "../kb/quote-sentence";
 import { containsSensitiveData, isIdentityQuestion, isOptOutMessage } from "./pre-guards";
@@ -123,7 +124,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   const travel = vertical === "travel" ? await loadTravelContext(input.agencyId, input.customerMessage, input.knownFields) : null;
   const extraContext = [quotes.text, quoteLine, travel?.promptLine, occasionsPrompt(await loadOccasions(input.agencyId)), known].filter(Boolean).join("\n\n");
   const prompt = systemPromptFor(vertical);
-  const draftInput = { customerMessage: input.customerMessage, kbContext, extraContext, conversationHistory: input.conversationHistory ?? "", persona: personaPrompt(persona), systemPrompt: prompt.text, languages: languagesFor(vertical) };
+  const draftInput = { customerMessage: input.customerMessage, kbContext, extraContext, conversationHistory: input.conversationHistory ?? "", persona: personaPrompt(persona), systemPrompt: prompt.text, languages: languagesFor(vertical), tripQuote: !!travel };
   const promptRuns: PromptRunRecord[] = [];
 
   let drafter: "groq" | "claude" = input.firstDrafter ?? "groq";
@@ -144,7 +145,21 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     console.error("[whatsapp-umrah pipeline] draft failed:", first.error); // the detail is for us; the owner gets a plain reason
     return handoffResult(TECHNICAL_PROBLEM_REASON, fallbackLanguage, ["draft_error"], null, promptRuns);
   }
-  const firstFailures = runGuards(first.draft, kbContext, input.customerMessage, extraContext, quotes.perPerson, quotes.packages);
+  // Travel: the model has read what the customer wants priced, and the sums are done here. A request that needs a person
+  // never gets a total; one with a detail missing is told to ask for it.
+  const quote: QuoteOutcome = travel && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) ? quoteTrip(first.draft.tripQuote, travel.trips, travel.packages, travel.currency) : { kind: "none" };
+  const promptContext = [extraContext, quotePrompt(quote)].filter(Boolean).join("\n\n");
+  const finalInput = { ...draftInput, extraContext: promptContext };
+  const check = (draft: AgentDraft): GuardFailure[] => {
+    const failures = runGuards(draft, kbContext, input.customerMessage, promptContext, quotes.perPerson, quotes.packages);
+    if (!travel || HARD_HANDOFF_INTENTS.includes(draft.intent)) return failures;
+    const said = plainThousands(draft.reply, draft.language);
+    const asked = plainThousands(input.customerMessage, draft.language);
+    const figures = [writtenFiguresCheck(said, [kbContext, promptContext, asked, input.conversationHistory ?? ""]), exactQuoteCheck(said, quote, asked)];
+    return [...failures, ...figures.filter((f): f is GuardFailure => f !== null)];
+  };
+
+  let firstFailures = check(first.draft);
   promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, first, guardNames(firstFailures), prompt.version));
   // A language the agency has switched off goes to a person (no retry: a second draft would be in the same language).
   if (!replyLanguageAllowed(first.draft.language, persona)) return languageOffResult(first.draft, persona, promptRuns);
@@ -153,11 +168,23 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   const lang = first.draft.language;
   if (first.draft.intent === "identity_question") return fixedReplyResult(identityReply(lang, persona.agentName, persona.agencyName), lang, "identity_question", "identity_question", persona, promptRuns);
   if (first.draft.intent === "off_topic") return fixedReplyResult(offTopicRepliesFor(vertical)[lang], lang, "off_topic", "off_topic", persona, promptRuns);
-  if (firstFailures.length === 0) {
-    return withTeamReason(input.agencyId, travel, first.draft, replyResult(first.draft, `${drafter}:${drafterModel}`, [], promptRuns, persona, await resolveSources(input.agencyId, first.draft.kbIdsUsed)));
+  if (quote.kind === "team") {
+    return handoffResult(`a price needs your team: ${quote.why}`, lang, ["quote_needs_team"], withKnown(first.draft, input.knownFields), promptRuns);
+  }
+  const reply = async (draft: AgentDraft, model: string, triggered: string[]) =>
+    withTeamReason(input.agencyId, travel, draft, replyResult(draft, model, triggered, promptRuns, persona, await resolveSources(input.agencyId, draft.kbIdsUsed)), quote);
+  if (firstFailures.length === 0) return reply(first.draft, `${drafter}:${drafterModel}`, []);
+
+  // The first draft was written before the quote existed. The same cheap model gets one go with the calculated figures.
+  if (quote.kind === "ok" || quote.kind === "ask") {
+    const second = drafter === "claude" ? await escalateDraft(finalInput, firstFailures) : await draftReply(finalInput);
+    const secondTry = second.ok ? check(second.draft) : null;
+    promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, second, secondTry ? guardNames(secondTry) : ["draft_error"], prompt.version));
+    if (second.ok && secondTry!.length === 0 && replyLanguageAllowed(second.draft.language, persona)) return reply(second.draft, `${drafter}:${drafterModel}`, guardNames(firstFailures));
+    if (secondTry?.length) firstFailures = secondTry;
   }
 
-  const escalated = await escalateDraft(draftInput, firstFailures);
+  const escalated = await escalateDraft(finalInput, firstFailures);
   if (!escalated.ok) {
     promptRuns.push(toPromptRunRecord("ESCALATION", CLAUDE_MODEL(), escalated, guardNames(firstFailures), prompt.version));
     // Groq's draft itself still carries real lead info even though it
@@ -167,10 +194,10 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     console.error("[whatsapp-umrah pipeline] escalation failed:", escalated.error);
     return withGap(travel, first.draft, handoffResult(plainHandoffReason(first.draft, firstFailures), first.draft.language, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns));
   }
-  const secondFailures = runGuards(escalated.draft, kbContext, input.customerMessage, extraContext, quotes.perPerson, quotes.packages);
+  const secondFailures = check(escalated.draft);
   promptRuns.push(toPromptRunRecord("ESCALATION", CLAUDE_MODEL(), escalated, guardNames(secondFailures), prompt.version));
   if (secondFailures.length === 0) {
-    return withTeamReason(input.agencyId, travel, escalated.draft, replyResult(escalated.draft, "claude:" + CLAUDE_MODEL(), guardNames(firstFailures), promptRuns, persona, await resolveSources(input.agencyId, escalated.draft.kbIdsUsed)));
+    return reply(escalated.draft, "claude:" + CLAUDE_MODEL(), guardNames(firstFailures));
   }
 
   return withGap(
@@ -181,11 +208,13 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
 }
 
 /** Travel agencies: a quoted group package is listed as a source, and the owner's hand-off rules apply to the reply. */
-async function withTeamReason(agencyId: string, travel: TravelContext | null, draft: AgentDraft, result: PipelineResult): Promise<PipelineResult> {
+async function withTeamReason(agencyId: string, travel: TravelContext | null, draft: AgentDraft, result: PipelineResult, quote: QuoteOutcome): Promise<PipelineResult> {
   if (!travel || result.action !== "reply") return result;
-  const sources = withNamedPackages(result.sources, result.text, travel.matches);
+  const named = withNamedPackages(result.sources, result.text, travel.matches);
+  // What the quote was calculated from is a source of the reply, whatever the model cited.
+  const sources = quote.kind === "ok" && !named.some((s) => s.id === quote.source.id) ? [...named, quote.source] : named;
   // A committed booking goes to the team anyway.
-  const reason = draft.readyToBook ? null : await teamReasonFor(agencyId, travel, plainThousands(result.text, result.language), draft.leadFields, sources);
+  const reason = draft.readyToBook ? null : await teamReasonFor(agencyId, travel, plainThousands(result.text, result.language), draft.leadFields, sources, quote.kind === "ok" ? quote : undefined);
   return { ...result, sources, ...(reason ? { teamReason: reason } : {}) };
 }
 

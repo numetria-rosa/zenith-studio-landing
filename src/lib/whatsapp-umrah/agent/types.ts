@@ -49,6 +49,18 @@ export type LeadFields = {
   packagePreference?: string;
 };
 
+/** Travel only: what the customer wants priced, as the model read it. The model never does the sums (lib/zeen/trip-quote.ts). */
+export type TripQuoteRequest = {
+  trip: string | null;
+  adults: number | null;
+  childAges: number[];
+  childrenWithoutAge: number | null;
+  /** In English, for example "14 June" or "June". */
+  travelDate: string | null;
+  room: string | null;
+  extras: string[];
+};
+
 /* The model's structured output, one call = one of these. kbIdsUsed lets
    the grounding check verify against only the chunks the model claims it
    used, not every retrieved chunk (a model citing a fact from a chunk it
@@ -65,6 +77,7 @@ export type AgentDraft = {
   kbIdsUsed: string[];
   /** The customer has clearly committed to booking (set by the model, see prompt rule 14). */
   readyToBook?: boolean;
+  tripQuote?: TripQuoteRequest | null;
 };
 
 export type GuardFailure = { guard: string; detail: string };
