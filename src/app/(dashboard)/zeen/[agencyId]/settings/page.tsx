@@ -2,7 +2,8 @@ import { Pill, ZIcon } from "@/components/zeen";
 import { Modal } from "@/components/wa/ConfirmDialog";
 import { db } from "@/lib/db";
 import { formatOccasionDates } from "@/lib/whatsapp-umrah/occasions";
-import { replyCapFor, withinCap } from "@/lib/whatsapp-umrah/entitlements";
+import { zeenPlan } from "@/lib/zeen/plans";
+import { withinCap } from "@/lib/whatsapp-umrah/entitlements";
 import type { BusinessHours } from "@/lib/whatsapp-umrah/hours";
 import { LANGUAGES, type Language } from "@/lib/whatsapp-umrah/agent/types";
 import { resolveTimezone, timezoneChoices } from "@/lib/whatsapp-umrah/timezone";
@@ -102,8 +103,9 @@ export default async function SettingsPage({ params }: { params: Promise<{ agenc
       team={team}
       occasions={occasions.map((o) => ({ id: o.id, name: o.name, label: formatOccasionDates(o.startDate, o.endDate) }))}
       whatsapp={whatsapp}
+      seats={zeenPlan(sub?.plan).seats}
       usage={{ used: usage.used, cap: usage.cap, planCap: usage.planCap }}
-      billing={sub ? { planName: "Zeen", active: sub.status === "ACTIVE", statusLabel: sub.status === "ACTIVE" ? "Active" : sub.status === "PAST_DUE" ? "Payment due" : "Cancelled", replies: replyCapFor(sub.plan), canCancel: !!sub.whopMembershipId && sub.status === "ACTIVE" } : null}
+      billing={sub ? { planName: `Zeen ${zeenPlan(sub.plan).name}`, active: sub.status === "ACTIVE", statusLabel: sub.status === "ACTIVE" ? "Active" : sub.status === "PAST_DUE" ? "Payment due" : "Cancelled", replies: zeenPlan(sub.plan).replies, catalogue: zeenPlan(sub.plan).catalogue, canCancel: !!sub.whopMembershipId && sub.status === "ACTIVE" } : null}
     />
   );
 }

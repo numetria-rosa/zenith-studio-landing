@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TripQuoteRequest } from "@/lib/whatsapp-umrah/agent/types";
 import { emptyPackage } from "./kb/package";
 import { emptyTrip, tripToText, type TripFields } from "./kb/trip";
-import { byName, childRange, exactQuoteCheck, pricesIn, quotePrompt, quoteTrip, writtenFiguresCheck, type PricedPackage, type PricedTrip } from "./trip-quote";
+import { byName, childRange, asksGroupPrice, exactQuoteCheck, pricesIn, quotePrompt, quoteTrip, writtenFiguresCheck, type PricedPackage, type PricedTrip } from "./trip-quote";
 
 const bali: TripFields = {
   ...emptyTrip(), name: "Bali Escape", nights: 7,
@@ -154,4 +154,21 @@ describe("the reply can't carry the model's own sums", () => {
   it("reads prices written either side of the number", () => {
     expect(pricesIn("£1,190, 830 £, *€* 5 and AED 4,500 or 200 euros")).toEqual(["1190", "830", "4500", "200"]);
   });
+});
+
+describe("noticing a price question for a group", () => {
+  it.each([
+    "How much is Bali for 2 adults and a child?",
+    "What's the price for 4 people in June?",
+    "Total for 2 on 14 June?",
+    "Combien pour 2 adultes ?",
+    "¿Cuánto cuesta para 3 personas?",
+    "Was kostet die Reise für 2 Erwachsene und ein Kind?",
+    "Quanto costa per 2 adulti?",
+    "Quanto custa para 2 adultos?",
+    "2 yetişkin için fiyat nedir?",
+    "كم سعر الرحلة لـ 2 بالغين؟",
+    "2 افراد کی قیمت کیا ہے؟",
+  ])("yes: %s", (message) => expect(asksGroupPrice(message)).toBe(true));
+  it.each(["How much per adult?", "What's the price for 7 nights?", "We are 2 adults, which trips go to Bali?", "Is the deposit £200 per person?", "What does Bali cost?"])("no: %s", (message) => expect(asksGroupPrice(message)).toBe(false));
 });

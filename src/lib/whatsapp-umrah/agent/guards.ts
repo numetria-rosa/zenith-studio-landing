@@ -15,7 +15,7 @@ import { detectParty, matchPackage, quoteFor, type QuotePackage } from "../kb/qu
     Single digits are skipped - too many false positives ("a 5-star
     hotel" isn't a fact that needs grounding on its own) for the safety
     this buys. */
-const CURRENCY_TOKEN = /£\s?[\d,]+(?:\.\d+)?/g;
+const CURRENCY_TOKEN = /£\s?\d[\d,]*(?:\.\d+)?/g; // a digit first: in "600 £, due" the comma after the sign is not a price
 const BARE_NUMBER_TOKEN = /\b\d[\d,]*\d\b/g; // "1,295" is one number, not "1" and "295"
 
 function extractNumericClaims(raw: string): string[] {

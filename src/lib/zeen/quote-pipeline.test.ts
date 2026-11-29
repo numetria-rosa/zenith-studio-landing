@@ -85,3 +85,40 @@ describe("a price question from a travel customer", () => {
     expect(r.action === "handoff" && r.reason).toMatch(/speak to a person/);
   });
 });
+
+describe("when the model leaves the calculator out", () => {
+  // Seen with the real model in German: per-person prices, and no quote request at all.
+  const german = "Hallo, was kostet die Bali Escape für 2 Erwachsene und ein Kind (6 Jahre) am 14. Juni?";
+  const skipped = () => draft("Adults are £1,190 and children £830 per person.", { tripQuote: null });
+  it("asks it again, and sends the calculated total", async () => {
+    model.groq = [skipped(), draft("Noted.", {}), draft("Your total is £3,210.")];
+    const r = await run(german);
+    expect(r).toMatchObject({ action: "reply", text: "Your total is £3,210." });
+    expect(model.prompts[1]).toContain("you must fill tripQuote");
+    expect(r.promptRuns.map((x) => x.guardsTriggered[0])).toEqual(["quote_skipped", "quote_missing", undefined]);
+  });
+  it("brings in a person if the second try leaves it out too, and logs each call once", async () => {
+    // Seen with the real model: "I'm checking with the team", while nothing had told the team.
+    model.groq = [skipped(), draft("I'm checking with the team.", { tripQuote: null })];
+    const r = await run(german);
+    expect(r).toMatchObject({ action: "handoff", guardsTriggered: ["quote_needs_team"] });
+    expect(r.promptRuns).toHaveLength(2);
+  });
+});
+
+describe("when a detail is still missing", () => {
+  const noAge = { ...ask, childAges: [], childrenWithoutAge: 1 };
+  // Seen with the real model: it listed prices and asked about the airport instead of the child's age.
+  const listed = () => draft("Adults are £1,190 per person. Which airport?", { tripQuote: noAge });
+  it("goes round again, so the reply asks for it", async () => {
+    model.groq = [listed(), draft("How old is the child?", { tripQuote: noAge })];
+    expect(await run()).toMatchObject({ action: "reply", text: "How old is the child?" });
+    expect(model.prompts[1]).toContain("NO TOTAL YET");
+  });
+  it("keeps the first answer if the second one is no good, without calling the costlier backup", async () => {
+    model.groq = [listed(), draft("That is £9,999.", { tripQuote: noAge })];
+    model.claude = [draft("Backup.")];
+    expect(await run()).toMatchObject({ action: "reply", text: "Adults are £1,190 per person. Which airport?" });
+    expect(model.claude).toHaveLength(1);
+  });
+});

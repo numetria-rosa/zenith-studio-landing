@@ -10,7 +10,8 @@ import { AGENT_NAME } from "@/lib/whatsapp-umrah/agent-name";
 import { logWaAuditEvent } from "@/lib/whatsapp-umrah/audit";
 import { parseOccasionForm } from "@/lib/whatsapp-umrah/occasions";
 import { requireTravelMember, type ActionDone } from "@/lib/zeen/access";
-import { ZEEN_SEATS, checkSettings, cleanAlertPhone, cleanEmail, hoursFrom, type SettingsState } from "@/lib/zeen/settings";
+import { checkSettings, cleanAlertPhone, cleanEmail, hoursFrom, type SettingsState } from "@/lib/zeen/settings";
+import { zeenPlan } from "@/lib/zeen/plans";
 
 /* Settings. The agency's settings, its team and its billing are the owner's to change; each person saves their own alert
    number, and anyone on the team can keep the occasions calendar. */
@@ -56,7 +57,9 @@ export async function inviteTeammateAction(agencyId: string, name: string, email
   const person = name.replace(/\s+/g, " ").trim().slice(0, 80);
   if (!person) return { ok: false, error: "Add their name." };
   if (!address) return { ok: false, error: "Enter a full email address." };
-  if ((await db.waMembership.count({ where: { agencyId: agency.id } })) >= ZEEN_SEATS) return { ok: false, error: `Your plan has ${ZEEN_SEATS} seats and they are all in use.` };
+  const [members, sub] = await Promise.all([db.waMembership.count({ where: { agencyId: agency.id } }), db.waSubscription.findUnique({ where: { agencyId: agency.id }, select: { plan: true } })]);
+  const { seats, name: planName } = zeenPlan(sub?.plan);
+  if (members >= seats) return { ok: false, error: seats === 1 ? `The ${planName} plan has 1 seat, which is yours.` : `Your plan has ${seats} seats and they are all in use.` };
 
   const user = (await db.user.findUnique({ where: { email: address }, select: { id: true, passwordEnc: true } })) ?? (await db.user.create({ data: { email: address, name: person }, select: { id: true, passwordEnc: true } }));
   if (await db.waMembership.findFirst({ where: { agencyId: agency.id, userId: user.id }, select: { id: true } })) return { ok: false, error: "They are already on your team." };

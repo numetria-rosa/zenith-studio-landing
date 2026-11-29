@@ -9,7 +9,7 @@ import { Modal } from "@/components/wa/ConfirmDialog";
 import { LANGUAGE_NAMES } from "@/lib/whatsapp-umrah/agent/persona";
 import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
 import { formatMoney, symbolFor, type Currency } from "@/lib/zeen/kb/money";
-import { DAYS, RETENTION_CHOICES, ZEEN_SEATS, hoursSummary, type Days, type SettingsState } from "@/lib/zeen/settings";
+import { DAYS, RETENTION_CHOICES, hoursSummary, type Days, type SettingsState } from "@/lib/zeen/settings";
 import { cancelPlanAction, saveSettingsAction } from "./actions";
 import { SECTIONS, Section, type SectionId } from "./parts";
 import { OccasionsSection, TeamSection, type OccasionRow, type Person } from "./TeamSections";
@@ -27,7 +27,8 @@ export type SettingsProps = {
   /** The WhatsApp number card, built on the server (connecting a number needs server data). */
   whatsapp: ReactNode;
   usage: { used: number; cap: number; planCap: number };
-  billing: { planName: string; active: boolean; statusLabel: string; replies: number; canCancel: boolean } | null;
+  billing: { planName: string; active: boolean; statusLabel: string; replies: number; catalogue: number; canCancel: boolean } | null;
+  seats: number;
 };
 
 const ROW = "flex items-start gap-[14px] border-t border-[rgba(255,255,255,0.06)] py-3";
@@ -201,7 +202,7 @@ export function SettingsView(p: SettingsProps) {
             </Section>
           </fieldset>
 
-          <TeamSection agencyId={p.agencyId} team={p.team} meId={p.meId} isOwner={p.isOwner} seats={ZEEN_SEATS} />
+          <TeamSection agencyId={p.agencyId} team={p.team} meId={p.meId} isOwner={p.isOwner} seats={p.seats} />
           <OccasionsSection agencyId={p.agencyId} occasions={p.occasions} />
 
           <Section id="whatsapp" intro="The number customers message."><div>{p.whatsapp}</div></Section>
@@ -245,7 +246,7 @@ export function SettingsView(p: SettingsProps) {
                     <span className="text-[16px] font-semibold">{p.billing.planName}</span>
                     <Pill color={p.billing.active ? "#3DDC97" : "#FFD27A"} dot>{p.billing.statusLabel}</Pill>
                   </div>
-                  <div className="mt-1 text-[13px] text-dim">{p.billing.replies.toLocaleString("en-GB")} AI replies a month · {ZEEN_SEATS} seats · billed monthly through Whop</div>
+                  <div className="mt-1 text-[13px] text-dim">{p.billing.replies.toLocaleString("en-GB")} AI replies a month · {p.seats} {p.seats === 1 ? "seat" : "seats"} · {p.billing.catalogue} live trips and packages · billed monthly through Whop</div>
                 </div>
                 {p.isOwner && p.billing.canCancel && <ConfirmRemove label="Cancel plan" title="Cancel your plan?" description="Zeen keeps working until the end of the period you have paid for, then stops." onConfirm={async () => { const r = await cancelPlanAction(p.agencyId); if (!r.ok) setError(r.error); else router.refresh(); }} />}
               </div>

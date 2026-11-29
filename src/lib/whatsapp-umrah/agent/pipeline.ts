@@ -3,7 +3,7 @@ import { loadKbChunks, type RetrievedChunk } from "../kb/retrieve";
 import { loadOccasions, occasionsPrompt } from "../occasions";
 import { isKnowledgeGap, withNamedPackages } from "@/lib/zeen/agent-rules";
 import { loadTravelContext, teamReasonFor, type TravelContext } from "@/lib/zeen/agent-travel";
-import { exactQuoteCheck, quotePrompt, quoteTrip, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
+import { asksGroupPrice, exactQuoteCheck, quotePrompt, quoteTrip, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
 import { loadQuotes } from "../kb/quotes";
 import { quoteRequest } from "../kb/quote-sentence";
 import { containsSensitiveData, isIdentityQuestion, isOptOutMessage } from "./pre-guards";
@@ -56,6 +56,8 @@ function toPromptRunRecord(stage: "DRAFT" | "ESCALATION", model: string, result:
     error: result.ok ? undefined : result.error,
   };
 }
+
+const QUOTE_REMINDER = "THE CUSTOMER IS ASKING WHAT A TRIP COSTS FOR THEIR GROUP: you must fill tripQuote with what they said.";
 
 /* Orchestrates one inbound message: pre-guards -> retrieval -> Groq draft
    -> post-guards -> Claude escalation on failure -> handoff if still
@@ -145,6 +147,22 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     console.error("[whatsapp-umrah pipeline] draft failed:", first.error); // the detail is for us; the owner gets a plain reason
     return handoffResult(TECHNICAL_PROBLEM_REASON, fallbackLanguage, ["draft_error"], null, promptRuns);
   }
+  // The small model sometimes lists per-person prices and leaves the calculator out. It is asked once more, and told so.
+  let calculatorSkipped = false;
+  if (travel && !first.draft.tripQuote && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) && asksGroupPrice(input.customerMessage)) {
+    const nudged = { ...draftInput, extraContext: [extraContext, QUOTE_REMINDER].filter(Boolean).join("\n\n") };
+    const again = drafter === "claude" ? await escalateDraft(nudged, []) : await draftReply(nudged);
+    // Each call is logged once, so its cost counts once: the one not kept here, the one kept after its checks below.
+    if (again.ok && again.draft.tripQuote) {
+      promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, first, ["quote_skipped"], prompt.version));
+      first = again;
+    } else {
+      promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, again, ["quote_skipped"], prompt.version));
+      // Left out twice. A group package written for exactly this group is a real price; otherwise a person works it out,
+      // because the reply can promise a check with the team that nothing would then carry out (seen with the real model).
+      calculatorSkipped = travel.matches.length === 0;
+    }
+  }
   // Travel: the model has read what the customer wants priced, and the sums are done here. A request that needs a person
   // never gets a total; one with a detail missing is told to ask for it.
   const quote: QuoteOutcome = travel && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) ? quoteTrip(first.draft.tripQuote, travel.trips, travel.packages, travel.currency) : { kind: "none" };
@@ -168,12 +186,15 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   const lang = first.draft.language;
   if (first.draft.intent === "identity_question") return fixedReplyResult(identityReply(lang, persona.agentName, persona.agencyName), lang, "identity_question", "identity_question", persona, promptRuns);
   if (first.draft.intent === "off_topic") return fixedReplyResult(offTopicRepliesFor(vertical)[lang], lang, "off_topic", "off_topic", persona, promptRuns);
+  if (calculatorSkipped) return handoffResult("a price needs your team: Zeen couldn't work out the price for this group", lang, ["quote_needs_team"], withKnown(first.draft, input.knownFields), promptRuns);
   if (quote.kind === "team") {
     return handoffResult(`a price needs your team: ${quote.why}`, lang, ["quote_needs_team"], withKnown(first.draft, input.knownFields), promptRuns);
   }
   const reply = async (draft: AgentDraft, model: string, triggered: string[]) =>
     withTeamReason(input.agencyId, travel, draft, replyResult(draft, model, triggered, promptRuns, persona, await resolveSources(input.agencyId, draft.kbIdsUsed)), quote);
-  if (firstFailures.length === 0) return reply(first.draft, `${drafter}:${drafterModel}`, []);
+  // With a detail missing, even a clean first draft goes round again: it was written before anyone knew what to ask for.
+  const firstClean = firstFailures.length === 0;
+  if (firstClean && quote.kind !== "ask") return reply(first.draft, `${drafter}:${drafterModel}`, []);
 
   // The first draft was written before the quote existed. The same cheap model gets one go with the calculated figures.
   if (quote.kind === "ok" || quote.kind === "ask") {
@@ -181,6 +202,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     const secondTry = second.ok ? check(second.draft) : null;
     promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, second, secondTry ? guardNames(secondTry) : ["draft_error"], prompt.version));
     if (second.ok && secondTry!.length === 0 && replyLanguageAllowed(second.draft.language, persona)) return reply(second.draft, `${drafter}:${drafterModel}`, guardNames(firstFailures));
+    if (firstClean) return reply(first.draft, `${drafter}:${drafterModel}`, []); // true as far as it goes, so no costlier retry
     if (secondTry?.length) firstFailures = secondTry;
   }
 

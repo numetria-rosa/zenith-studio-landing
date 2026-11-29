@@ -6,9 +6,6 @@ import { LANGUAGES, type Language } from "@/lib/whatsapp-umrah/agent/types";
 import { cleanRules, type HandoffRules } from "./agent-rules";
 import { clean, cleanBool, isRecord } from "./kb/clean";
 
-/* ponytail: three seats is what the design shows for the one Zeen plan. Confirm it when the plan and checkout are set up. */
-export const ZEEN_SEATS = 3;
-
 export const DAYS = [["mon", "Mon"], ["tue", "Tue"], ["wed", "Wed"], ["thu", "Thu"], ["fri", "Fri"], ["sat", "Sat"], ["sun", "Sun"]] as const;
 export type DayKey = (typeof DAYS)[number][0];
 export type Days = Record<DayKey, { on: boolean; open: string; close: string }>;

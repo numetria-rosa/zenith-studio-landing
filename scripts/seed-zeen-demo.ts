@@ -128,7 +128,7 @@ async function main() {
     data: {
       name: "Bluewave Travel", slug: "bluewave-travel-demo", country: "GB", vertical: "travel", status: "LIVE", termsAcceptedAt: new Date(), termsAcceptedById: user.id, termsVersion: "2026-11",
       memberships: { create: { userId: user.id, role: "OWNER" } },
-      subscription: { create: { plan: "STARTER", status: "ACTIVE" } },
+      subscription: { create: { plan: "GROWTH", status: "ACTIVE" } }, // Agency Pro: 3 seats, so teammates can be tried
       agentSettings: { create: { agentName: "Zeen", languagesEnabled: ["en", "fr", "es", "ar"] } },
     },
   });

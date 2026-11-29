@@ -123,7 +123,7 @@ async function makeDoc(agencyId: string, row: { kind: string; data: unknown }, f
 }
 
 /** Adds ONE ticked row (the review screen calls this row by row, so a big import never runs into a time limit). */
-export async function addImportRowAction(agencyId: string, importId: string, rowId: string): Promise<{ ok: boolean; status?: "LIVE" | "DRAFT"; error?: string }> {
+export async function addImportRowAction(agencyId: string, importId: string, rowId: string): Promise<{ ok: boolean; status?: "LIVE" | "DRAFT"; error?: string; warning?: string }> {
   const { agency } = await requireAgency(agencyId);
   const row = await ownRow(agency.id, importId, rowId);
   if (!row || !row.include) return { ok: false, error: "That row is not selected." };
@@ -132,7 +132,7 @@ export async function addImportRowAction(agencyId: string, importId: string, row
   const r = await makeDoc(agency.id, row, false);
   if (!r.ok) return { ok: false, error: r.error };
   await db.waImportRow.update({ where: { id: row.id }, data: { data: { ...stored, docId: r.id } as object } });
-  return { ok: true, status: r.status };
+  return { ok: true, status: r.status, warning: r.warning };
 }
 
 /** Closes the import once its rows are added. */

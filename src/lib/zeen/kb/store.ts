@@ -2,6 +2,7 @@ import type { WaKbDocumentKind, WaKbStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { ingestDocument } from "@/lib/whatsapp-umrah/kb/ingest";
 import { currencyForWhopPlanId } from "@/lib/whatsapp-umrah/whop-plans";
+import { zeenPlan } from "../plans";
 import type { Currency } from "./money";
 
 /* Reading and writing the Zeen travel knowledge base. Every query is filtered by agencyId; a document id from the browser is
@@ -41,16 +42,16 @@ export async function saveDoc(a: { agencyId: string; kind: WaKbDocumentKind; id?
   const title = a.title.trim() || "Untitled";
   const rawText = a.text.trim() || title;
   let id = a.id ?? null;
-  if (id) {
-    const own = await db.waKbDocument.findFirst({ where: { id, agencyId: a.agencyId, kind: a.kind }, select: { id: true } });
-    if (!own) return { ok: false, error: "not_found" };
-    await db.waKbDocument.update({ where: { id }, data: { title, rawText, fields: a.fields as object, status: a.status } });
-  } else {
-    id = (await db.waKbDocument.create({ data: { agencyId: a.agencyId, kind: a.kind, title, rawText, fields: a.fields as object, status: a.status }, select: { id: true } })).id;
-  }
-  if (a.status === "DRAFT") {
+  const own = id ? await db.waKbDocument.findFirst({ where: { id, agencyId: a.agencyId, kind: a.kind }, select: { status: true } }) : null;
+  if (id && !own) return { ok: false, error: "not_found" };
+  // Going live counts against the plan. One that is already live can always be edited.
+  const full = a.status === "LIVE" && own?.status !== "LIVE" ? await catalogueFull(a.agencyId, a.kind) : null;
+  const status: WaKbStatus = full ? "DRAFT" : a.status;
+  if (id) await db.waKbDocument.update({ where: { id }, data: { title, rawText, fields: a.fields as object, status } });
+  else id = (await db.waKbDocument.create({ data: { agencyId: a.agencyId, kind: a.kind, title, rawText, fields: a.fields as object, status }, select: { id: true } })).id;
+  if (status === "DRAFT") {
     await db.$executeRaw`DELETE FROM "WaKbChunk" WHERE "documentId" = ${id}`;
-    return { ok: true, id, status: "DRAFT" };
+    return { ok: true, id, status: "DRAFT", ...(full ? { warning: full } : {}) };
   }
   const ingested = await ingestDocument(id);
   if (!ingested.ok) {
@@ -59,6 +60,16 @@ export async function saveDoc(a: { agencyId: string; kind: WaKbDocumentKind; id?
     return { ok: true, id, status: "DRAFT", warning: `Saved as a draft: Zeen could not read it yet (${ingested.error}). Try publishing again.` };
   }
   return { ok: true, id, status: "LIVE" };
+}
+
+const CATALOGUE_KINDS: WaKbDocumentKind[] = ["TRIP", "GROUP_PACKAGE"];
+
+/* ponytail: two publishes at the very same moment could both get the last place; lock the agency row if that ever matters. */
+async function catalogueFull(agencyId: string, kind: WaKbDocumentKind): Promise<string | null> {
+  if (!CATALOGUE_KINDS.includes(kind)) return null;
+  const [sub, live] = await Promise.all([db.waSubscription.findUnique({ where: { agencyId }, select: { plan: true } }), db.waKbDocument.count({ where: { agencyId, status: "LIVE", kind: { in: CATALOGUE_KINDS } } })]);
+  const { name, catalogue } = zeenPlan(sub?.plan);
+  return live < catalogue ? null : `Saved as a draft: the ${name} plan allows ${catalogue} live trips and group packages, and all ${catalogue} are in use. Move one to draft to publish this one.`;
 }
 
 export async function deleteDoc(agencyId: string, id: string, kind: WaKbDocumentKind): Promise<boolean> {

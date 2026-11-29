@@ -189,6 +189,10 @@ The agent:
   pauses when an agency's estimated AI spend reaches it, whatever the reply count. Reply caps: Starter 1,000,
   Growth 3,500, Pro 8,000. Workings and assumptions in docs/unit-economics.md; economics.test.ts enforces the rule.
 
+- **Zeen (travel) has its own plans (decided 2026-11-29):** Starter GBP 39 (1,000 replies, 1 seat, 15 live trips and
+  packages) and Agency Pro GBP 79 (2,500, 3, 30); extra 500 replies GBP 15; trial 3 days and 50 replies. Its marketing
+  describes it as an "AI travel advisor"; the product and agent name is Zeen. See zeen/plans.ts and docs/unit-economics.md.
+
 ## Rules for whoever is building this
 
 - Never guess Meta, Whop, Groq, or Anthropic API details. Read the

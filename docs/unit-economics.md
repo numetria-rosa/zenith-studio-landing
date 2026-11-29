@@ -151,3 +151,23 @@ currency's own one-time plan (one hidden product, one plan per currency), with t
 the webhook credits the pack (idempotent on the payment id) when the payment succeeds. The owner's own lower limit
 applies to the plan's replies only; packs are added on top. Packs are cheaper per reply than Growth, so an agency
 buying several each month is better off on a bigger plan: worth watching once Growth is launched.
+
+## Zeen, the travel agent (decided 2026-11-29)
+
+| Plan | Price | Replies | Seats | Live trips + group packages | AI budget |
+|---|---|---|---|---|---|
+| Starter | GBP 39 / USD 49 / EUR 45 | 1,000 | 1 | 15 | GBP 3.00 |
+| Agency Pro | GBP 79 / USD 99 / EUR 89 | 2,500 | 3 | 30 | GBP 7.50 |
+
+Extra replies: 500 for GBP 15 / USD 19 / EUR 17 (60% minimum margin; budget GBP 4.00). Tour Operator waits for features of its own.
+Trial: 3 days and 50 replies (not built yet). The catalogue limits are for reply quality: up to 30 documents Zeen reads all of them.
+Code: `src/lib/zeen/plans.ts`.
+
+**The planning cost of GBP 0.0025 a reply does not hold for Zeen with a full catalogue on Claude Haiku 4.5.** Measured with the real
+Groq model on 2026-11-29: about 5,400 input tokens a call with 10 live trips and packages. Estimates below add about 200 tokens per
+further item (not measured), assume 35% of replies use the Claude backup and 30% need a second call for a quote.
+At full catalogue: Starter about GBP 0.0031 to 0.0038 a reply (budget reached at about 780 to 960 replies), Agency Pro about
+GBP 0.0043 to 0.0057 (about 1,300 to 1,740 replies).
+With Claude Haiku 5.5 (USD 0.10 in / 0.50 out per million tokens up to 100,000-token prompts, read from
+platform.claude.com/docs/en/about-claude/pricing on 2026-11-29): GBP 0.0009 to 0.0017, so both plans fit their replies and keep 85%
+or more, even if every reply used the backup. Its answers have not been tested. CLAUDE_MODEL is shared with the Umrah agent.

@@ -35,13 +35,16 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
     setError("");
     setProgress({ done: 0, total: chosen.length });
     let done = 0;
+    const warnings: string[] = []; // rows kept as drafts for a reason the owner has to hear (the plan's limit, for one)
     for (const r of chosen) {
       const res = await addImportRowAction(agencyId, importId, r.id);
       if (!res.ok) { setProgress(null); return setError(`${r.title}: ${res.error ?? "could not be added"}. The rows before it were added; fix it or untick it and try again.`); }
+      if (res.warning) warnings.push(res.warning);
       patchRow(r.id, { added: true });
       setProgress({ done: ++done, total: chosen.length });
     }
     await finishImportAction(agencyId, importId);
+    if (warnings.length) { setProgress(null); return setError(`${warnings.length} added as ${warnings.length === 1 ? "a draft" : "drafts"}. ${warnings[0]}`); }
     router.push(`/zeen/${agencyId}/kb?tab=trips`);
     router.refresh();
   }

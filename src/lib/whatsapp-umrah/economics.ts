@@ -49,7 +49,11 @@ export function whopFeeGbp(plan: WaPlan, currency: PlanCurrency = "GBP"): number
 
 /** Monthly AI spend a plan can carry and still keep MIN_MARGIN, in pounds, rounded down to 50p. */
 export function aiBudgetGbp(plan: WaPlan, currency: PlanCurrency = "GBP"): number {
-  const room = planPriceGbp(plan, currency) * (1 - MIN_MARGIN) - whopFeeGbp(plan, currency) - INFRA_PER_AGENCY_GBP[plan];
+  return aiBudgetFromPriceGbp(planPriceGbp(plan, currency), INFRA_PER_AGENCY_GBP[plan]);
+}
+/** The same rule for any monthly price in pounds (Zeen's plans use it too, see zeen/plans.ts). */
+export function aiBudgetFromPriceGbp(priceGbp: number, infraGbp: number): number {
+  const room = priceGbp * (1 - MIN_MARGIN) - (priceGbp * WHOP_FEE_RATE + WHOP_FEE_FIXED_GBP) - infraGbp;
   return Math.max(0, Math.floor(room * SAFETY * 2) / 2);
 }
 
@@ -78,7 +82,9 @@ export const EXTRA_PACK_PRICE_GBP_EQUIV: Record<PlanCurrency, number> = { GBP: 6
 
 /** AI spend one pack can carry and still keep EXTRA_PACK_MIN_MARGIN, in pounds, rounded down to 25p. */
 export function extraPackBudgetGbp(currency: PlanCurrency = "GBP"): number {
-  const price = EXTRA_PACK_PRICE_GBP_EQUIV[currency];
+  return packBudgetFromPriceGbp(EXTRA_PACK_PRICE_GBP_EQUIV[currency]);
+}
+export function packBudgetFromPriceGbp(price: number): number {
   const room = price * (1 - EXTRA_PACK_MIN_MARGIN) - (price * WHOP_FEE_RATE + WHOP_FEE_FIXED_GBP);
   return Math.max(0, Math.floor(room * SAFETY * 4) / 4);
 }

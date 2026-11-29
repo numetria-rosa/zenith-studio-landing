@@ -231,6 +231,13 @@ export function writtenFiguresCheck(reply: string, sources: string[], now = new 
   return invented.length ? { guard: "calculated_by_ai", detail: `reply states figure(s) that are not written in the knowledge base or calculated by the system: ${invented.join(", ")}. Never add up or work out prices` } : null;
 }
 
+/* A price word and a head count, in Zeen's nine languages. Only used to notice that the model skipped the calculator. */
+const ASKS_PRICE = /how much|price|cost|total|quote|combien|prix|co[uû]te|tarif|cu[aá]nto|precio|cuesta|kostet|kosten|preis|quanto|costa|prezzo|custa|pre[cç]o|ka[cç] |fiyat|ne kadar|كم|سعر|تكلف|قیمت|کتن/i;
+const HEAD_COUNT = /(?<![\d£$€.,])\d{1,2}\s*(?:adults?|people|persons?|pax|travell?ers|of us|adultes?|personnes|adultos?|personas?|erwachsene[nr]?|personen|adulti|persone|adultos|pessoas|yeti[sş]kin|ki[sş]i|بالغ|أشخاص|شخص|افراد|بڑ|لوگ)|(?:for|pour|para|für|per) (?:[2-9]|1\d)(?![\d.,:]| ?(?:nights?|days?|weeks?))/i;
+
+/** The customer asked what it costs for a stated number of travellers. */
+export const asksGroupPrice = (message: string) => ASKS_PRICE.test(message) && HEAD_COUNT.test(message);
+
 /** When the system has calculated a quote, the reply must give that total and no price from outside the quote. */
 export function exactQuoteCheck(reply: string, q: QuoteOutcome, customerMessage = ""): GuardFailure | null {
   if (q.kind !== "ok") return null;

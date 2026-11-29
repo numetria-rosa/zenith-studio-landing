@@ -67,13 +67,18 @@ function apiKey(): string {
   return key;
 }
 
+// tripQuote comes first on purpose: the output is written in this order, and asked for last the model often left it empty.
 const schemaFor = (languages: readonly Language[], tripQuote: boolean) => ({
   ...DRAFT_SCHEMA,
-  properties: { ...DRAFT_SCHEMA.properties, language: { type: "string", enum: languages }, ...(tripQuote ? { tripQuote: TRIP_QUOTE_SCHEMA } : {}) },
-  required: [...DRAFT_SCHEMA.required, ...(tripQuote ? ["tripQuote"] : [])],
+  properties: { ...(tripQuote ? { tripQuote: TRIP_QUOTE_SCHEMA } : {}), ...DRAFT_SCHEMA.properties, language: { type: "string", enum: languages } },
+  required: [...(tripQuote ? ["tripQuote"] : []), ...DRAFT_SCHEMA.required],
 });
 
-async function callGroq(userPrompt: string, model: string, systemPrompt: string, schema: object): Promise<Response> {
+/* Groq's default output limit is 1,024 tokens and gpt-oss reasons before it answers, which cut some travel replies off mid-answer
+   (seen live, 2026-11-29; https://console.groq.com/docs/reasoning). Only travel is raised; Umrah's requests are unchanged. */
+const TRAVEL_MAX_COMPLETION_TOKENS = 2048;
+
+async function callGroq(userPrompt: string, model: string, systemPrompt: string, schema: object, maxTokens?: number): Promise<Response> {
   return fetch(`${GROQ_API_BASE}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey()}`, "Content-Type": "application/json" },
@@ -84,6 +89,7 @@ async function callGroq(userPrompt: string, model: string, systemPrompt: string,
         { role: "user", content: userPrompt },
       ],
       temperature: 0.3,
+      ...(maxTokens ? { max_completion_tokens: maxTokens } : {}),
       response_format: { type: "json_schema", json_schema: { name: "agent_draft", strict: true, schema } },
     }),
   });
@@ -96,7 +102,8 @@ export async function draftReply(input: DraftInput, model = DRAFT_MODEL): Promis
   try {
     const systemPrompt = input.systemPrompt ?? DRAFT_SYSTEM_PROMPT;
     const schema = schemaFor(input.languages ?? CORE_LANGUAGES, !!input.tripQuote);
-    let res = await callGroq(userPrompt, model, systemPrompt, schema);
+    const maxTokens = input.tripQuote ? TRAVEL_MAX_COMPLETION_TOKENS : undefined;
+    let res = await callGroq(userPrompt, model, systemPrompt, schema, maxTokens);
     // A rate limit here is a real, expected condition on a normal (not
     // enterprise) Groq account under real traffic, not just a test
     // artifact - one retry after Groq's own suggested wait, then give up
@@ -105,7 +112,7 @@ export async function draftReply(input: DraftInput, model = DRAFT_MODEL): Promis
       const body = await res.clone().json().catch(() => null);
       const waitMs = Math.min(Number(body?.error?.message?.match(/try again in ([\d.]+)s/)?.[1] ?? 2) * 1000, 8000);
       await new Promise((resolve) => setTimeout(resolve, waitMs));
-      res = await callGroq(userPrompt, model, systemPrompt, schema);
+      res = await callGroq(userPrompt, model, systemPrompt, schema, maxTokens);
     }
     if (!res.ok) return { ok: false, error: `${res.status} ${await res.text()}`, latencyMs: Date.now() - startedAt };
     const body = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
