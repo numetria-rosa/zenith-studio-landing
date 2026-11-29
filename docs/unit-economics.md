@@ -156,8 +156,8 @@ buying several each month is better off on a bigger plan: worth watching once Gr
 
 | Plan | Price | Replies | Seats | Live trips + group packages | AI budget |
 |---|---|---|---|---|---|
-| Starter | GBP 39 / USD 49 / EUR 45 | 1,000 | 1 | 15 | GBP 3.00 |
-| Agency Pro | GBP 79 / USD 99 / EUR 89 | 2,500 | 3 | 30 | GBP 7.50 |
+| Starter | GBP 39 / USD 49 / EUR 45 | 1,000 | 1 | 15 | GBP 3.50 (USD sales 3.00, EUR 3.50) |
+| Agency Pro | GBP 79 / USD 99 / EUR 89 | 2,500 | 3 | 30 | GBP 11.00 (USD sales 9.50, EUR 10.00) |
 
 Extra replies: 500 for GBP 15 / USD 19 / EUR 17 (60% minimum margin; budget GBP 4.00). Tour Operator waits for features of its own.
 Trial: 3 days and 50 replies (not built yet). The catalogue limits are for reply quality: up to 30 documents Zeen reads all of them.
@@ -171,3 +171,9 @@ GBP 0.0043 to 0.0057 (about 1,300 to 1,740 replies).
 With Claude Haiku 5.5 (USD 0.10 in / 0.50 out per million tokens up to 100,000-token prompts, read from
 platform.claude.com/docs/en/about-claude/pricing on 2026-11-29): GBP 0.0009 to 0.0017, so both plans fit their replies and keep 85%
 or more, even if every reply used the backup. Its answers have not been tested. CLAUDE_MODEL is shared with the Umrah agent.
+
+**Owner's decision, 2026-11-29: keep Claude Haiku 4.5 and keep Pro at GBP 79.** Budgets raised to the table above. If a budget
+is spent in full, margin is about 80.7% / 80.9% / 80.2% on Starter (GBP / USD / EUR) and 76.7% / 77.2% / 76.9% on Agency Pro.
+The paused-early figures above this note were for the old GBP 3.00 and 7.50 budgets. At the new ones, with a full catalogue and
+the same estimates, all replies fit with typical trip descriptions in pounds (and Starter in euros); US-dollar sales, euro Pro
+and very detailed descriptions can still pause early. Replace the estimates with real WaPromptRun costs once there is traffic.

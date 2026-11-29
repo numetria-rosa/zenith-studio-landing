@@ -1,11 +1,13 @@
 import type { WaPlan } from "@prisma/client";
-import { aiBudgetFromPriceGbp, packBudgetFromPriceGbp } from "@/lib/whatsapp-umrah/economics";
+import { packBudgetFromPriceGbp } from "@/lib/whatsapp-umrah/economics";
 import type { Currency } from "./kb/money";
 
 /* Zeen's two plans (the owner's decision, 2026-11-29). Zeen reuses the WaPlan values: STARTER is Starter, GROWTH is Agency Pro.
    `catalogue` is how many trips and group packages can be live together. It is there for reply quality: Zeen reads every one of
    them on each message only up to 30 (MAX_ALL_PACKAGES in kb/retrieve.ts); past that it would see just the closest few.
-   `gbp` is what each currency's price is worth in pounds at a strong-pound rate (1.37 USD, 1.20 EUR), rounded down to 50p. */
+   `gbp` is what each currency's price is worth in pounds at a strong-pound rate (1.37 USD, 1.20 EUR), rounded down to 50p.
+   `aiBudget` is the month's AI spend, in pounds, at which Zeen pauses. The owner kept the Claude Haiku 4.5 backup and Pro at
+   GBP 79, and accepted about 77% margin on Agency Pro (an exception to the 80% rule); Starter stays at 80% or more. */
 
 /** Zeen is sold in pounds, dollars and euros only. */
 export type SoldCurrency = "GBP" | "USD" | "EUR";
@@ -19,10 +21,11 @@ export type ZeenPlan = {
   price: Record<SoldCurrency, number>;
   gbp: Record<SoldCurrency, number>;
   infraGbp: number;
+  aiBudget: Record<SoldCurrency, number>;
 };
 
-const STARTER: ZeenPlan = { name: "Starter", replies: 1000, seats: 1, catalogue: 15, price: { GBP: 39, USD: 49, EUR: 45 }, gbp: { GBP: 39, USD: 35.5, EUR: 37.5 }, infraGbp: 1 };
-const AGENCY_PRO: ZeenPlan = { name: "Agency Pro", replies: 2500, seats: 3, catalogue: 30, price: { GBP: 79, USD: 99, EUR: 89 }, gbp: { GBP: 79, USD: 72, EUR: 74 }, infraGbp: 1.5 };
+const STARTER: ZeenPlan = { name: "Starter", replies: 1000, seats: 1, catalogue: 15, price: { GBP: 39, USD: 49, EUR: 45 }, gbp: { GBP: 39, USD: 35.5, EUR: 37.5 }, infraGbp: 1, aiBudget: { GBP: 3.5, USD: 3, EUR: 3.5 } };
+const AGENCY_PRO: ZeenPlan = { name: "Agency Pro", replies: 2500, seats: 3, catalogue: 30, price: { GBP: 79, USD: 99, EUR: 89 }, gbp: { GBP: 79, USD: 72, EUR: 74 }, infraGbp: 1.5, aiBudget: { GBP: 11, USD: 9.5, EUR: 10 } };
 
 /* ponytail: Tour Operator (PRO) is not sold yet, so it reads as Agency Pro. Give it its own entry when it has features of its own. */
 export const zeenPlan = (plan: WaPlan | null | undefined): ZeenPlan => (!plan || plan === "STARTER" ? STARTER : AGENCY_PRO);
@@ -31,5 +34,5 @@ export const zeenPlan = (plan: WaPlan | null | undefined): ZeenPlan => (!plan ||
 export const ZEEN_PACK_PRICE: Record<SoldCurrency, number> = { GBP: 15, USD: 19, EUR: 17 };
 export const ZEEN_PACK_GBP: Record<SoldCurrency, number> = { GBP: 15, USD: 13.5, EUR: 14 };
 
-export const zeenAiBudgetGbp = (plan: WaPlan | null | undefined, currency: SoldCurrency) => aiBudgetFromPriceGbp(zeenPlan(plan).gbp[currency], zeenPlan(plan).infraGbp);
+export const zeenAiBudgetGbp = (plan: WaPlan | null | undefined, currency: SoldCurrency) => zeenPlan(plan).aiBudget[currency];
 export const zeenPackBudgetGbp = (currency: SoldCurrency) => packBudgetFromPriceGbp(ZEEN_PACK_GBP[currency]);

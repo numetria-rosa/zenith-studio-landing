@@ -49,11 +49,7 @@ export function whopFeeGbp(plan: WaPlan, currency: PlanCurrency = "GBP"): number
 
 /** Monthly AI spend a plan can carry and still keep MIN_MARGIN, in pounds, rounded down to 50p. */
 export function aiBudgetGbp(plan: WaPlan, currency: PlanCurrency = "GBP"): number {
-  return aiBudgetFromPriceGbp(planPriceGbp(plan, currency), INFRA_PER_AGENCY_GBP[plan]);
-}
-/** The same rule for any monthly price in pounds (Zeen's plans use it too, see zeen/plans.ts). */
-export function aiBudgetFromPriceGbp(priceGbp: number, infraGbp: number): number {
-  const room = priceGbp * (1 - MIN_MARGIN) - (priceGbp * WHOP_FEE_RATE + WHOP_FEE_FIXED_GBP) - infraGbp;
+  const room = planPriceGbp(plan, currency) * (1 - MIN_MARGIN) - whopFeeGbp(plan, currency) - INFRA_PER_AGENCY_GBP[plan];
   return Math.max(0, Math.floor(room * SAFETY * 2) / 2);
 }
 
