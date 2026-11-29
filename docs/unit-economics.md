@@ -183,3 +183,15 @@ their ids are in `src/lib/zeen/whop-ids.ts` nothing Zeen can be bought. Trial: 3
 0.50 AI budget, one allowance even across a month end. A trial costs us at most that budget. Upgrades use separate Pro plans
 with no trial; there is no self-serve downgrade.
 
+**Created in Whop on 2026-11-29** (hidden; read back and matched: prices, currencies, 3-day trial, return address). Do not
+share these links before the checkout code is live: until then the site ignores a Zeen payment and the buyer gets no account.
+
+| Plan | Currency | Checkout link |
+|---|---|---|
+| Starter | GBP | https://whop.com/checkout/ch_znpSBYfSqqrpBlx/ |
+| Starter | USD | https://whop.com/checkout/ch_mWjhzWk7QG4ZVkg/ |
+| Starter | EUR | https://whop.com/checkout/ch_ZxdLCqycNpqR6z3/ |
+| Agency Pro | GBP | https://whop.com/checkout/ch_JWj6I98xItnZQGz/ |
+| Agency Pro | USD | https://whop.com/checkout/ch_6sXLssVRmV6PCoP/ |
+| Agency Pro | EUR | https://whop.com/checkout/ch_v4D61YigXpVKOl4/ |
+

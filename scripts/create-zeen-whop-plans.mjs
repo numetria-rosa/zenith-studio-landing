@@ -12,6 +12,7 @@
 // Then paste the printed ids into src/lib/zeen/whop-ids.ts, and the checkout links into the /zeen page.
 // Prices and the trial length must match src/lib/zeen/plans.ts.
 
+import { readFileSync } from "node:fs";
 import Whop from "@whop/sdk";
 
 const TRIAL_DAYS = 3;
@@ -32,6 +33,11 @@ const PLANS = [
 ];
 
 const create = process.argv.includes("--create");
+// They were created on 2026-11-29. A second run would duplicate every product and plan.
+if (create && /id: "plan_/.test(readFileSync(new URL("../src/lib/zeen/whop-ids.ts", import.meta.url), "utf8"))) {
+  console.error("src/lib/zeen/whop-ids.ts already holds plan ids, so the plans exist. Nothing was created.");
+  process.exit(1);
+}
 for (const p of PLANS) console.log(`${create ? "Creating" : "Would create"} ${p.title}: ${p.currency} ${p.price} every 30 days${p.trial ? `, ${p.trial}-day free trial` : ", no trial"}`);
 for (const [currency, price] of Object.entries(PACK)) console.log(`${create ? "Creating" : "Would create"} 500 extra replies ${currency} ${price}, one-time`);
 if (!create) {
@@ -68,7 +74,7 @@ for (const p of PLANS) {
 
 const packIds = [];
 for (const [currency, price] of Object.entries(PACK)) {
-  const plan = await client.plans.create({ account_id: companyId, product_id: packs.id, plan_type: "one_time", release_method: "buy_now", currency: currency.toLowerCase(), visibility: "hidden", title: `500 replies ${currency}`, initial_price: price, adaptive_pricing_enabled: false });
+  const plan = await client.plans.create({ account_id: companyId, product_id: packs.id, plan_type: "one_time", release_method: "buy_now", currency: currency.toLowerCase(), visibility: "hidden", title: `500 replies ${currency}`, description: "500 more AI replies for Zeen. One-time, does not renew or expire.", initial_price: price, renewal_price: 0, adaptive_pricing_enabled: false });
   packIds.push(`${currency}: "${plan.id}"`);
 }
 console.log(`\nZEEN_PACK_PLAN_IDS: { ${packIds.join(", ")} }\n\nCheckout links for the /zeen page:\n${links.join("\n")}`);
