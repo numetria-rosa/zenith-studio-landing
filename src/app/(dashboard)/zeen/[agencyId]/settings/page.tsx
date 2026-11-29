@@ -2,6 +2,7 @@ import { Pill, ZIcon } from "@/components/zeen";
 import { Modal } from "@/components/wa/ConfirmDialog";
 import { db } from "@/lib/db";
 import { formatOccasionDates } from "@/lib/whatsapp-umrah/occasions";
+import { billingFor } from "@/lib/zeen/billing";
 import { zeenPlan } from "@/lib/zeen/plans";
 import { withinCap } from "@/lib/whatsapp-umrah/entitlements";
 import type { BusinessHours } from "@/lib/whatsapp-umrah/hours";
@@ -105,7 +106,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ agenc
       whatsapp={whatsapp}
       seats={zeenPlan(sub?.plan).seats}
       usage={{ used: usage.used, cap: usage.cap, planCap: usage.planCap }}
-      billing={sub ? { planName: `Zeen ${zeenPlan(sub.plan).name}`, active: sub.status === "ACTIVE", statusLabel: sub.status === "ACTIVE" ? "Active" : sub.status === "PAST_DUE" ? "Payment due" : "Cancelled", replies: zeenPlan(sub.plan).replies, catalogue: zeenPlan(sub.plan).catalogue, canCancel: !!sub.whopMembershipId && sub.status === "ACTIVE" } : null}
+      billing={sub ? billingFor(sub, currency) : null}
     />
   );
 }

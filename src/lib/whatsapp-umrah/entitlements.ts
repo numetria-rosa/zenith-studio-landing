@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import type { WaPlan } from "@prisma/client";
 import { EXTRA_PACK_REPLIES, USD_TO_GBP, aiBudgetUsdCents, extraPackBudgetUsdCents, type PlanCurrency } from "./economics";
-import { soldCurrency, zeenAiBudgetGbp, zeenPackBudgetGbp, zeenPlan } from "@/lib/zeen/plans";
+import { ZEEN_TRIAL, soldCurrency, zeenAiBudgetGbp, zeenPackBudgetGbp, zeenPlan } from "@/lib/zeen/plans";
 import { currencyForWhopPlanId } from "./whop-plans";
 
 /* Shared entitlement/usage functions - see spec section 6: "Entitlement
@@ -54,9 +54,10 @@ export function seatCapFor(plan: WaPlan): number {
 }
 
 /** The month's replies, AI budget and extra-pack budget for a plan. Zeen (travel) has its own prices and limits. */
-export function planLimits(vertical: string | null | undefined, plan: WaPlan, currency: PlanCurrency) {
+export function planLimits(vertical: string | null | undefined, plan: WaPlan, currency: PlanCurrency, trial = false) {
   if (vertical !== "travel") return { replies: replyCapFor(plan), budgetUsdCents: aiBudgetUsdCents(plan, currency), packBudgetUsdCents: extraPackBudgetUsdCents(currency) };
   const cents = (gbp: number) => (gbp / USD_TO_GBP) * 100;
+  if (trial) return { replies: ZEEN_TRIAL.replies, budgetUsdCents: cents(ZEEN_TRIAL.budgetGbp), packBudgetUsdCents: cents(zeenPackBudgetGbp(soldCurrency(currency))) };
   return { replies: zeenPlan(plan).replies, budgetUsdCents: cents(zeenAiBudgetGbp(plan, soldCurrency(currency))), packBudgetUsdCents: cents(zeenPackBudgetGbp(soldCurrency(currency))) };
 }
 
@@ -102,7 +103,7 @@ export function baseCap(planCap: number, agencyLimit: number | null | undefined)
 export async function withinCap(agencyId: string): Promise<CapCheck> {
   const periodStart = currentBillingPeriodStart();
   const [subscription, settings, usage, spend, extras] = await Promise.all([
-    db.waSubscription.findUnique({ where: { agencyId }, select: { plan: true, whopPlanId: true, agency: { select: { vertical: true } } } }),
+    db.waSubscription.findUnique({ where: { agencyId }, select: { plan: true, whopPlanId: true, trialEndsAt: true, agency: { select: { vertical: true } } } }),
     db.waAgentSettings.findUnique({ where: { agencyId }, select: { monthlyReplyLimit: true } }),
     db.waUsageCounter.findUnique({ where: { agencyId_periodStart: { agencyId, periodStart } }, select: { aiReplies: true } }),
     // Everything the model cost us for this agency this month, real chats and Simulator tests alike (US cents).
@@ -112,8 +113,11 @@ export async function withinCap(agencyId: string): Promise<CapCheck> {
   ]);
   const plan = subscription?.plan ?? "STARTER";
   const currency = currencyForWhopPlanId(subscription?.whopPlanId);
-  const limits = planLimits(subscription?.agency?.vertical, plan, currency);
-  const used = usage?.aiReplies ?? 0;
+  const limits = planLimits(subscription?.agency?.vertical, plan, currency, !!subscription?.trialEndsAt);
+  // A trial is one allowance even when it runs into a new month, where the monthly counter starts again from nothing.
+  const trialStart = subscription?.trialEndsAt ? new Date(subscription.trialEndsAt.getTime() - ZEEN_TRIAL.days * 86_400_000) : null;
+  const earlier = trialStart && trialStart < periodStart ? await db.waUsageCounter.findUnique({ where: { agencyId_periodStart: { agencyId, periodStart: currentBillingPeriodStart(trialStart) } }, select: { aiReplies: true } }) : null;
+  const used = (usage?.aiReplies ?? 0) + (earlier?.aiReplies ?? 0);
   const base = baseCap(limits.replies, settings?.monthlyReplyLimit);
   const extraRemaining = extras._sum.remaining ?? 0;
   // Replies past the plan's own this month were drawn from extra packs (recordAiReply), so they stay part of the cap.
@@ -139,10 +143,10 @@ export async function recordAiReply(agencyId: string): Promise<void> {
   });
   // A reply past the plan's own replies for the month is one of the agency's extra replies: take it from the oldest pack.
   const [subscription, settings] = await Promise.all([
-    db.waSubscription.findUnique({ where: { agencyId }, select: { plan: true, agency: { select: { vertical: true } } } }),
+    db.waSubscription.findUnique({ where: { agencyId }, select: { plan: true, trialEndsAt: true, agency: { select: { vertical: true } } } }),
     db.waAgentSettings.findUnique({ where: { agencyId }, select: { monthlyReplyLimit: true } }),
   ]);
-  if (counter.aiReplies <= baseCap(planLimits(subscription?.agency?.vertical, subscription?.plan ?? "STARTER", "GBP").replies, settings?.monthlyReplyLimit)) return;
+  if (counter.aiReplies <= baseCap(planLimits(subscription?.agency?.vertical, subscription?.plan ?? "STARTER", "GBP", !!subscription?.trialEndsAt).replies, settings?.monthlyReplyLimit)) return;
   const pack = await db.waExtraReplies.findFirst({ where: { agencyId, remaining: { gt: 0 } }, orderBy: { createdAt: "asc" }, select: { id: true } });
   if (pack) await db.waExtraReplies.update({ where: { id: pack.id }, data: { remaining: { decrement: 1 } } });
 }

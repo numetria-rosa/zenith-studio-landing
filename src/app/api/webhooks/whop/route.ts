@@ -13,6 +13,7 @@ import { sendMetaPurchaseEvent } from "@/lib/meta-capi";
 import { sendAdminAlert } from "@/lib/outreach-mail";
 import { waPlanForWhopPlanId, provisionWaAgency, pauseWaAgencyByMembership } from "@/lib/whatsapp-umrah/whop-plans";
 import { isExtraRepliesPayment, recordExtraRepliesPayment } from "@/lib/whatsapp-umrah/extra-replies";
+import { afterZeenPurchase, upgradeAgencyIdFrom, type ZeenPurchase } from "@/lib/zeen/purchase";
 
 /* Zenith Lab - Whop webhook handler.
    Implements whop-checkout-links-and-webhooks.md §3.3/§3.7 exactly:
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
       } else if (event.type === "payment.failed") {
         await handlePaymentFailed(tx, event.data);
       } else if (event.type === "membership.activated") {
-        await handleMembershipActivated(tx, event.data);
+        return await handleMembershipActivated(tx, event.data);
       } else if (event.type === "membership.deactivated") {
         await handleMembershipDeactivated(tx, event.data);
       }
@@ -79,6 +80,9 @@ export async function POST(request: NextRequest) {
     if (purchaseForMeta?.newCoursePurchase) {
       const { email, courseNames } = purchaseForMeta.newCoursePurchase;
       await sendAdminAlert(`New course sale: ${courseNames}`, `${email} just bought ${courseNames}.`).catch(() => {});
+    }
+    if (purchaseForMeta?.zeen) {
+      await afterZeenPurchase(purchaseForMeta.zeen);
     }
     if (purchaseForMeta?.newWaAgencyCustomer) {
       const { email, agencyId } = purchaseForMeta.newWaAgencyCustomer;
@@ -118,6 +122,8 @@ type PostCommitInfo = {
   newServiceCustomer?: { email: string; serviceName: string };
   newCoursePurchase?: { email: string; courseNames: string };
   newWaAgencyCustomer?: { email: string; agencyId: string };
+  /** Zeen: the welcome email, our own alert, and cancelling a subscription this purchase replaced. */
+  zeen?: ZeenPurchase;
 };
 
 async function handlePaymentSucceeded(tx: Tx, payment: Payment): Promise<PostCommitInfo | null> {
@@ -147,7 +153,9 @@ async function handlePaymentSucceeded(tx: Tx, payment: Payment): Promise<PostCom
       console.error("[whop webhook] WA subscription payment.succeeded has no membership id", payment.id);
       return null;
     }
-    const { isNew, agencyId } = await provisionWaAgency(tx, {
+    // Zeen's trial plans can report a payment of nothing when the trial starts: that is a trial, not a paid month.
+    const paid = (payment.subtotal ?? payment.total ?? 0) > 0;
+    const { isNew, agencyId, replacedMembershipId } = await provisionWaAgency(tx, {
       userId: user.id,
       userName: user.name,
       userEmail: user.email,
@@ -155,6 +163,10 @@ async function handlePaymentSucceeded(tx: Tx, payment: Payment): Promise<PostCom
       whopPlanId: payment.plan!.id!,
       plan: waPlanMatch.plan,
       foundingOffer: waPlanMatch.foundingOffer,
+      vertical: waPlanMatch.vertical,
+      trialing: !paid,
+      paid,
+      upgradeAgencyId: upgradeAgencyIdFrom(payment.metadata),
     });
     // Same claim mechanism every other paid product uses (see
     // createPurchaseClaim's own comment) - without this, a buyer has no
@@ -163,6 +175,7 @@ async function handlePaymentSucceeded(tx: Tx, payment: Payment): Promise<PostCom
     // scripts/add-whatsapp-umrah-checkout-redirects.mjs for that redirect
     // itself). Found missing during the 2026-09-29 handoff audit.
     await createPurchaseClaim(tx, user.id, payment.id);
+    if (waPlanMatch.vertical === "travel") return { zeen: { email: user.email, name: user.name, agencyId, isNew, replacedMembershipId } };
     return isNew && user.email ? { newWaAgencyCustomer: { email: user.email, agencyId } } : null;
   }
 
@@ -497,7 +510,7 @@ async function handlePaymentFailed(tx: Tx, payment: Payment) {
    trial, so a setup-plan match here is ignored; course/bundle memberships
    are also ignored (courses provision via CourseEntitlement on payment,
    trials aren't offered on courses). */
-async function handleMembershipActivated(tx: Tx, membership: Membership) {
+async function handleMembershipActivated(tx: Tx, membership: Membership): Promise<PostCommitInfo | null> {
   const waPlanMatch = waPlanForWhopPlanId(membership.plan?.id);
   if (waPlanMatch) {
     const whopUserId = membership.user?.id ?? null;
@@ -505,10 +518,10 @@ async function handleMembershipActivated(tx: Tx, membership: Membership) {
     const name = membership.user?.name ?? null;
     if (!email && !whopUserId) {
       console.error(`[whop webhook] WA membership.activated ${membership.id} has no user id or email`);
-      return;
+      return null;
     }
     const user = await findOrCreateUser(tx, whopUserId, email, name);
-    await provisionWaAgency(tx, {
+    const { isNew, agencyId, replacedMembershipId } = await provisionWaAgency(tx, {
       userId: user.id,
       userName: user.name,
       userEmail: user.email,
@@ -516,19 +529,23 @@ async function handleMembershipActivated(tx: Tx, membership: Membership) {
       whopPlanId: membership.plan!.id!,
       plan: waPlanMatch.plan,
       foundingOffer: waPlanMatch.foundingOffer,
+      vertical: waPlanMatch.vertical,
+      // https://docs.whop.com/api-reference/memberships/membership-activated: a free trial arrives with status "trialing".
+      trialing: membership.status === "trialing",
+      upgradeAgencyId: upgradeAgencyIdFrom((membership as { metadata?: unknown }).metadata),
     });
-    return;
+    return waPlanMatch.vertical === "travel" ? { zeen: { email: user.email, name: user.name, agencyId, isNew, replacedMembershipId } } : null;
   }
 
   const serviceMatch = serviceKindForWhopPlanId(membership.plan?.id);
-  if (!serviceMatch || serviceMatch.kind !== "monthly") return;
+  if (!serviceMatch || serviceMatch.kind !== "monthly") return null;
 
   const whopUserId = membership.user?.id ?? null;
   const email = membership.user?.email ?? null;
   const name = membership.user?.name ?? null;
   if (!email && !whopUserId) {
     console.error(`[whop webhook] membership.activated ${membership.id} has no user id or email - cannot resolve an account`);
-    return;
+    return null;
   }
 
   const user = await findOrCreateUser(tx, whopUserId, email, name);
@@ -538,6 +555,7 @@ async function handleMembershipActivated(tx: Tx, membership: Membership) {
     kind: "monthly",
     whopMembershipId: membership.id,
   });
+  return null;
 }
 
 async function handleMembershipDeactivated(tx: Tx, membership: Membership) {

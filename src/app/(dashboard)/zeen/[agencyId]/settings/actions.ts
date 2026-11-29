@@ -11,7 +11,10 @@ import { logWaAuditEvent } from "@/lib/whatsapp-umrah/audit";
 import { parseOccasionForm } from "@/lib/whatsapp-umrah/occasions";
 import { requireTravelMember, type ActionDone } from "@/lib/zeen/access";
 import { checkSettings, cleanAlertPhone, cleanEmail, hoursFrom, type SettingsState } from "@/lib/zeen/settings";
-import { zeenPlan } from "@/lib/zeen/plans";
+import { soldCurrency, zeenPlan } from "@/lib/zeen/plans";
+import { createZeenUpgradeCheckout } from "@/lib/zeen/checkout";
+import { createExtraRepliesCheckout } from "@/lib/whatsapp-umrah/extra-replies";
+import { agencyCurrency } from "@/lib/zeen/kb/store";
 
 /* Settings. The agency's settings, its team and its billing are the owner's to change; each person saves their own alert
    number, and anyone on the team can keep the occasions calendar. */
@@ -135,6 +138,41 @@ export async function removeOccasionAction(agencyId: string, occasionId: string)
   await db.waOccasion.deleteMany({ where: { id: occasionId, agencyId: agency.id } });
   refresh(agencyId);
   return { ok: true };
+}
+
+export type CheckoutResult = { ok: true; url: string } | { ok: false; error: string };
+const CHECKOUT_FAILED = { ok: false as const, error: "Checkout isn't available just now. Try again, or email hello@zenith-studio.site." };
+
+/** A Whop checkout for 500 more replies. Replies are credited by the webhook once the payment succeeds. */
+export async function buyRepliesAction(agencyId: string): Promise<CheckoutResult> {
+  const { agency, userId, role } = await requireTravelMember(agencyId);
+  if (role !== "OWNER") return OWNER_ONLY;
+  const sub = await db.waSubscription.findUnique({ where: { agencyId: agency.id }, select: { status: true, trialEndsAt: true } });
+  if (sub?.status !== "ACTIVE" || sub.trialEndsAt) return { ok: false, error: "Extra replies can be bought on a paid, active plan." };
+  try {
+    const { url } = await createExtraRepliesCheckout(agency.id, siteUrl());
+    await logWaAuditEvent(agency.id, userId, "extra_replies_checkout_started");
+    return { ok: true, url };
+  } catch (e) {
+    console.error("[zeen] extra replies checkout failed", e);
+    return CHECKOUT_FAILED;
+  }
+}
+
+/** A Whop checkout for Agency Pro. The plan changes when the webhook confirms the payment, and the old subscription is cancelled then. */
+export async function upgradePlanAction(agencyId: string): Promise<CheckoutResult> {
+  const { agency, userId, role } = await requireTravelMember(agencyId);
+  if (role !== "OWNER") return OWNER_ONLY;
+  const sub = await db.waSubscription.findUnique({ where: { agencyId: agency.id }, select: { plan: true, status: true } });
+  if (sub?.plan !== "STARTER" || sub.status !== "ACTIVE") return { ok: false, error: "The upgrade is for an active Starter plan." };
+  try {
+    const url = await createZeenUpgradeCheckout(agency.id, soldCurrency(await agencyCurrency(agency.id)), siteUrl());
+    await logWaAuditEvent(agency.id, userId, "upgrade_checkout_started");
+    return { ok: true, url };
+  } catch (e) {
+    console.error("[zeen] upgrade checkout failed", e);
+    return CHECKOUT_FAILED;
+  }
 }
 
 /** Cancels at the end of the paid period. The Whop webhook, not this click, is what later pauses the agency. */

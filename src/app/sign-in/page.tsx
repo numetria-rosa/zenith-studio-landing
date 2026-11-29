@@ -22,12 +22,17 @@ const ERRORS: Record<string, string> = {
   payment: "We couldn't confirm that payment yet. If you were charged, sign in and it'll be there shortly.",
 };
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; error?: string }> }) {
-  const { callbackUrl, error } = await searchParams;
+const NOTICES: Record<string, string> = {
+  check_email: "If your checkout went through, we've emailed you a link to set your password. It can take a minute to arrive.",
+};
+
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; error?: string; notice?: string }> }) {
+  const { callbackUrl, error, notice } = await searchParams;
   // Only ever redirect within this site - an absolute or protocol-relative
   // callbackUrl (e.g. "https://evil.example") must never be honored here.
   const redirectTo = callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : "/start";
   const errorText = error ? ERRORS[error] : undefined;
+  const noticeText = notice ? NOTICES[notice] : undefined;
 
   return (
     <div className={`${sans.className} grid min-h-screen bg-[#05070b] text-white lg:grid-cols-[1.12fr_1fr]`}>
@@ -47,6 +52,12 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           {errorText && (
             <p role="alert" className="mt-6 rounded-2xl border border-[#ff7a8a]/30 bg-[#ff7a8a]/10 px-4 py-3 text-[14px] text-[#ffb3bd]">
               {errorText}
+            </p>
+          )}
+
+          {noticeText && (
+            <p role="status" className="mt-6 rounded-2xl border border-[#3ddc97]/30 bg-[#3ddc97]/10 px-4 py-3 text-[14px] text-[#b6f3d6]">
+              {noticeText}
             </p>
           )}
 

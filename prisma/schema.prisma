@@ -2170,6 +2170,7 @@ model WaSubscription {
   plan             WaPlan               @default(STARTER)
   status           WaSubscriptionStatus @default(ACTIVE)
   currentPeriodEnd DateTime?
+  trialEndsAt      DateTime? // Zeen's free trial: set while trialing, cleared by the first real payment
   foundingOffer    Boolean              @default(false) // first 10 agencies, £9/mo locked
 
   createdAt DateTime @default(now())

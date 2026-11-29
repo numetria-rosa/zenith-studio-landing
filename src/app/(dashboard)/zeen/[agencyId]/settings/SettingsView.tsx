@@ -10,7 +10,8 @@ import { LANGUAGE_NAMES } from "@/lib/whatsapp-umrah/agent/persona";
 import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
 import { formatMoney, symbolFor, type Currency } from "@/lib/zeen/kb/money";
 import { DAYS, RETENTION_CHOICES, hoursSummary, type Days, type SettingsState } from "@/lib/zeen/settings";
-import { cancelPlanAction, saveSettingsAction } from "./actions";
+import type { ZeenBilling } from "@/lib/zeen/billing";
+import { buyRepliesAction, cancelPlanAction, saveSettingsAction, upgradePlanAction, type CheckoutResult } from "./actions";
 import { SECTIONS, Section, type SectionId } from "./parts";
 import { OccasionsSection, TeamSection, type OccasionRow, type Person } from "./TeamSections";
 
@@ -27,7 +28,7 @@ export type SettingsProps = {
   /** The WhatsApp number card, built on the server (connecting a number needs server data). */
   whatsapp: ReactNode;
   usage: { used: number; cap: number; planCap: number };
-  billing: { planName: string; active: boolean; statusLabel: string; replies: number; catalogue: number; canCancel: boolean } | null;
+  billing: ZeenBilling | null;
   seats: number;
 };
 
@@ -54,6 +55,14 @@ export function SettingsView(p: SettingsProps) {
   const [done, setDone] = useState(false);
   const [editingHours, setEditingHours] = useState(false);
   const [pending, start] = useTransition();
+  const [leaving, setLeaving] = useState(false);
+  // Off to Whop's checkout. The button stays disabled while the browser leaves.
+  const checkout = async (action: (agencyId: string) => Promise<CheckoutResult>) => {
+    setLeaving(true);
+    const r = await action(p.agencyId);
+    if (r.ok) window.location.assign(r.url);
+    else { setLeaving(false); setError(r.error); }
+  };
   const [active, setActive] = useState<SectionId>("agent");
   const set = (patch: Partial<SettingsState>) => { setDone(false); setError(""); setS((x) => ({ ...x, ...patch })); };
   const dirty = JSON.stringify(s) !== JSON.stringify(saved);
@@ -218,6 +227,12 @@ export function SettingsView(p: SettingsProps) {
                 <div className={cx("h-2 rounded-[4px]", percent >= 80 ? "bg-amber" : "bg-mint")} style={{ width: `${percent}%` }} />
               </div>
               <Hint>Zeen pauses at 100%. New messages are still saved, and we email you.</Hint>
+              {p.isOwner && p.billing?.packPrice && (
+                <div className="mt-3 flex items-center gap-3">
+                  <GlassButton disabled={leaving} onClick={() => checkout(buyRepliesAction)}>Buy 500 more replies · {p.billing.packPrice}</GlassButton>
+                  <span className="text-[12.5px] text-dim">One payment. They don&apos;t expire, and are used after your plan&apos;s replies.</span>
+                </div>
+              )}
               <Field className="mt-[14px] max-w-[320px]" label="Your own lower limit (optional)" hint={`Meta bills each reply to your WhatsApp account. Leave empty to use your plan's ${p.usage.planCap.toLocaleString("en-GB")}.`}>
                 {(id) => <Input id={id} inputMode="numeric" placeholder={p.usage.planCap.toLocaleString("en-GB")} value={s.replyLimit} onChange={(e) => set({ replyLimit: e.target.value })} />}
               </Field>
@@ -246,7 +261,14 @@ export function SettingsView(p: SettingsProps) {
                     <span className="text-[16px] font-semibold">{p.billing.planName}</span>
                     <Pill color={p.billing.active ? "#3DDC97" : "#FFD27A"} dot>{p.billing.statusLabel}</Pill>
                   </div>
-                  <div className="mt-1 text-[13px] text-dim">{p.billing.replies.toLocaleString("en-GB")} AI replies a month · {p.seats} {p.seats === 1 ? "seat" : "seats"} · {p.billing.catalogue} live trips and packages · billed monthly through Whop</div>
+                  <div className="mt-1 text-[13px] text-dim">{p.billing.replies.toLocaleString("en-GB")} AI replies a month · {p.seats} {p.seats === 1 ? "seat" : "seats"} · {p.billing.catalogue} live trips and packages · {p.billing.price} a month, billed through Whop</div>
+                  {p.billing.trialNote && <div className="mt-1 text-[13px] text-amber">{p.billing.trialNote}</div>}
+                  {p.isOwner && p.billing.upgrade && (
+                    <div className="mt-3 flex items-center gap-3">
+                      <PrimaryButton disabled={leaving} onClick={() => checkout(upgradePlanAction)}>Upgrade to Agency Pro · {p.billing.upgrade}</PrimaryButton>
+                      <span className="text-[12.5px] text-dim">Charged now, with no new free trial. Your current subscription is cancelled.</span>
+                    </div>
+                  )}
                 </div>
                 {p.isOwner && p.billing.canCancel && <ConfirmRemove label="Cancel plan" title="Cancel your plan?" description="Zeen keeps working until the end of the period you have paid for, then stops." onConfirm={async () => { const r = await cancelPlanAction(p.agencyId); if (!r.ok) setError(r.error); else router.refresh(); }} />}
               </div>

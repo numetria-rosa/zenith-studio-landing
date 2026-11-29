@@ -1,6 +1,8 @@
 import type { Prisma, PrismaClient, WaPlan } from "@prisma/client";
 import { syncAgencyLive } from "./live";
 import type { PlanCurrency } from "./economics";
+import { zeenWhopPlan } from "@/lib/zeen/whop-ids";
+import { ZEEN_TRIAL } from "@/lib/zeen/plans";
 
 type Tx = PrismaClient | Prisma.TransactionClient;
 
@@ -8,8 +10,10 @@ type Tx = PrismaClient | Prisma.TransactionClient;
     Founding-offer variant (see scripts/create-whatsapp-umrah-whop-product.mjs)
     are the same WaPlan (STARTER) at two different prices - foundingOffer is
     tracked separately on WaSubscription, not as its own WaPlan value. */
-export function waPlanForWhopPlanId(planId: string | null | undefined): { plan: WaPlan; foundingOffer: boolean } | null {
+export function waPlanForWhopPlanId(planId: string | null | undefined): { plan: WaPlan; foundingOffer: boolean; vertical?: "travel" } | null {
   if (!planId) return null;
+  const zeen = zeenWhopPlan(planId);
+  if (zeen) return { plan: zeen.plan, foundingOffer: false, vertical: "travel" };
   if (planId === process.env.WHATSAPP_UMRAH_STARTER_PLAN_ID) return { plan: "STARTER", foundingOffer: false };
   if (currencyForWhopPlanId(planId) !== "GBP") return { plan: "STARTER", foundingOffer: false };
   if (planId === process.env.WHATSAPP_UMRAH_FOUNDING_PLAN_ID) return { plan: "STARTER", foundingOffer: true };
@@ -31,6 +35,8 @@ export const COUNTRY_STARTER_PLAN_IDS: Record<Exclude<PlanCurrency, "GBP">, stri
 
 export function currencyForWhopPlanId(planId: string | null | undefined): PlanCurrency {
   if (!planId) return "GBP";
+  const zeen = zeenWhopPlan(planId);
+  if (zeen) return zeen.currency;
   for (const [currency, id] of Object.entries(COUNTRY_STARTER_PLAN_IDS)) if (planId === id) return currency as PlanCurrency;
   return "GBP";
 }
@@ -41,6 +47,9 @@ export function currencyForWhopPlanId(planId: string | null | undefined): PlanCu
 const MARKET_FOR_CURRENCY: Record<PlanCurrency, string> = { GBP: "UK", USD: "US", CAD: "CA", AUD: "AU", ZAR: "ZA", EUR: "FR" };
 export function marketForWhopPlanId(planId: string | null | undefined): { market: string; currency: PlanCurrency } | null {
   if (!planId) return null;
+  const zeen = zeenWhopPlan(planId);
+  // Zeen's euro plan is sold across Europe, so it names no single country.
+  if (zeen) return { market: { GBP: "UK", USD: "US", EUR: "EU" }[zeen.currency], currency: zeen.currency };
   if (planId !== process.env.WHATSAPP_UMRAH_STARTER_PLAN_ID && currencyForWhopPlanId(planId) === "GBP") return null;
   const currency = currencyForWhopPlanId(planId);
   return { market: MARKET_FOR_CURRENCY[currency], currency };
@@ -61,15 +70,45 @@ function slugify(text: string): string {
     subscribe and either may arrive first or twice (at-least-once delivery). */
 export async function provisionWaAgency(
   tx: Tx,
-  params: { userId: string; userName: string | null; userEmail: string | null; whopMembershipId: string; whopPlanId: string; plan: WaPlan; foundingOffer: boolean }
-): Promise<{ isNew: boolean; agencyId: string }> {
+  params: {
+    userId: string; userName: string | null; userEmail: string | null; whopMembershipId: string; whopPlanId: string; plan: WaPlan; foundingOffer: boolean;
+    vertical?: "travel";
+    /** Zeen: this membership is on its free trial. */
+    trialing?: boolean;
+    /** Zeen: money was actually taken, which ends any trial. */
+    paid?: boolean;
+    /** Zeen: the agency a signed Upgrade checkout was made for (zeen/purchase.ts checks the signature). */
+    upgradeAgencyId?: string | null;
+  }
+): Promise<{ isNew: boolean; agencyId: string; replacedMembershipId?: string }> {
+  const travel = params.vertical === "travel";
+  const trialEndsAt = travel && params.trialing ? new Date(Date.now() + ZEEN_TRIAL.days * 86_400_000) : null;
   const existing = await tx.waSubscription.findUnique({ where: { whopMembershipId: params.whopMembershipId }, select: { agencyId: true, status: true } });
   if (existing) {
     // A payment succeeding on a subscription that was past due (or cancelled and re-subscribed) restores it, and
     // an agency that billing paused goes live again once it is otherwise ready (see live.ts).
     if (existing.status !== "ACTIVE") await tx.waSubscription.update({ where: { agencyId: existing.agencyId }, data: { status: "ACTIVE" } });
+    if (travel && params.paid) await tx.waSubscription.update({ where: { agencyId: existing.agencyId }, data: { trialEndsAt: null } });
     await syncAgencyLive(existing.agencyId, tx);
     return { isNew: false, agencyId: existing.agencyId };
+  }
+
+  // Zeen: an upgrade, or someone who already owns a travel agency buying again, keeps that agency and its data.
+  if (travel) {
+    const select = { id: true, subscription: { select: { whopMembershipId: true, status: true } } };
+    const target =
+      (params.upgradeAgencyId ? await tx.waAgency.findFirst({ where: { id: params.upgradeAgencyId, vertical: "travel" }, select }) : null) ??
+      (await tx.waMembership.findFirst({ where: { userId: params.userId, role: "OWNER", agency: { vertical: "travel" } }, orderBy: { createdAt: "desc" }, select: { agency: { select } } }))?.agency;
+    if (target) {
+      // Read before the update below.
+      const old = target.subscription;
+      const replaced = old && old.status !== "CANCELLED" && old.whopMembershipId !== params.whopMembershipId ? old.whopMembershipId : null;
+      const data = { whopMembershipId: params.whopMembershipId, whopPlanId: params.whopPlanId, plan: params.plan, status: "ACTIVE" as const, trialEndsAt };
+      await tx.waSubscription.upsert({ where: { agencyId: target.id }, create: { agencyId: target.id, ...data }, update: data });
+      await syncAgencyLive(target.id, tx);
+      // The old subscription is returned so the caller can cancel it: left alone, the agency would be billed twice.
+      return { isNew: false, agencyId: target.id, ...(replaced ? { replacedMembershipId: replaced } : {}) };
+    }
   }
 
   const baseName = params.userName?.trim() || params.userEmail?.split("@")[0] || "New agency";
@@ -82,6 +121,7 @@ export async function provisionWaAgency(
       name: displayName,
       slug,
       status: "ONBOARDING",
+      ...(travel ? { vertical: "travel", agentSettings: { create: { agentName: "Zeen" } } } : {}),
       memberships: { create: { userId: params.userId, role: "OWNER" } },
       subscription: {
         create: {
@@ -90,6 +130,7 @@ export async function provisionWaAgency(
           plan: params.plan,
           status: "ACTIVE",
           foundingOffer: params.foundingOffer,
+          trialEndsAt,
         },
       },
     },

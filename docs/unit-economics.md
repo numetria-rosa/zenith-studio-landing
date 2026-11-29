@@ -177,3 +177,9 @@ is spent in full, margin is about 80.7% / 80.9% / 80.2% on Starter (GBP / USD / 
 The paused-early figures above this note were for the old GBP 3.00 and 7.50 budgets. At the new ones, with a full catalogue and
 the same estimates, all replies fit with typical trip descriptions in pounds (and Starter in euros); US-dollar sales, euro Pro
 and very detailed descriptions can still pause early. Replace the estimates with real WaPromptRun costs once there is traffic.
+
+**Zeen checkout (built 2026-11-29, not live).** Plans are created in Whop by `scripts/create-zeen-whop-plans.mjs --create`; until
+their ids are in `src/lib/zeen/whop-ids.ts` nothing Zeen can be bought. Trial: 3 days (set on the Whop plan), 50 replies and a GBP
+0.50 AI budget, one allowance even across a month end. A trial costs us at most that budget. Upgrades use separate Pro plans
+with no trial; there is no self-serve downgrade.
+

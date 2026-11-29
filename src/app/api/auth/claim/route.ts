@@ -17,6 +17,11 @@ export async function GET(request: NextRequest) {
   const status = searchParams.get("status");
   const paymentId = searchParams.get("payment_id");
 
+  // Zeen's checkout starts with a free trial, which takes no payment, so there may be no payment id to sign in with.
+  // The webhook has emailed the buyer a link instead; say so rather than reporting a payment problem.
+  if (!paymentId && searchParams.get("product") === "zeen" && status !== "error") {
+    return NextResponse.redirect(new URL("/sign-in?notice=check_email", origin));
+  }
   if (status !== "success" || !paymentId) {
     return NextResponse.redirect(new URL("/sign-in?error=payment", origin));
   }
