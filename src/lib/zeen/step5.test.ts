@@ -6,7 +6,7 @@ import { handoffSummary, simHistory, simKnown, testQuestions } from "./simulator
 import { emptyTrip } from "./kb/trip";
 
 const week = daysFrom({ mon: { open: "09:00", close: "18:00" }, tue: { open: "09:00", close: "18:00" }, wed: { open: "09:00", close: "18:00" }, thu: { open: "09:00", close: "18:00" }, fri: { open: "09:00", close: "18:00" }, sat: { open: "10:00", close: "14:00" } });
-const good: SettingsState = { tone: "WARM", signOff: true, languages: ["en", "fr"], open247: true, days: week, timezone: "Europe/London", awayMessage: "Back at 9", rules: DEFAULT_RULES, recipients: ["u1", "stranger"], roundRobin: true, retentionMonths: 12, replyLimit: "1,500" };
+const good: SettingsState = { agencyName: "Bluewave Travel", tone: "WARM", signOff: true, languages: ["en", "fr"], open247: true, days: week, timezone: "Europe/London", awayMessage: "Back at 9", rules: DEFAULT_RULES, recipients: ["u1", "stranger"], roundRobin: true, retentionMonths: 12, replyLimit: "1,500" };
 
 describe("office hours", () => {
   it("read as the design writes them", () => {
@@ -32,6 +32,12 @@ describe("saving settings", () => {
     expect(error({ replyLimit: "lots" })).toMatch(/whole number/);
     expect(error({ retentionMonths: 0 })).toMatch(/inactive/);
     expect(error({ rules: { ...DEFAULT_RULES, groupSize: { on: true, min: 0 } } })).toMatch(/group size/);
+  });
+  it("keeps the agency name to one short line", () => {
+    const r = check({ agencyName: "  Bluewave\n  Travel  " });
+    expect(r.ok && r.value.agencyName).toBe("Bluewave Travel");
+    expect(error({ agencyName: "   " })).toMatch(/agency name/);
+    expect(error({ agencyName: "x".repeat(81) })).toMatch(/agency name/);
   });
   it("cleans a teammate's number and email", () => {
     expect(cleanAlertPhone("+44 7700 900123")).toBe("447700900123");

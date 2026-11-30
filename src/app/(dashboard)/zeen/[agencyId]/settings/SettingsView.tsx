@@ -17,7 +17,6 @@ import { OccasionsSection, TeamSection, type OccasionRow, type Person } from "./
 
 export type SettingsProps = {
   agencyId: string;
-  agencyName: string;
   meId: string;
   isOwner: boolean;
   initial: SettingsState;
@@ -63,7 +62,7 @@ export function SettingsView(p: SettingsProps) {
     if (r.ok) window.location.assign(r.url);
     else { setLeaving(false); setError(r.error); }
   };
-  const [active, setActive] = useState<SectionId>("agent");
+  const [active, setActive] = useState<SectionId>("agency");
   const set = (patch: Partial<SettingsState>) => { setDone(false); setError(""); setS((x) => ({ ...x, ...patch })); };
   const dirty = JSON.stringify(s) !== JSON.stringify(saved);
 
@@ -120,6 +119,18 @@ export function SettingsView(p: SettingsProps) {
           {!p.isOwner && <div className="rounded-[18px] border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-[18px] py-3 text-[13.5px] text-soft">Only the owner can change these settings. You can still switch on your own alerts and keep the occasions calendar.</div>}
 
           <fieldset {...owned}>
+            <Section id="agency" intro="The business Zeen speaks for.">
+              <Field className="max-w-[420px]" label="Agency name" hint="Used in Zeen's introduction and sign-off, quotes, payment messages, team alerts and invite emails. It doesn't change the name WhatsApp shows for your number: that is set in Meta.">
+                {(id) => <Input id={id} maxLength={80} autoComplete="organization" value={s.agencyName} onChange={(e) => set({ agencyName: e.target.value })} />}
+              </Field>
+              <Hint>
+                Zeen answers questions about your agency from your knowledge base: about us, opening hours and contact, payment methods and financial protection.{" "}
+                <Link href={`/zeen/${p.agencyId}/kb?tab=info`} className="text-cyan-text">Edit those cards</Link>
+              </Hint>
+            </Section>
+          </fieldset>
+
+          <fieldset {...owned}>
             <Section id="agent" intro="Who customers talk to.">
               <div className="grid grid-cols-3 gap-[14px]">
                 <Field label="Agent name">{(id) => <Input id={id} value="Zeen" readOnly title="Your customers always meet Zeen" />}</Field>
@@ -130,7 +141,7 @@ export function SettingsView(p: SettingsProps) {
                 <div>
                   <div className="mb-2 text-[13.5px] text-soft">Sign-off</div>
                   <div className="flex h-[46px] items-center gap-3 rounded-[14px] border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.04)] px-[14px]">
-                    <span className={cx("min-w-0 flex-1 truncate text-[15px]", !s.signOff && "text-dim line-through")}>Zeen, {p.agencyName}</span>
+                    <span className={cx("min-w-0 flex-1 truncate text-[15px]", !s.signOff && "text-dim line-through")}>Zeen, {s.agencyName}</span>
                     <Toggle aria-label="Add the sign-off to replies" checked={s.signOff} onChange={(signOff) => set({ signOff })} />
                   </div>
                 </div>

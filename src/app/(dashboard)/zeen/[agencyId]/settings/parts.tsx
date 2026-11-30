@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Card, ZIcon, type ZIconName } from "@/components/zeen";
 
 export const SECTIONS = [
+  { id: "agency", label: "Agency info", icon: "house", color: "#9BDDFF" },
   { id: "agent", label: "Agent", icon: "user", color: "#5CC8FF" },
   { id: "languages", label: "Languages", icon: "globe", color: "#C7B0FF" },
   { id: "hours", label: "Hours", icon: "clock", color: "#FFD27A" },

@@ -13,6 +13,7 @@ export type Days = Record<DayKey, { on: boolean; open: string; close: string }>;
 export const RETENTION_CHOICES = [3, 6, 12, 24, 36] as const;
 
 export type SettingsState = {
+  agencyName: string;
   tone: "WARM" | "FORMAL";
   signOff: boolean;
   languages: Language[];
@@ -60,6 +61,10 @@ export type Checked = { ok: true; value: SettingsState } | { ok: false; error: s
 /** Everything in a save is checked here: the browser is not trusted with any of it. */
 export function checkSettings(input: unknown, memberIds: string[]): Checked {
   const r = isRecord(input) ? input : {};
+  // One short line: the name goes into replies, emails and the agent's instructions.
+  const agencyName = clean(r.agencyName, 200).replace(/\s+/g, " ").trim();
+  if (agencyName.length < 2 || agencyName.length > 80) return { ok: false, error: "Your agency name needs 2 to 80 characters." };
+
   const languages = LANGUAGES.filter((l) => Array.isArray(r.languages) && r.languages.includes(l));
   if (languages.length === 0) return { ok: false, error: "Tick at least one language." };
 
@@ -95,6 +100,7 @@ export function checkSettings(input: unknown, memberIds: string[]): Checked {
   return {
     ok: true,
     value: {
+      agencyName,
       tone: r.tone === "FORMAL" ? "FORMAL" : "WARM",
       signOff: cleanBool(r.signOff),
       languages,

@@ -32,7 +32,7 @@ export async function saveSettingsAction(agencyId: string, input: SettingsState)
   const s = checked.value;
   const data = {
     tone: s.tone,
-    signOff: s.signOff ? `${AGENT_NAME}, ${agency.name}` : null,
+    signOff: s.signOff ? `${AGENT_NAME}, ${s.agencyName}` : null,
     languagesEnabled: s.languages,
     businessHours: (hoursFrom(s.days) ?? Prisma.JsonNull) as Prisma.InputJsonValue,
     timezone: s.timezone,
@@ -45,6 +45,10 @@ export async function saveSettingsAction(agencyId: string, input: SettingsState)
     monthlyReplyLimit: s.replyLimit ? Number(s.replyLimit) : null,
   };
   await db.waAgentSettings.upsert({ where: { agencyId: agency.id }, create: { agencyId: agency.id, agentName: AGENT_NAME, ...data }, update: data });
+  if (s.agencyName !== agency.name) {
+    await db.waAgency.update({ where: { id: agency.id }, data: { name: s.agencyName } });
+    await logWaAuditEvent(agency.id, userId, "agency_renamed", { from: agency.name, to: s.agencyName });
+  }
   await logWaAuditEvent(agency.id, userId, "settings_saved");
   refresh(agencyId);
   return { ok: true };

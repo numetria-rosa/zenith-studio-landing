@@ -54,6 +54,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ agenc
   const market = marketForWhopPlanId(agency.subscription?.whopPlanId)?.market;
   const timezone = resolveTimezone(settings?.timezone, market);
   const initial: SettingsState = {
+    agencyName: agency.name,
     tone: settings?.tone === "FORMAL" ? "FORMAL" : "WARM",
     signOff: !!settings?.signOff?.trim(),
     languages: (settings?.languagesEnabled ?? ["en", "ar", "tr", "ur"]).filter((l): l is Language => (LANGUAGES as readonly string[]).includes(l)),
@@ -95,7 +96,6 @@ export default async function SettingsPage({ params }: { params: Promise<{ agenc
   return (
     <SettingsView
       agencyId={agencyId}
-      agencyName={agency.name}
       meId={userId}
       isOwner={meOwner}
       initial={initial}
