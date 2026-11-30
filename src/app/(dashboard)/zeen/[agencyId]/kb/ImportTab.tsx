@@ -73,7 +73,7 @@ export function ImportTab({ agencyId, votes, history }: { agencyId: string; vote
               {busy ? "Reading..." : "Upload a CSV"}
             </PrimaryButton>
             <input ref={input} type="file" accept=".csv,text/csv" aria-label="Upload a CSV" className="sr-only" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
-            {error ? <div role="alert" className="text-[12.5px] leading-[1.45] text-ember-text">{error}</div> : <div className="text-[12px] leading-[1.45] text-dim">Working in Excel? Choose File &gt; Save as &gt; CSV first.</div>}
+            {error ? <div role="alert" className="text-[12.5px] leading-[1.45] text-ember-text">{error}</div> : <div className="text-[12px] leading-[1.45] text-dim">Working in Excel? Choose File &gt; Save as &gt; CSV UTF-8. Files that use semicolons work too.</div>}
           </div>
         </Card>
         <Soon icon="globe" color="#5CC8FF" title="From your website" text="Paste your site link and Zeen drafts trips, packages and FAQs from your pages for you to check." bullets={["Reads your trip and price pages", "Re-checks for price changes", "You approve every item"]}>

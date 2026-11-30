@@ -1,0 +1,4 @@
+type;name;destination;trip_type;nights;hotel;stars;board;price_from_pp;child_price;deposit;airports;departures;included;not_included;description;group;trip_name;adults;children;infants;total_price;question;answer;category;title;content;info_type
+trip;Séjour à Séville;Séville, Espagne;City break;4 nuits;Hôtel Élysée Jardín;4 étoiles;Breakfast;790,50;540,00;150 €;"Paris Orly; Lyon";14 mai 2027;"Vols aller-retour; Hôtel; Petit-déjeuner";Assurance voyage;Quatre nuits au cœur de Séville.;;;;;;;;;;;;
+package;Forfait Famille Séville;;;;;;;;;1.000;;;"Vols aller-retour; Chambre familiale";Repas du soir;;Family;Séjour à Séville;2;2;0;2 450,00;;;;;;
+faq;;;;;;;;;;;;;;;;;;;;;;Proposez-vous une assurance annulation ?;Oui, en option au moment de la réservation. Notre équipe vous en donne le prix.;Protection & policies;;;

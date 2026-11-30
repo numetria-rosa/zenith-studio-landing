@@ -12,12 +12,18 @@ export function formatMoney(amount: number, currency: Currency = "GBP"): string 
   return `${SYMBOL[currency]}${fixed}`;
 }
 
-/** Reads what a person types ("£1,090", "1090", "1 090.50") into a number, or null when it is empty or not a number. */
+/** Reads what a person types ("£1,090", "1 090.50", and the French or German "1.090,50" or "790,50") into a number, or null
+    when it is empty or can't be read for certain. A comma or dot followed by exactly three digits separates thousands.
+    (\s also covers the non-breaking spaces some spreadsheets put between thousands.) */
 export function parseMoney(text: string | number | null | undefined): number | null {
   if (typeof text === "number") return Number.isFinite(text) && text >= 0 ? text : null;
-  const raw = String(text ?? "").replace(/[£$€R,\s ]/g, "");
-  if (!raw || !/^\d+(\.\d{1,2})?$/.test(raw)) return null;
-  return Number(raw);
+  const raw = String(text ?? "").replace(/[£$€R\s]/g, "");
+  const plain = /^\d+(\.\d{1,2})?$/.test(raw) ? raw
+    : /^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(raw) ? raw.replace(/,/g, "")
+    : /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(raw) ? raw.replace(/\./g, "").replace(",", ".")
+    : /^\d+,\d{1,2}$/.test(raw) ? raw.replace(",", ".")
+    : null;
+  return plain === null ? null : Number(plain);
 }
 
 /** A whole number from typed text ("7", " 12 "), or null. */

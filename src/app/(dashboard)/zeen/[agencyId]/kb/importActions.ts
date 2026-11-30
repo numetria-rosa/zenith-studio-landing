@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { getOwnedAgency } from "@/lib/whatsapp-umrah/dashboard-data";
 import { asVertical } from "@/lib/whatsapp-umrah/vertical";
 import { cleanFaq, faqToText, type FaqFields } from "@/lib/zeen/kb/faq";
-import { MAX_IMPORT_BYTES, readSheet, rowIssues, rowTitle, type ImportKind, type ParsedRow } from "@/lib/zeen/kb/import";
+import { MAX_IMPORT_BYTES, TRIP_NOT_FOUND, decodeSheet, readSheet, rowIssues, rowTitle, type ImportKind, type ParsedRow } from "@/lib/zeen/kb/import";
 import { cleanInfo, infoToText, type InfoFields } from "@/lib/zeen/kb/info";
 import { cleanPackage, packageToText, type PackageFields } from "@/lib/zeen/kb/package";
 import { agencyCurrency, saveDoc } from "@/lib/zeen/kb/store";
@@ -37,9 +37,9 @@ export async function uploadImportAction(agencyId: string, formData: FormData): 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a CSV file first." };
   if (file.size > MAX_IMPORT_BYTES) return { ok: false, error: "That file is over 1 MB. Split it into smaller files." };
-  if (!/\.csv$/i.test(file.name) && !/csv|text\/plain/.test(file.type)) return { ok: false, error: "Upload a .csv file. In Excel, use File > Save as > CSV." };
+  if (!/\.csv$/i.test(file.name) && !/csv|text\/plain/.test(file.type)) return { ok: false, error: "Upload a .csv file. In Excel, use File > Save as > CSV UTF-8." };
   const trips = await db.waKbDocument.findMany({ where: { agencyId: agency.id, kind: "TRIP" }, select: { id: true, title: true } });
-  const parsed = readSheet(await file.text(), new Map(trips.map((t) => [norm(t.title), t.id])));
+  const parsed = readSheet(decodeSheet(new Uint8Array(await file.arrayBuffer())), new Map(trips.map((t) => [norm(t.title), t.id])));
   if (parsed.error) return { ok: false, error: parsed.error };
   if (parsed.rows.length === 0) return { ok: false, error: parsed.skipped[0] ? `Nothing could be read. Row ${parsed.skipped[0].rowNumber}: ${parsed.skipped[0].reason}.` : "Nothing could be read from that file." };
   const existing = await db.waKbDocument.findMany({ where: { agencyId: agency.id, kind: { in: ["TRIP", "GROUP_PACKAGE", "FAQ", "INFO"] } }, select: { kind: true, title: true } });
@@ -48,10 +48,17 @@ export async function uploadImportAction(agencyId: string, formData: FormData): 
     data: {
       agencyId: agency.id,
       filename: file.name.slice(0, 120),
-      rows: { create: parsed.rows.map((r) => {
-        const dup = have.has(`${KIND[r.kind]}:${norm(rowTitle(r))}`);
-        return { kind: r.kind, data: { rowNumber: r.rowNumber, raw: r.raw, fields: r.fields } as object, issues: dup ? ["Duplicate"] : r.issues, include: !dup };
-      }) },
+      rows: { create: [
+        ...parsed.rows.map((r) => {
+          // A second row with the same name in this file is a duplicate too.
+          const key = `${KIND[r.kind]}:${norm(rowTitle(r))}`;
+          const dup = have.has(key);
+          have.add(key);
+          return { kind: r.kind as string, data: { rowNumber: r.rowNumber, raw: r.raw, fields: r.fields } as object, issues: dup ? ["Duplicate"] : r.issues, include: !dup };
+        }),
+        // Kept so the review can say which rows were left out, and why.
+        ...parsed.skipped.map((s) => ({ kind: "skipped", data: s as object, issues: [] as string[], include: false })),
+      ] },
     },
     select: { id: true },
   });
@@ -60,7 +67,7 @@ export async function uploadImportAction(agencyId: string, formData: FormData): 
 }
 
 async function ownRow(agencyId: string, importId: string, rowId: string) {
-  return db.waImportRow.findFirst({ where: { id: rowId, importId, import: { id: importId, agencyId, status: "REVIEW" } } });
+  return db.waImportRow.findFirst({ where: { id: rowId, importId, kind: { not: "skipped" }, import: { id: importId, agencyId, status: "REVIEW" } } });
 }
 
 export async function toggleImportRowAction(agencyId: string, importId: string, rowId: string, include: boolean): Promise<void> {
@@ -91,7 +98,8 @@ export async function fixImportRowAction(agencyId: string, importId: string, row
     const i = cleanInfo(stored.fields);
     fields = cleanInfo({ ...i, title: patch.name ?? i.title, content: patch.answer ?? i.content });
   }
-  const issues = rowIssues(kind, fields);
+  const issues = rowIssues(kind, fields, stored.raw);
+  if ((row.issues as string[] | null)?.includes(TRIP_NOT_FOUND)) issues.push(TRIP_NOT_FOUND);
   const dup = (row.issues as string[] | null)?.includes("Duplicate") && norm(rowTitle({ kind, fields })) === norm(rowTitle({ kind, fields: stored.fields }));
   await db.waImportRow.update({ where: { id: row.id }, data: { data: { ...stored, fields } as object, issues: dup ? ["Duplicate"] : issues } });
   return { issues: dup ? ["Duplicate"] : issues };
@@ -102,7 +110,7 @@ async function makeDoc(agencyId: string, row: { kind: string; data: unknown }, f
   const kind = row.kind as ImportKind;
   const stored = row.data as StoredRow;
   const currency = await agencyCurrency(agencyId);
-  const issues = rowIssues(kind, stored.fields);
+  const issues = rowIssues(kind, stored.fields, stored.raw);
   const status = forceDraft || issues.length ? "DRAFT" : "LIVE";
   if (kind === "trip") {
     const t: TripFields = cleanTrip(stored.fields);
@@ -110,9 +118,17 @@ async function makeDoc(agencyId: string, row: { kind: string; data: unknown }, f
   }
   if (kind === "package") {
     const p: PackageFields = cleanPackage(stored.fields);
-    const trip = p.tripRef ? await db.waKbDocument.findFirst({ where: { id: p.tripRef, agencyId, kind: "TRIP" }, select: { title: true, fields: true } }) : null;
-    if (!trip) p.tripRef = null;
-    return saveDoc({ agencyId, kind: "GROUP_PACKAGE", title: p.name, fields: p, text: packageToText(p, currency, trip ? { name: trip.title, nights: cleanTrip(trip.fields).nights } : null), status });
+    // The named trip may have been added a moment ago from the same file, so it is looked up by name now.
+    const wanted = stored.raw.trip_name?.trim();
+    const select = { id: true, title: true, fields: true };
+    const trip =
+      (p.tripRef ? await db.waKbDocument.findFirst({ where: { id: p.tripRef, agencyId, kind: "TRIP" }, select }) : null) ??
+      (wanted ? await db.waKbDocument.findFirst({ where: { agencyId, kind: "TRIP", title: { equals: wanted, mode: "insensitive" } }, select }) : null);
+    p.tripRef = trip?.id ?? null;
+    const unlinked = !!wanted && !trip;
+    const saved = await saveDoc({ agencyId, kind: "GROUP_PACKAGE", title: p.name, fields: p, text: packageToText(p, currency, trip ? { name: trip.title, nights: cleanTrip(trip.fields).nights } : null), status: unlinked ? "DRAFT" : status });
+    if (!saved.ok || !unlinked) return saved;
+    return { ...saved, warning: [`"${p.name}" is a draft with no trip link, because the trip "${wanted}" isn't in your knowledge base.`, saved.warning].filter(Boolean).join(" ") };
   }
   if (kind === "faq") {
     const f: FaqFields = cleanFaq(stored.fields);

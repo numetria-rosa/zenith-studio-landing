@@ -1,7 +1,7 @@
 import { requireTravelPage } from "@/lib/zeen/access";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { rowSummary, rowTitle, type ImportKind, type ParsedRow } from "@/lib/zeen/kb/import";
+import { EXTRA_CELLS, TEMPLATE_COLUMNS, rowSummary, rowTitle, type ImportKind, type ParsedRow } from "@/lib/zeen/kb/import";
 import { agencyCurrency } from "@/lib/zeen/kb/store";
 import { symbolFor } from "@/lib/zeen/kb/money";
 import { cleanFaq } from "@/lib/zeen/kb/faq";
@@ -21,7 +21,11 @@ export default async function ImportReviewPage({ params }: { params: Promise<{ a
   if (!imp) notFound();
   if (imp.status !== "REVIEW") redirect(`/zeen/${agencyId}/kb?tab=import`);
   const currency = await agencyCurrency(agencyId);
-  const rows: ReviewRow[] = imp.rows
+  const items = imp.rows.filter((r) => r.kind !== "skipped");
+  const skipped = imp.rows.filter((r) => r.kind === "skipped").map((r) => r.data as unknown as { rowNumber: number; reason: string }).sort((a, b) => a.rowNumber - b.rowNumber);
+  const known = new Set<string>([...TEMPLATE_COLUMNS, EXTRA_CELLS]);
+  const ignored = [...new Set(items.flatMap((r) => Object.keys((r.data as unknown as Stored).raw)))].filter((c) => c && !known.has(c));
+  const rows: ReviewRow[] = items
     .map((r) => {
       const kind = r.kind as ImportKind;
       const d = r.data as unknown as Stored;
@@ -29,10 +33,10 @@ export default async function ImportReviewPage({ params }: { params: Promise<{ a
       const issues = (r.issues as string[] | null) ?? [];
       const price = kind === "trip" ? cleanTrip(d.fields).seasons.find((s) => s.adult !== null)?.adult : kind === "package" ? cleanPackage(d.fields).total : null;
       return {
-        id: r.id, rowNumber: d.rowNumber, kind, title: rowTitle({ kind, fields }), summary: rowSummary({ kind, fields, rowNumber: d.rowNumber, issues }, currency), issues, include: r.include, added: !!d.docId, raw: d.raw,
+        id: r.id, rowNumber: d.rowNumber, kind, title: rowTitle({ kind, fields }), summary: rowSummary({ kind, fields, rowNumber: d.rowNumber, issues, raw: d.raw }, currency), issues, include: r.include, added: !!d.docId, raw: d.raw,
         edit: { name: rowTitle({ kind, fields }), nights: kind === "trip" ? String(cleanTrip(d.fields).nights ?? "") : "", price: price == null ? "" : String(price), answer: kind === "faq" ? cleanFaq(d.fields).answer : kind === "info" ? cleanInfo(d.fields).content : "" },
       };
     })
     .sort((a, b) => a.rowNumber - b.rowNumber);
-  return <ImportReview agencyId={agencyId} importId={importId} filename={imp.filename} rows={rows} symbol={symbolFor(currency)} skipped={0} />;
+  return <ImportReview agencyId={agencyId} importId={importId} filename={imp.filename} rows={rows} symbol={symbolFor(currency)} skipped={skipped} ignored={ignored} />;
 }

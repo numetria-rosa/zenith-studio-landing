@@ -18,13 +18,15 @@ const SHOWN = 6;
 
 const status = (issues: string[]) => (issues.length === 0 ? { text: "Looks good", color: "#3DDC97" } : issues[0] === "Duplicate" ? { text: "Duplicate", color: "#7D8392" } : { text: issues[0]!, color: "#FFD27A" });
 
-export function ImportReview({ agencyId, importId, filename, rows: initial, symbol, skipped }: { agencyId: string; importId: string; filename: string; rows: ReviewRow[]; symbol: string; skipped: number }) {
+export function ImportReview({ agencyId, importId, filename, rows: initial, symbol, skipped, ignored }: { agencyId: string; importId: string; filename: string; rows: ReviewRow[]; symbol: string; skipped: { rowNumber: number; reason: string }[]; ignored: string[] }) {
   const router = useRouter();
   const [rows, setRows] = useState(initial);
   const [selId, setSelId] = useState(rows.find((r) => r.issues.length && r.issues[0] !== "Duplicate")?.id ?? rows[0]?.id ?? null);
   const [all, setAll] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState("");
+  // Rows were added but there is something to read first. Closing the import refreshes this page away, so it waits for Done.
+  const [held, setHeld] = useState(false);
   const sel = rows.find((r) => r.id === selId) ?? null;
   const chosen = rows.filter((r) => r.include && !r.added);
   const needCheck = rows.filter((r) => r.issues.length > 0 && r.issues[0] !== "Duplicate").length;
@@ -36,15 +38,20 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
     setProgress({ done: 0, total: chosen.length });
     let done = 0;
     const warnings: string[] = []; // rows kept as drafts for a reason the owner has to hear (the plan's limit, for one)
-    for (const r of chosen) {
+    // Trips first, so a package can be linked to a trip from the same file.
+    for (const r of [...chosen].sort((a, b) => Number(b.kind === "trip") - Number(a.kind === "trip"))) {
       const res = await addImportRowAction(agencyId, importId, r.id);
       if (!res.ok) { setProgress(null); return setError(`${r.title}: ${res.error ?? "could not be added"}. The rows before it were added; fix it or untick it and try again.`); }
       if (res.warning) warnings.push(res.warning);
       patchRow(r.id, { added: true });
       setProgress({ done: ++done, total: chosen.length });
     }
+    if (warnings.length) { setProgress(null); setHeld(true); return setError(`${warnings.length} added as ${warnings.length === 1 ? "a draft" : "drafts"}. ${[...new Set(warnings)].join(" ")}`); }
+    await close();
+  }
+
+  async function close() {
     await finishImportAction(agencyId, importId);
-    if (warnings.length) { setProgress(null); return setError(`${warnings.length} added as ${warnings.length === 1 ? "a draft" : "drafts"}. ${warnings[0]}`); }
     router.push(`/zeen/${agencyId}/kb?tab=trips`);
     router.refresh();
   }
@@ -67,9 +74,9 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
       </nav>
       <PageHeader
         title="Review your import"
-        subtitle={<>We read <b className="font-mono text-frost">{filename}</b> and found {rows.length} item{rows.length === 1 ? "" : "s"}{skipped ? ` (${skipped} row${skipped === 1 ? "" : "s"} skipped)` : ""}. Check them, then add them to your knowledge base.</>}
+        subtitle={<>We read <b className="font-mono text-frost">{filename}</b> and found {rows.length} item{rows.length === 1 ? "" : "s"}{skipped.length ? ` (${skipped.length} row${skipped.length === 1 ? "" : "s"} skipped)` : ""}. Check them, then add them to your knowledge base.</>}
         actions={
-          <>
+          held ? <PrimaryButton onClick={close}>Done</PrimaryButton> : <>
             <GlassButton disabled={progress !== null} onClick={discard}>Discard import</GlassButton>
             <PrimaryButton disabled={progress !== null || chosen.length === 0} onClick={addAll}>
               <ZIcon name="check" size={16} strokeWidth={2.4} />
@@ -79,6 +86,12 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
         }
       />
       {error && <div role="alert" className="mb-4 rounded-[14px] border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-4 py-3 text-[14px] text-ember-text">{error}</div>}
+      {(skipped.length > 0 || ignored.length > 0) && (
+        <div role="status" className="mb-4 rounded-[14px] border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-4 py-3 text-[13.5px] leading-[1.6] text-soft">
+          {skipped.length > 0 && <div><b className="text-frost">Left out:</b> {skipped.slice(0, 10).map((s) => `row ${s.rowNumber} (${s.reason})`).join(", ")}{skipped.length > 10 ? ` and ${skipped.length - 10} more` : ""}.</div>}
+          {ignored.length > 0 && <div><b className="text-frost">Columns not read:</b> {ignored.slice(0, 12).join(", ")}. The template has the column names Zeen reads.</div>}
+        </div>
+      )}
       <div className="mb-[18px] grid grid-cols-4 gap-3">
         {([["Trips", count("trip"), "text-frost"], ["Packages", count("package"), "text-frost"], ["FAQs", count("faq"), "text-frost"], ["Need checking", needCheck, "text-amber"]] as const).map(([label, n, tone]) => (
           <Card key={label} className="rounded-[18px] px-[18px] py-4">
@@ -156,6 +169,9 @@ function RowEditor({ agencyId, importId, row, symbol, filename, onSaved }: { age
         <Pill color={st.color} dot>{row.added ? "Added" : st.text}</Pill>
         <span className="text-[13px] text-dim">Draft {k.label.toLowerCase()}</span>
       </div>
+      {row.issues.some((x) => x.startsWith("Check") || x === "Trip not found") && (
+        <div className="mt-3 rounded-xl border border-[rgba(255,210,122,0.35)] px-3 py-2 text-[13px] leading-[1.5] text-amber">{row.issues.join(" · ")}. This row will be added as a draft: fix it in the full editor, then publish it.</div>
+      )}
       <Field className="mt-[14px]" label={row.kind === "faq" ? "Question" : row.kind === "info" ? "Title" : `${k.label} name`}>{(id) => <Input id={id} value={e.name} onChange={(x) => setE({ ...e, name: x.target.value })} />}</Field>
       {row.kind === "trip" && (
         <div className="mt-4 grid grid-cols-2 gap-[14px]">
@@ -168,7 +184,7 @@ function RowEditor({ agencyId, importId, row, symbol, filename, onSaved }: { age
       <div className="mt-[14px]">
         <div className="mb-2 text-[13.5px] text-soft">From your spreadsheet</div>
         <div className="mt-[-1px] overflow-hidden rounded-[14px] border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.025)]">
-          {Object.entries(row.raw).slice(0, 8).map(([c, v]) => (
+          {Object.entries(row.raw).map(([c, v]) => (
             <div key={c} className="flex justify-between gap-[10px] border-t border-[rgba(255,255,255,0.06)] px-3 py-2 text-[13px] first:border-t-0">
               <span className="font-mono text-dim">{c}</span>
               <span className="truncate text-right">{v}</span>

@@ -1,0 +1,5 @@
+﻿type,name,destination,trip_type,nights,hotel,stars,board,price_from_pp,child_price,deposit,airports,departures,included,not_included,description,group,trip_name,adults,children,infants,total_price,question,answer,category,title,content,info_type
+package,Rome Anniversary Package,,,,,,,,,200,,,Return flights; Hotel; Breakfast; Welcome dinner,Airport transfers; City tax,A three night anniversary break for two in Rome.,Couple,Rome Long Weekend,2,0,0,1150,,,,,,
+trip,Rome Long Weekend,"Rome, Italy",City break,3,Hotel Via Verde,3,Breakfast,429,329,80,London Heathrow; Bristol,5 Mar 2027; 2 Apr 2027,Return flights; Hotel; Breakfast,Travel insurance; City tax,Three nights near the Trevi Fountain.,,,,,,,,,,,,
+faq,,,,,,,,,,,,,,,,,,,,,,How much luggage can I take?,"Each traveller can take one small cabin bag. Hold bags depend on your trip, so check the trip details or ask us.",Flights & baggage,,,
+info,,,,,,,,,,,,,,,,,,,,,,,,,Payment methods,"We accept debit cards, credit cards and bank transfer. Never send card details in this chat.",payments

@@ -1,0 +1,10 @@
+type,name,destination,trip_type,nights,hotel,stars,board,price_from_pp,child_price,deposit,airports,departures,included,not_included,description,group,trip_name,adults,children,infants,total_price,question,answer,category,title,content,info_type,holiday_code
+trip,Prague Winter Break,"Prague, Czechia",,three,Old Town Inn,four,,399,,50 pp,,,,,,,,,,,,,,,,,,PRG-1
+trip,Vienna Markets,"Vienna, Austria",,3,,,,,,,,,,,,,,,,,,,,,,,,
+package,Oslo Stag Weekend,,,,,,,,,,,,,,,Friends of the groom,Oslo Adventure,six,,,1800,,,,,,,
+faq,,,,,,,,,,,,,,,,,,,,,,Can I pay in instalments?,This repeats a question that is already in the knowledge base.,Booking & payments,,,,
+faq,,,,,,,,,,,,,,,,,,,,,,Do you offer gift vouchers?,,Booking & payments,,,,
+voyage,Unknown type row,,,,,,,,,,,,,,,,,,,,,,,,,,,
+trip,,No name row,,,,,,,,,,,,,,,,,,,,,,,,,,
+info,,,,,,,,,,,,,,,,,,,,,,,,,Group bookings,Ask our team about groups of 10 or more.,groups,
+info,,,,,,,,,,,,,,,,,,,,,,,,,Group bookings,The same title twice in one file.,other,
