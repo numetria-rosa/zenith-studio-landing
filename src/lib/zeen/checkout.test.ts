@@ -99,18 +99,18 @@ describe("a first purchase", () => {
     expect(r).toMatchObject({ isNew: true, agencyId: "a1" });
     expect(db.agencies[0]).toMatchObject({ vertical: "travel", agentName: "Zeen" });
     expect(db.subs[0]!.trialEndsAt!.getTime()).toBeGreaterThan(Date.now() + 2.9 * 86_400_000);
-    expect(await withinCap("a1")).toMatchObject({ cap: 50, budgetUsdCents: 62.5 });
-    db.used = 50;
+    expect(await withinCap("a1")).toMatchObject({ cap: 20, budgetUsdCents: 31.25 });
+    db.used = 20;
     expect(await withinCap("a1")).toMatchObject({ withinCap: false, limit: "replies" });
   });
-  it("keeps one allowance of 50 when the trial runs into a new month", async () => {
+  it("keeps one allowance of 20 when the trial runs into a new month", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
       vi.setSystemTime(new Date("2026-11-30T12:00:00Z"));
       await buy({ trialing: true });
       vi.setSystemTime(new Date("2026-12-01T12:00:00Z"));
-      Object.assign(db, { usedLastMonth: 40, used: 10 });
-      expect(await withinCap("a1")).toMatchObject({ used: 50, withinCap: false, limit: "replies" });
+      Object.assign(db, { usedLastMonth: 15, used: 5 });
+      expect(await withinCap("a1")).toMatchObject({ used: 20, withinCap: false, limit: "replies" });
     } finally {
       vi.useRealTimers();
     }
@@ -207,7 +207,7 @@ describe("what Settings shows", () => {
   it("on trial offers the upgrade but no packs, and says the limit", () => {
     const b = billingFor({ ...sub, trialEndsAt: new Date("2026-12-04T10:00:00Z") }, "EUR");
     expect(b).toMatchObject({ statusLabel: "Free trial", packPrice: null, upgrade: "€89 a month" });
-    expect(b.trialNote).toContain("50 AI replies");
+    expect(b.trialNote).toContain("20 AI replies");
     expect(b.trialNote).toContain("4 December");
   });
   it("offers nothing to buy when cancelled, and no upgrade on Pro", () => {

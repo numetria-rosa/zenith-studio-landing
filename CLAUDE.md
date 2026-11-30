@@ -190,7 +190,7 @@ The agent:
   Growth 3,500, Pro 8,000. Workings and assumptions in docs/unit-economics.md; economics.test.ts enforces the rule.
 
 - **Zeen (travel) has its own plans (decided 2026-11-29):** Starter GBP 39 (1,000 replies, 1 seat, 15 live trips and
-  packages) and Agency Pro GBP 79 (2,500, 3, 30); extra 500 replies GBP 15; trial 3 days and 50 replies. Its marketing
+  packages) and Agency Pro GBP 79 (2,500, 3, 30); extra 500 replies GBP 15; trial 3 days and 20 replies (lowered from 50 on 2026-11-30). Its marketing
   describes it as an "AI travel advisor"; the product and agent name is Zeen. Owner kept the
   Haiku 4.5 backup and accepted about 77% margin on Agency Pro (exception to the 80% rule); Starter stays at 80% or more. See zeen/plans.ts and docs/unit-economics.md.
 - **Zeen's public page (2026-11-30):** `/demo/uk/zeen-travel-advisor` (public/demos/uk/zeen-travel-advisor.html, tour

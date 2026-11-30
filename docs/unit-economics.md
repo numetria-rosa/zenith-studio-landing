@@ -160,7 +160,7 @@ buying several each month is better off on a bigger plan: worth watching once Gr
 | Agency Pro | GBP 79 / USD 99 / EUR 89 | 2,500 | 3 | 30 | GBP 11.00 (USD sales 9.50, EUR 10.00) |
 
 Extra replies: 500 for GBP 15 / USD 19 / EUR 17 (60% minimum margin; budget GBP 4.00). Tour Operator waits for features of its own.
-Trial: 3 days and 50 replies (not built yet). The catalogue limits are for reply quality: up to 30 documents Zeen reads all of them.
+Trial: 3 days and 20 replies. The catalogue limits are for reply quality: up to 30 documents Zeen reads all of them.
 Code: `src/lib/zeen/plans.ts`.
 
 **The planning cost of GBP 0.0025 a reply does not hold for Zeen with a full catalogue on Claude Haiku 4.5.** Measured with the real
@@ -179,8 +179,8 @@ the same estimates, all replies fit with typical trip descriptions in pounds (an
 and very detailed descriptions can still pause early. Replace the estimates with real WaPromptRun costs once there is traffic.
 
 **Zeen checkout (built 2026-11-29, not live).** Plans are created in Whop by `scripts/create-zeen-whop-plans.mjs --create`; until
-their ids are in `src/lib/zeen/whop-ids.ts` nothing Zeen can be bought. Trial: 3 days (set on the Whop plan), 50 replies and a GBP
-0.50 AI budget, one allowance even across a month end. A trial costs us at most that budget. Upgrades use separate Pro plans
+their ids are in `src/lib/zeen/whop-ids.ts` nothing Zeen can be bought. Trial: 3 days (set on the Whop plan), 20 replies (50 until 2026-11-30) and a GBP
+0.25 AI budget, one allowance even across a month end. A trial costs us at most that budget. Upgrades use separate Pro plans
 with no trial; there is no self-serve downgrade.
 
 **Created in Whop on 2026-11-29** (hidden; read back and matched: prices, currencies, 3-day trial, return address). The

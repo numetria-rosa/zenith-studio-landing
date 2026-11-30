@@ -31,8 +31,8 @@ const AGENCY_PRO: ZeenPlan = { name: "Agency Pro", replies: 2500, seats: 3, cata
 export const zeenPlan = (plan: WaPlan | null | undefined): ZeenPlan => (!plan || plan === "STARTER" ? STARTER : AGENCY_PRO);
 
 /** The free trial (the days are also set on the Whop plan): one small allowance, whichever plan was picked. The budget is above
-    50 replies at the highest estimated cost, with room for Simulator tests. */
-export const ZEEN_TRIAL = { days: 3, replies: 50, budgetGbp: 0.5 };
+    20 replies at the highest estimated cost, with room for Simulator tests. */
+export const ZEEN_TRIAL = { days: 3, replies: 20, budgetGbp: 0.25 };
 
 /** Extra replies: 500 for this price, one-time. */
 export const ZEEN_PACK_PRICE: Record<SoldCurrency, number> = { GBP: 15, USD: 19, EUR: 17 };
