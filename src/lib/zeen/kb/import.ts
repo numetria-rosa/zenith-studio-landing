@@ -124,8 +124,12 @@ const KINDS: Record<string, ImportKind> = { trip: "trip", trips: "trip", package
 const norm = (s: string) => s.trim().toLowerCase();
 
 /** Turns a CSV (header row first) into reviewable rows. Rows with no type or no name are returned as `skipped` with a reason. */
-export function readSheet(csv: string, tripNames: Map<string, string> = new Map()): { rows: ParsedRow[]; skipped: { rowNumber: number; reason: string }[]; error?: string } {
-  const cells = parseCsv(csv);
+export function readSheet(csv: string, tripNames: Map<string, string> = new Map()) {
+  return readRows(parseCsv(csv), tripNames);
+}
+
+/** The same, for a file already split into cells (Smart import renames its columns first, see smart-import.ts). */
+export function readRows(cells: string[][], tripNames: Map<string, string> = new Map()): { rows: ParsedRow[]; skipped: { rowNumber: number; reason: string }[]; error?: string } {
   if (cells.length < 2) return { rows: [], skipped: [], error: "The file has no rows below the header." };
   const header = cells[0]!.map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
   if (!header.includes("type")) return { rows: [], skipped: [], error: `The first row must have a "type" column. We found: ${header.filter(Boolean).slice(0, 8).join(", ").slice(0, 160) || "nothing"}. Download the template to see the column names.` };

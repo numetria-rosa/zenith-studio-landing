@@ -1,0 +1,95 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Card, GlassButton, MonoLabel, PageHeader, PrimaryButton, Select, ZIcon, cx } from "@/components/zeen";
+import { FIELDS, KIND_LABELS, mappingProblem, matchByName, type Mapping, type Suggestion } from "@/lib/zeen/kb/smart-import";
+import type { ImportKind } from "@/lib/zeen/kb/import";
+import { confirmSmartImportAction, discardImportAction } from "../../../importActions";
+
+const SKIP = "skip";
+const GRID = "grid grid-cols-[minmax(0,1fr)_20px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 px-[18px]";
+
+/** Smart import's one extra step: the owner approves which column fills which field, before any value is read. */
+export function MatchView({ agencyId, importId, filename, columns, header, samples, rowCount, suggestion, ai }: { agencyId: string; importId: string; filename: string; columns: string[]; header: string[]; samples: string[]; rowCount: number; suggestion: Suggestion; ai: boolean }) {
+  const router = useRouter();
+  const [kind, setKind] = useState<ImportKind>(suggestion.kind);
+  const [mapping, setMapping] = useState<Mapping>(suggestion.mapping);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const problem = mappingProblem(kind, mapping, columns.length);
+  const matched = mapping.filter(Boolean).length;
+
+  const changeKind = (next: ImportKind) => {
+    setError("");
+    setKind(next);
+    setMapping(next === suggestion.kind ? suggestion.mapping : matchByName(next, header));
+  };
+  // A field belongs to one column: choosing it here takes it off any other.
+  const choose = (i: number, value: string) => {
+    setError("");
+    setMapping((m) => m.map((field, j) => (j === i ? (value === SKIP ? null : value) : field === value ? null : field)));
+  };
+
+  async function next() {
+    if (problem) return setError(problem);
+    setBusy(true);
+    setError("");
+    const r = await confirmSmartImportAction(agencyId, importId, kind, mapping);
+    if (!r.ok) { setBusy(false); return setError(r.error); }
+    router.push(`/zeen/${agencyId}/kb/import/${importId}`);
+    router.refresh();
+  }
+  async function cancel() {
+    setBusy(true);
+    await discardImportAction(agencyId, importId);
+    router.push(`/zeen/${agencyId}/kb?tab=import`);
+    router.refresh();
+  }
+
+  return (
+    <div>
+      <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-2 text-[13.5px] text-dim">
+        <Link href={`/zeen/${agencyId}/kb`} className="text-mist no-underline">Knowledge base</Link>
+        <span>/</span>
+        <Link href={`/zeen/${agencyId}/kb?tab=import`} className="text-mist no-underline">Import</Link>
+        <span>/</span>
+        <span className="text-frost">Check the matches</span>
+      </nav>
+      <PageHeader
+        title="Check the matches"
+        subtitle={<><b className="font-mono text-frost">{filename}</b> has {rowCount} row{rowCount === 1 ? "" : "s"}. {ai ? "AI suggested these matches. Check each one, especially prices." : "AI couldn't suggest matches this time. Columns with the template's names are matched; choose the rest."}</>}
+        actions={
+          <>
+            <GlassButton disabled={busy} onClick={cancel}>Cancel</GlassButton>
+            <PrimaryButton disabled={busy} onClick={next}>{busy ? "Reading your file..." : "Continue to review"}</PrimaryButton>
+          </>
+        }
+      />
+      {error && <div role="alert" className="mb-4 rounded-[14px] border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-4 py-3 text-[14px] text-ember-text">{error}</div>}
+      <div className="mb-4 flex items-center gap-3">
+        <span className="text-[13.5px] text-soft">This file lists</span>
+        <Select aria-label="What this file lists" className="w-[220px]!" value={kind} onChange={changeKind} options={(Object.keys(KIND_LABELS) as ImportKind[]).map((k) => ({ value: k, label: KIND_LABELS[k] }))} />
+        <span className="text-[13px] text-dim">{matched} of {columns.length} columns matched</span>
+      </div>
+      <Card className="overflow-hidden">
+        <div className={cx(GRID, "py-3")}>
+          <MonoLabel>Your column</MonoLabel>
+          <span />
+          <MonoLabel>Zeen field</MonoLabel>
+          <MonoLabel>From row 2</MonoLabel>
+        </div>
+        {columns.map((name, i) => (
+          <div key={i} className={cx(GRID, "border-t border-[rgba(255,255,255,0.06)] py-[10px] text-[14px]")}>
+            <span className="truncate" title={name}>{name}</span>
+            <ZIcon name="arrow" size={14} className="text-dim" />
+            <Select aria-label={`Zeen field for ${name}`} className={cx(!mapping[i] && "border-[rgba(255,210,122,0.4)]! text-amber")} value={mapping[i] ?? SKIP} onChange={(v) => choose(i, v)} options={[{ value: SKIP, label: "Not imported" }, ...FIELDS[kind].map((f) => ({ value: f.key, label: f.label }))]} />
+            <span className="truncate text-soft" title={samples[i]}>{samples[i] || "(empty)"}</span>
+          </div>
+        ))}
+      </Card>
+      <p className="mt-3 text-[13px] text-dim">Next you check every row, as with the template. Nothing is used by Zeen until you add it.</p>
+    </div>
+  );
+}

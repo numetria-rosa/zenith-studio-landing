@@ -18,17 +18,22 @@ export type ZeenPlan = {
   replies: number;
   seats: number;
   catalogue: number;
+  /** Upload your own spreadsheet and AI matches its columns (kb/smart-import.ts). Agency Pro only (owner's decision, 2026-11-30). */
+  smartImport: boolean;
   price: Record<SoldCurrency, number>;
   gbp: Record<SoldCurrency, number>;
   infraGbp: number;
   aiBudget: Record<SoldCurrency, number>;
 };
 
-const STARTER: ZeenPlan = { name: "Starter", replies: 1000, seats: 1, catalogue: 15, price: { GBP: 39, USD: 49, EUR: 45 }, gbp: { GBP: 39, USD: 35.5, EUR: 37.5 }, infraGbp: 1, aiBudget: { GBP: 3.5, USD: 3, EUR: 3.5 } };
-const AGENCY_PRO: ZeenPlan = { name: "Agency Pro", replies: 2500, seats: 3, catalogue: 30, price: { GBP: 79, USD: 99, EUR: 89 }, gbp: { GBP: 79, USD: 72, EUR: 74 }, infraGbp: 1.5, aiBudget: { GBP: 11, USD: 9.5, EUR: 10 } };
+const STARTER: ZeenPlan = { name: "Starter", replies: 1000, seats: 1, catalogue: 15, smartImport: false, price: { GBP: 39, USD: 49, EUR: 45 }, gbp: { GBP: 39, USD: 35.5, EUR: 37.5 }, infraGbp: 1, aiBudget: { GBP: 3.5, USD: 3, EUR: 3.5 } };
+const AGENCY_PRO: ZeenPlan = { name: "Agency Pro", replies: 2500, seats: 3, catalogue: 30, smartImport: true, price: { GBP: 79, USD: 99, EUR: 89 }, gbp: { GBP: 79, USD: 72, EUR: 74 }, infraGbp: 1.5, aiBudget: { GBP: 11, USD: 9.5, EUR: 10 } };
 
 /* ponytail: Tour Operator (PRO) is not sold yet, so it reads as Agency Pro. Give it its own entry when it has features of its own. */
 export const zeenPlan = (plan: WaPlan | null | undefined): ZeenPlan => (!plan || plan === "STARTER" ? STARTER : AGENCY_PRO);
+
+/** Checked on the server for every Smart import step: hiding the button is not enough. */
+export const smartImportAllowed = (sub: { plan: WaPlan; status: string } | null | undefined) => sub?.status === "ACTIVE" && zeenPlan(sub.plan).smartImport;
 
 /** The free trial (the days are also set on the Whop plan): one small allowance, whichever plan was picked. The budget is above
     20 replies at the highest estimated cost, with room for Simulator tests. */

@@ -29,7 +29,7 @@ export async function loadOverview(agencyId: string, base: string, now = new Dat
     db.waLeadEvent.findMany({ where: { createdAt: { gte: since30 }, type: { in: ["quote_sent", "stage_changed"] }, lead: { agencyId } }, select: { leadId: true, type: true, detail: true, createdAt: true, lead: { select: { value: true, stage: true } } } }),
     db.waLead.findMany({ where: { agencyId, createdAt: { gte: since30 } }, select: { id: true, createdAt: true, value: true } }),
     db.waAgentSettings.findUnique({ where: { agencyId }, select: { businessHours: true, awayMode: true, tone: true, languagesEnabled: true } }),
-    db.waPromptRun.count({ where: { agencyId, conversationId: null } }),
+    db.waPromptRun.count({ where: { agencyId, conversationId: null, stage: { in: ["DRAFT", "ESCALATION"] } } }),
     countDocs(agencyId),
     db.waKbDocument.count({ where: { agencyId, status: "LIVE", kind: { in: ["TRIP", "GROUP_PACKAGE", "FAQ", "INFO"] } } }),
   ]);

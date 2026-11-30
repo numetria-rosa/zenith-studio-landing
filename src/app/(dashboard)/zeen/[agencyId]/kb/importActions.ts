@@ -8,7 +8,11 @@ import { db } from "@/lib/db";
 import { getOwnedAgency } from "@/lib/whatsapp-umrah/dashboard-data";
 import { asVertical } from "@/lib/whatsapp-umrah/vertical";
 import { cleanFaq, faqToText, type FaqFields } from "@/lib/zeen/kb/faq";
-import { MAX_IMPORT_BYTES, TRIP_NOT_FOUND, decodeSheet, readSheet, rowIssues, rowTitle, type ImportKind, type ParsedRow } from "@/lib/zeen/kb/import";
+import { MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, TRIP_NOT_FOUND, decodeSheet, parseCsv, readRows, readSheet, rowIssues, rowTitle, type ImportKind, type ParsedRow } from "@/lib/zeen/kb/import";
+import { MAX_COLUMNS, SMART_IMPORT_DAILY_LIMIT, SMART_IMPORT_VERSION, mappedCells, mappingProblem, suggestByName, suggestMapping, type Mapping } from "@/lib/zeen/kb/smart-import";
+import { estimateCostCents } from "@/lib/whatsapp-umrah/agent/pipeline";
+import { withinCap } from "@/lib/whatsapp-umrah/entitlements";
+import { smartImportAllowed } from "@/lib/zeen/plans";
 import { cleanInfo, infoToText, type InfoFields } from "@/lib/zeen/kb/info";
 import { cleanPackage, packageToText, type PackageFields } from "@/lib/zeen/kb/package";
 import { agencyCurrency, saveDoc } from "@/lib/zeen/kb/store";
@@ -31,39 +35,101 @@ const norm = (s: string) => s.trim().toLowerCase();
 
 export type UploadResult = { ok: true; id: string } | { ok: false; error: string };
 
-/** Reads the uploaded CSV and creates an import waiting for review. */
-export async function uploadImportAction(agencyId: string, formData: FormData): Promise<UploadResult> {
-  const { agency } = await requireAgency(agencyId);
+type Parsed = ReturnType<typeof readSheet>;
+
+const tripIds = async (agencyId: string) => new Map((await db.waKbDocument.findMany({ where: { agencyId, kind: "TRIP" }, select: { id: true, title: true } })).map((t) => [norm(t.title), t.id]));
+const nothingRead = (parsed: Parsed) => parsed.error ?? (parsed.rows.length ? null : parsed.skipped[0] ? `Nothing could be read. Row ${parsed.skipped[0].rowNumber}: ${parsed.skipped[0].reason}.` : "Nothing could be read from that file.");
+
+/** The review rows for a parsed file: duplicates unticked, and the left-out rows kept so the review can say why. */
+async function reviewRows(agencyId: string, parsed: Parsed) {
+  const existing = await db.waKbDocument.findMany({ where: { agencyId, kind: { in: ["TRIP", "GROUP_PACKAGE", "FAQ", "INFO"] } }, select: { kind: true, title: true } });
+  const have = new Set(existing.map((d) => `${d.kind}:${norm(d.title)}`));
+  return [
+    ...parsed.rows.map((r) => {
+      // A second row with the same name in this file is a duplicate too.
+      const key = `${KIND[r.kind]}:${norm(rowTitle(r))}`;
+      const dup = have.has(key);
+      have.add(key);
+      return { kind: r.kind as string, data: { rowNumber: r.rowNumber, raw: r.raw, fields: r.fields } as object, issues: dup ? ["Duplicate"] : r.issues, include: !dup };
+    }),
+    ...parsed.skipped.map((s) => ({ kind: "skipped", data: s as object, issues: [] as string[], include: false })),
+  ];
+}
+
+/** The text of an uploaded CSV, or why it can't be used. */
+async function readUpload(formData: FormData): Promise<{ ok: true; name: string; text: string } | { ok: false; error: string }> {
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a CSV file first." };
   if (file.size > MAX_IMPORT_BYTES) return { ok: false, error: "That file is over 1 MB. Split it into smaller files." };
   if (!/\.csv$/i.test(file.name) && !/csv|text\/plain/.test(file.type)) return { ok: false, error: "Upload a .csv file. In Excel, use File > Save as > CSV UTF-8." };
-  const trips = await db.waKbDocument.findMany({ where: { agencyId: agency.id, kind: "TRIP" }, select: { id: true, title: true } });
-  const parsed = readSheet(decodeSheet(new Uint8Array(await file.arrayBuffer())), new Map(trips.map((t) => [norm(t.title), t.id])));
-  if (parsed.error) return { ok: false, error: parsed.error };
-  if (parsed.rows.length === 0) return { ok: false, error: parsed.skipped[0] ? `Nothing could be read. Row ${parsed.skipped[0].rowNumber}: ${parsed.skipped[0].reason}.` : "Nothing could be read from that file." };
-  const existing = await db.waKbDocument.findMany({ where: { agencyId: agency.id, kind: { in: ["TRIP", "GROUP_PACKAGE", "FAQ", "INFO"] } }, select: { kind: true, title: true } });
-  const have = new Set(existing.map((d) => `${d.kind}:${norm(d.title)}`));
-  const created = await db.waImport.create({
-    data: {
-      agencyId: agency.id,
-      filename: file.name.slice(0, 120),
-      rows: { create: [
-        ...parsed.rows.map((r) => {
-          // A second row with the same name in this file is a duplicate too.
-          const key = `${KIND[r.kind]}:${norm(rowTitle(r))}`;
-          const dup = have.has(key);
-          have.add(key);
-          return { kind: r.kind as string, data: { rowNumber: r.rowNumber, raw: r.raw, fields: r.fields } as object, issues: dup ? ["Duplicate"] : r.issues, include: !dup };
-        }),
-        // Kept so the review can say which rows were left out, and why.
-        ...parsed.skipped.map((s) => ({ kind: "skipped", data: s as object, issues: [] as string[], include: false })),
-      ] },
-    },
-    select: { id: true },
-  });
+  return { ok: true, name: file.name.slice(0, 120), text: decodeSheet(new Uint8Array(await file.arrayBuffer())) };
+}
+
+/** Reads the uploaded CSV and creates an import waiting for review. */
+export async function uploadImportAction(agencyId: string, formData: FormData): Promise<UploadResult> {
+  const { agency } = await requireAgency(agencyId);
+  const file = await readUpload(formData);
+  if (!file.ok) return file;
+  const parsed = readSheet(file.text, await tripIds(agency.id));
+  const problem = nothingRead(parsed);
+  if (problem) return { ok: false, error: problem };
+  const created = await db.waImport.create({ data: { agencyId: agency.id, filename: file.name, rows: { create: await reviewRows(agency.id, parsed) } }, select: { id: true } });
   revalidatePath(`/zeen/${agencyId}/kb`);
   return { ok: true, id: created.id };
+}
+
+const NOT_IN_PLAN = "Smart import is part of Agency Pro.";
+const subscriptionOf = (agencyId: string) => db.waSubscription.findUnique({ where: { agencyId }, select: { plan: true, status: true } });
+
+/** Smart import, step 1 (Agency Pro): the agency's own spreadsheet. AI suggests the column matches; the file waits for the owner
+    to approve them. One Groq request, recorded like any other so it counts toward the month's AI budget. */
+export async function startSmartImportAction(agencyId: string, formData: FormData): Promise<UploadResult> {
+  const { agency } = await requireAgency(agencyId);
+  if (!smartImportAllowed(await subscriptionOf(agency.id))) return { ok: false, error: NOT_IN_PLAN };
+  const file = await readUpload(formData);
+  if (!file.ok) return file;
+  const cells = parseCsv(file.text);
+  if (cells.length < 2) return { ok: false, error: "The file needs a row of headings and at least one row below it." };
+  if (cells.length - 1 > MAX_IMPORT_ROWS) return { ok: false, error: `That file has more than ${MAX_IMPORT_ROWS} rows. Split it into smaller files.` };
+  if (cells[0]!.length > MAX_COLUMNS) return { ok: false, error: `That file has more than ${MAX_COLUMNS} columns. Delete the ones you don't need and try again.` };
+
+  const dayStart = new Date(new Date().setUTCHours(0, 0, 0, 0));
+  const [today, cap] = await Promise.all([db.waPromptRun.count({ where: { agencyId: agency.id, promptVersion: SMART_IMPORT_VERSION, createdAt: { gte: dayStart } } }), withinCap(agency.id)]);
+  if (today >= SMART_IMPORT_DAILY_LIMIT) return { ok: false, error: `You've run ${SMART_IMPORT_DAILY_LIMIT} Smart imports today, which is the daily limit. It resets tomorrow.` };
+  if (cap.limit === "budget") return { ok: false, error: "This month's AI allowance for your plan is used up. You can still import with the template." };
+
+  const result = await suggestMapping(cells);
+  // Stage GUARD keeps it out of the Simulator's daily count and the "tested" setup step, which count drafts.
+  await db.waPromptRun.create({ data: { agencyId: agency.id, stage: "GUARD", model: result.model, promptVersion: SMART_IMPORT_VERSION, inputTokens: result.inputTokens, outputTokens: result.outputTokens, latencyMs: result.latencyMs, costEstimateCents: estimateCostCents(result.model, result.inputTokens, result.outputTokens), guardsTriggered: [] } });
+  if (result.error) console.error("[zeen] smart import suggestion failed", result.error);
+  const source = { cells, suggestion: result.suggestion ?? suggestByName(cells[0]!), ai: !!result.suggestion };
+  const created = await db.waImport.create({ data: { agencyId: agency.id, filename: file.name, status: "MAPPING", rows: { create: [{ kind: "source", data: source as object, include: false }] } }, select: { id: true } });
+  revalidatePath(`/zeen/${agencyId}/kb`);
+  return { ok: true, id: created.id };
+}
+
+/** Smart import, step 2: the approved matches. From here it is an ordinary import waiting for review. */
+export async function confirmSmartImportAction(agencyId: string, importId: string, kind: string, mapping: Mapping): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { agency } = await requireAgency(agencyId);
+  if (!smartImportAllowed(await subscriptionOf(agency.id))) return { ok: false, error: NOT_IN_PLAN };
+  const source = await db.waImportRow.findFirst({ where: { importId, kind: "source", import: { id: importId, agencyId: agency.id, status: "MAPPING" } } });
+  if (!source) return { ok: false, error: "This import is no longer waiting for matches." };
+  const { cells } = source.data as unknown as { cells: string[][] };
+  const wrong = mappingProblem(kind, mapping, cells[0]!.length);
+  if (wrong) return { ok: false, error: wrong };
+  const parsed = readRows(mappedCells(kind as ImportKind, mapping, cells), await tripIds(agency.id));
+  const problem = nothingRead(parsed);
+  if (problem) return { ok: false, error: problem };
+  const rows = await reviewRows(agency.id, parsed);
+  // The status moves first and only once, so a double click can't add the rows twice. The uploaded file is then dropped.
+  await db.$transaction(async (tx) => {
+    const moved = await tx.waImport.updateMany({ where: { id: importId, agencyId: agency.id, status: "MAPPING" }, data: { status: "REVIEW" } });
+    if (moved.count !== 1) return;
+    await tx.waImportRow.deleteMany({ where: { importId } });
+    await tx.waImportRow.createMany({ data: rows.map((r) => ({ importId, ...r })) });
+  });
+  revalidatePath(`/zeen/${agencyId}/kb`);
+  return { ok: true };
 }
 
 async function ownRow(agencyId: string, importId: string, rowId: string) {
@@ -162,7 +228,9 @@ export async function finishImportAction(agencyId: string, importId: string): Pr
 
 export async function discardImportAction(agencyId: string, importId: string): Promise<void> {
   const { agency } = await requireAgency(agencyId);
-  await db.waImport.updateMany({ where: { id: importId, agencyId: agency.id, status: "REVIEW" }, data: { status: "CANCELLED" } });
+  const gone = await db.waImport.updateMany({ where: { id: importId, agencyId: agency.id, status: { in: ["REVIEW", "MAPPING"] } }, data: { status: "CANCELLED" } });
+  // A cancelled Smart import keeps no copy of the uploaded file.
+  if (gone.count) await db.waImportRow.deleteMany({ where: { importId, kind: "source" } });
   revalidatePath(`/zeen/${agencyId}/kb`);
 }
 

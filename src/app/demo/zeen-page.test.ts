@@ -28,6 +28,10 @@ describe("Zeen's public page", () => {
       expect(html).toContain(`Up to ${p.replies.toLocaleString("en-GB")} AI replies a month`);
       expect(html).toContain(`Up to ${p.catalogue} live trips and group packages`);
     }
+    // Smart import is sold on Agency Pro only.
+    expect([starter.smartImport, pro.smartImport]).toEqual([false, true]);
+    expect(html.match(/Smart import/g)).toHaveLength(1);
+    expect(html.indexOf("Smart import")).toBeGreaterThan(html.indexOf(`<b>£${pro.price.GBP}</b>`));
     expect(html).toContain("1 team seat");
     expect(html).toContain(`${pro.seats} team seats`);
     expect(html).toContain(`${ZEEN_TRIAL.days} days free · ${ZEEN_TRIAL.replies} AI replies`);

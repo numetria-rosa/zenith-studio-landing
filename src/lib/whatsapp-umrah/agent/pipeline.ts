@@ -34,7 +34,7 @@ const KNOWN_PRICES_PER_1M: Record<string, { input: number; output: number }> = {
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },
 };
 
-function estimateCostCents(model: string, inputTokens?: number, outputTokens?: number): number | undefined {
+export function estimateCostCents(model: string, inputTokens?: number, outputTokens?: number): number | undefined {
   const price = KNOWN_PRICES_PER_1M[model];
   if (!price || inputTokens === undefined || outputTokens === undefined) return undefined;
   const usd = (inputTokens / 1_000_000) * price.input + (outputTokens / 1_000_000) * price.output;

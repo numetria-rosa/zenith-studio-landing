@@ -9,6 +9,7 @@ import { Modal } from "@/components/wa/ConfirmDialog";
 import { LANGUAGE_NAMES } from "@/lib/whatsapp-umrah/agent/persona";
 import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
 import { formatMoney, symbolFor, type Currency } from "@/lib/zeen/kb/money";
+import { zeenPlan } from "@/lib/zeen/plans";
 import { DAYS, RETENTION_CHOICES, hoursSummary, type Days, type SettingsState } from "@/lib/zeen/settings";
 import type { ZeenBilling } from "@/lib/zeen/billing";
 import { buyRepliesAction, cancelPlanAction, saveSettingsAction, upgradePlanAction, type CheckoutResult } from "./actions";
@@ -30,6 +31,9 @@ export type SettingsProps = {
   billing: ZeenBilling | null;
   seats: number;
 };
+
+const PRO = zeenPlan("GROWTH");
+const PRO_ADDS = `Agency Pro: ${PRO.replies.toLocaleString("en-GB")} replies, ${PRO.seats} seats, ${PRO.catalogue} live trips and packages, and Smart import with AI.`;
 
 const ROW = "flex items-start gap-[14px] border-t border-[rgba(255,255,255,0.06)] py-3";
 
@@ -274,6 +278,7 @@ export function SettingsView(p: SettingsProps) {
                   </div>
                   <div className="mt-1 text-[13px] text-dim">{p.billing.replies.toLocaleString("en-GB")} AI replies a month · {p.seats} {p.seats === 1 ? "seat" : "seats"} · {p.billing.catalogue} live trips and packages · {p.billing.price} a month, billed through Whop</div>
                   {p.billing.trialNote && <div className="mt-1 text-[13px] text-amber">{p.billing.trialNote}</div>}
+                  {p.billing.upgrade && <div className="mt-3 flex items-center gap-2 text-[13px] text-[#C7B0FF]"><ZIcon name="sparkle" size={14} className="shrink-0" />{PRO_ADDS}</div>}
                   {p.isOwner && p.billing.upgrade && (
                     <div className="mt-3 flex items-center gap-3">
                       <PrimaryButton disabled={leaving} onClick={() => checkout(upgradePlanAction)}>Upgrade to Agency Pro · {p.billing.upgrade}</PrimaryButton>

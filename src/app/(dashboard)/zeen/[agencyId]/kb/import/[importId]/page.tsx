@@ -19,6 +19,7 @@ export default async function ImportReviewPage({ params }: { params: Promise<{ a
   await requireTravelPage(agencyId);
   const imp = await db.waImport.findFirst({ where: { id: importId, agencyId }, include: { rows: { orderBy: { id: "asc" } } } });
   if (!imp) notFound();
+  if (imp.status === "MAPPING") redirect(`/zeen/${agencyId}/kb/import/${importId}/match`);
   if (imp.status !== "REVIEW") redirect(`/zeen/${agencyId}/kb?tab=import`);
   const currency = await agencyCurrency(agencyId);
   const items = imp.rows.filter((r) => r.kind !== "skipped");

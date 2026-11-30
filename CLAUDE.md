@@ -193,6 +193,10 @@ The agent:
   packages) and Agency Pro GBP 79 (2,500, 3, 30); extra 500 replies GBP 15; trial 3 days and 20 replies (lowered from 50 on 2026-11-30). Its marketing
   describes it as an "AI travel advisor"; the product and agent name is Zeen. Owner kept the
   Haiku 4.5 backup and accepted about 77% margin on Agency Pro (exception to the 80% rule); Starter stays at 80% or more. See zeen/plans.ts and docs/unit-economics.md.
+- **Smart import (2026-11-30), Agency Pro only:** the agency uploads its own CSV (one kind per file); one Groq request
+  suggests which column is which, the owner approves, and the ordinary import reader copies every value (the model never
+  writes prices). Only headings and 3 rows are sent, passport and card numbers withheld. Counted in the plan's AI budget
+  as a GUARD prompt run, 20 a day. See zeen/kb/smart-import.ts. .xlsx is not accepted (a library needs approval).
 - **Zeen's public page (2026-11-30):** `/demo/uk/zeen-travel-advisor` (public/demos/uk/zeen-travel-advisor.html, tour
   screenshots in public/demos/uk/zeen/, taken from the real dashboard on demo data: retake them when its screens change).
   The "WhatsApp AI Travel Advisor | Zeen" card replaced the Umrah agent's on the landing page and /services; its demos remain.
