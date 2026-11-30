@@ -12,6 +12,8 @@ import { serveStaticHtml } from "@/lib/static-html";
 const PAGES: Record<string, Record<string, string>> = {
   uk: {
     "whatsapp-umrah-agent": "uk/whatsapp-umrah-agent.html",
+    // Zeen, the travel product. Its dashboard tour uses screenshots in public/demos/uk/zeen/.
+    "zeen-travel-advisor": "uk/zeen-travel-advisor.html",
   },
   // Generated from the UK page by scripts/build-umrah-country-demos.mjs (local currency and cities).
   us: { "whatsapp-umrah-agent": "us/whatsapp-umrah-agent.html" },

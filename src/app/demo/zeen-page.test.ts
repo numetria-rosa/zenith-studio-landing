@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { ZEEN_PACK_PRICE, ZEEN_TRIAL, zeenPlan } from "@/lib/zeen/plans";
+import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
+import { SENSITIVE_DATA_REPLIES, HOLDING_MESSAGES } from "@/lib/whatsapp-umrah/agent/fixed-replies";
+import { ENGAGE_TARGET } from "@/lib/demo-events";
+
+/* Zeen's public page is hand-built HTML, so this fails if it drifts from what the product really sells. */
+const html = readFileSync("public/demos/uk/zeen-travel-advisor.html", "utf8");
+const starter = zeenPlan("STARTER");
+const pro = zeenPlan("GROWTH");
+
+describe("Zeen's public page", () => {
+  it("is titled as the owner chose, and the landing page links to it", () => {
+    expect(html).toContain("<title>WhatsApp AI Travel Advisor | Zeen</title>");
+    const landing = readFileSync("src/app/[locale]/page.tsx", "utf8");
+    expect(landing).toContain('name: "WhatsApp AI Travel Advisor | Zeen"');
+    expect(landing).toContain('href="/demo/uk/zeen-travel-advisor"');
+    expect(landing).not.toContain("WhatsApp AI Agent for Travel Agencies");
+    expect(readFileSync("src/app/demo/[slug]/[serviceName]/route.ts", "utf8")).toContain('"zeen-travel-advisor": "uk/zeen-travel-advisor.html"');
+  });
+  it("has every section the Umrah page has", () => {
+    for (const id of ["demo", "tour", "features", "languages", "setup", "pricing", "faq", "book"]) expect(html).toContain(`id="${id}"`);
+  });
+  it("sells the real plans: prices, replies, seats, catalogue, trial and extra replies", () => {
+    for (const p of [starter, pro]) {
+      expect(html).toContain(`<b>£${p.price.GBP}</b>`);
+      expect(html).toContain(`Up to ${p.replies.toLocaleString("en-GB")} AI replies a month`);
+      expect(html).toContain(`Up to ${p.catalogue} live trips and group packages`);
+    }
+    expect(html).toContain("1 team seat");
+    expect(html).toContain(`${pro.seats} team seats`);
+    expect(html).toContain(`${ZEEN_TRIAL.days} days free · ${ZEEN_TRIAL.replies} AI replies`);
+    expect(html).toContain(`Add 500 for £${ZEEN_PACK_PRICE.GBP}`);
+  });
+  it("sends each plan to its own pound checkout, and no other", () => {
+    // The pound checkout links created with the plans (docs/unit-economics.md).
+    expect(html).toMatch(/data-plan="Starter" href="https:\/\/whop\.com\/checkout\/ch_znpSBYfSqqrpBlx\/"/);
+    expect(html).toMatch(/data-plan="Agency Pro" href="https:\/\/whop\.com\/checkout\/ch_JWj6I98xItnZQGz\/"/);
+    expect(new Set(html.match(/whop\.com\/checkout\/ch_\w+/g)).size).toBe(2);
+    const docs = readFileSync("docs/unit-economics.md", "utf8");
+    expect(docs).toContain("| Starter | GBP | https://whop.com/checkout/ch_znpSBYfSqqrpBlx/ |");
+    expect(docs).toContain("| Agency Pro | GBP | https://whop.com/checkout/ch_JWj6I98xItnZQGz/ |");
+  });
+  it("shows nine languages and quotes the agent's real fixed replies", () => {
+    expect(LANGUAGES).toHaveLength(9);
+    expect(html.match(/<div class="lg">/g)).toHaveLength(9);
+    expect(html).toContain(SENSITIVE_DATA_REPLIES.en);
+    expect(html).toContain(HOLDING_MESSAGES.en);
+  });
+  it("shows the dashboard from screenshots that exist, and its tabs are counted by our visit tracker", () => {
+    const shots = [...html.matchAll(/src="\/demos\/uk\/zeen\/([a-z]+)\.webp"/g)].map((m) => m[1]!);
+    expect(shots).toEqual(["overview", "inbox", "leads", "knowledge", "unanswered", "simulator", "analytics", "settings"]);
+    for (const s of shots) {
+      expect(existsSync(`public/demos/uk/zeen/${s}.webp`)).toBe(true);
+      expect(ENGAGE_TARGET.test(`view:${s}`)).toBe(true);
+    }
+  });
+  it("carries nothing over from the Umrah page, and says it is not affiliated with Meta", () => {
+    expect(html).not.toMatch(/Haram|pilgrim|Ramadan|£49|waitlist|Imran/i);
+    expect(html.match(/Umrah/g)).toHaveLength(1); // the one trip type it covers
+    expect(html).toContain("WhatsApp is a trademark of Meta. Zenith Studio is not affiliated with Meta.");
+    expect(html).not.toContain("—");
+  });
+});

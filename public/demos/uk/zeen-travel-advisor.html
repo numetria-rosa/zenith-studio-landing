@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WhatsApp AI Travel Advisor | Zeen</title>
+<meta name="description" content="Zeen is an AI travel advisor for your agency’s WhatsApp. It answers from your own trips and prices, quotes groups, qualifies leads and hands chats to your team.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;500&display=swap">
+<link rel="stylesheet" href="/brand/zenith-brand.css">
+</head>
+<body style="margin:0">
+<style>
+:root{
+  color-scheme: dark;
+  --void:#05060A; --ink:#0A0B10; --ink-2:#0C0E14; --steel:#2A2E3A;
+  --mist:#A9AEBA; --soft:#C9CCD4; --dim:#7D8392; --frost:#F5F6F8;
+  --cyan:#5CC8FF; --cyan-text:#9BDDFF; --cobalt:#3B6BFF; --violet:#8B5CF6; --violet-text:#C7B0FF; --orchid:#E052F0;
+  --mint:#3DDC97; --mint-text:#7FF0BD; --ember:#FF5C7A;
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16); --glass:rgba(255,255,255,.04); --glass-2:rgba(255,255,255,.07);
+  --hl:inset 0 1px 0 rgba(255,255,255,.10);
+  --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --gutter:clamp(16px,4vw,48px);
+}
+html{scroll-behavior:smooth;background:var(--void);overflow-x:clip}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.hero-flow{display:none}}
+body{background:var(--void);color:var(--frost);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{position:relative}
+main > section,.wrap{position:relative}
+*{box-sizing:border-box}
+a{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:var(--gutter)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.muted{color:var(--mist)}
+section[id]{scroll-margin-top:96px}
+
+/* ---------- Nav ---------- */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;padding-block:14px;background:linear-gradient(180deg,rgba(5,6,10,.94) 0%,rgba(5,6,10,.80) 100%);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;background:linear-gradient(180deg,rgba(5,6,10,.80),rgba(5,6,10,0));pointer-events:none;opacity:0;transition:opacity .3s}
+.nav.scrolled::after{opacity:1}
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.zicon{width:36px;height:36px;border-radius:16px;box-shadow:0 0 30px rgba(110,95,255,.55);flex-shrink:0}
+.zword{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:18px;letter-spacing:-.025em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:10px;color:var(--frost);text-decoration:none;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.pill{display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:var(--hl)}
+.pill a{position:relative;padding:9px 16px;border-radius:999px;font-size:14px;color:var(--mist);text-decoration:none;transition:color .2s,background .2s}
+.pill a:hover{color:var(--frost)}
+.pill a.active{color:var(--frost);background:rgba(255,255,255,.07)}
+.pill a.active::after{content:"";position:absolute;left:50%;bottom:3px;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 22px;border-radius:999px;font:500 15px/1 var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:box-shadow .25s,background .25s,transform .25s;white-space:nowrap;min-height:44px}
+.btn-primary{background:var(--frost);color:var(--void)}
+.btn-primary:hover{box-shadow:0 0 30px rgba(166,225,255,.45)}
+.btn-glass{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16);box-shadow:var(--hl);color:var(--frost)}
+.btn-glass:hover{background:rgba(255,255,255,.09)}
+.btn-sm{padding:10px 18px;font-size:14px}
+.menu-btn{display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:var(--glass);color:var(--frost);align-items:center;justify-content:center;cursor:pointer}
+.mobile-menu{display:none}
+@media (max-width: 900px){
+  .nav .pill,.nav .nav-cta{display:none}
+  .menu-btn{display:inline-flex}
+  .mobile-menu{display:flex;flex-direction:column;gap:4px;padding:12px;margin-top:12px;border-radius:22px;background:rgba(12,14,20,.96);border:1px solid var(--line-2)}
+  .mobile-menu[hidden]{display:none!important}
+  .mobile-menu a{padding:12px 14px;border-radius:14px;color:var(--frost);text-decoration:none;font-size:16px}
+  .mobile-menu a.active{background:rgba(255,255,255,.06)}
+}
+
+/* ---------- Sections ---------- */
+.section{padding-block:clamp(72px,10vw,128px);position:relative}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+.sec-head h2{font-size:clamp(34px,5vw,56px);line-height:1.04;font-weight:500;letter-spacing:-.04em;max-width:15ch;margin-top:14px}
+.sec-head p{max-width:440px;color:var(--mist);font-size:17px}
+.divider{height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.07) 50%,rgba(255,255,255,0))}
+
+/* ---------- FAQ ---------- */
+.faq{max-width:860px;display:flex;flex-direction:column}
+.faq details{background:linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,.10) 60%,rgba(255,255,255,0)) bottom left/100% 1px no-repeat}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:22px;font-size:19px;font-weight:500;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .pm{width:32px;height:32px;flex-shrink:0;border-radius:50%;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;transition:transform .25s}
+.faq details[open] .pm{transform:rotate(45deg)}
+.faq details p{padding-bottom:24px;color:var(--mist);max-width:64ch}
+
+/* ---------- CTA / footer ---------- */
+.cta{position:relative;overflow:hidden;border-radius:36px;padding:clamp(40px,7vw,88px) clamp(24px,5vw,72px);border:1px solid var(--line);background:#070810;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.cta-glow{position:absolute;right:-160px;bottom:-260px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(59,107,255,.4),rgba(5,6,10,0) 64%);pointer-events:none}
+.cta h2{position:relative;font-size:clamp(36px,5.5vw,64px);line-height:1.02;font-weight:500;letter-spacing:-.045em;max-width:14ch}
+.cta p{position:relative;color:var(--mist);font-size:18px;max-width:48ch}
+.cta .row{position:relative;display:flex;gap:12px;flex-wrap:wrap}
+footer{padding-block:48px 64px;color:var(--dim);font-size:14px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.08) 50%,rgba(255,255,255,0)) top/100% 1px no-repeat;padding-top:28px}
+.foot nav{display:flex;gap:20px;flex-wrap:wrap}
+.foot a{color:var(--mist);text-decoration:none}
+.foot a:hover{color:var(--frost)}
+/*zt*/
+[hidden]{display:none!important}
+.pill a,.brand{white-space:nowrap}
+@media (max-width: 1180px) and (min-width: 901px){.pill a{padding:9px 12px}}
+@media (max-width: 1020px) and (min-width: 901px){.pill a{padding:9px 9px;font-size:13px}.nav-cta{padding:11px 16px;font-size:14px}}
+:root{--wa:#3DDC97;--wa-t:#7FF0BD;--bub-in:#171A22;--bub-out:#0F3B2C}
+.eyebrow.m{color:var(--wa-t)}
+
+/* hero */
+.wh{position:relative;padding-top:clamp(128px,14vw,176px);padding-bottom:clamp(56px,7vw,96px);overflow:hidden}
+.wh-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 50% at 74% 42%,rgba(61,220,151,.20),rgba(5,6,10,0) 70%),radial-gradient(30% 40% at 96% 90%,rgba(92,200,255,.10),rgba(5,6,10,0) 70%)}
+.wh-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass);box-shadow:var(--hl);font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--wa);box-shadow:0 0 12px var(--wa)}
+.wh h1{font-size:clamp(40px,5vw,68px);line-height:1.02;font-weight:500;letter-spacing:-.045em;margin-top:24px;max-width:15ch}
+.wh h1 span{background:linear-gradient(100deg,#F5F6F8 0%,#7FF0BD 55%,#9BDDFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wh .lede{color:var(--mist);font-size:clamp(17px,1.6vw,19px);max-width:50ch;margin-top:22px}
+.wh .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.proof{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.proof span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass);font-size:14px;color:var(--soft)}
+.proof span i{width:6px;height:6px;border-radius:50%;background:var(--wa)}
+
+.hv-fit{position:relative;width:100%;max-width:560px;aspect-ratio:560/560;justify-self:end}
+.hv{position:absolute;left:0;top:0;width:560px;height:560px;transform-origin:0 0;transform:scale(var(--hs,1))}
+.hcard{position:absolute;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),#0B0D12;border:1px solid rgba(255,255,255,.14);box-shadow:var(--hl),0 40px 80px -30px rgba(0,0,0,.9)}
+.chatc{left:90px;top:40px;width:380px;padding:18px;animation:flt 7s ease-in-out infinite}
+.chatc .top{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.45);color:var(--wa-t);font-weight:600;font-size:14px;flex-shrink:0}
+.chatc .top b{display:block;font-size:15px;font-weight:500}
+.chatc .top small{font-size:12.5px;color:var(--wa-t)}
+.bb{max-width:84%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;margin-top:10px}
+.bb.in{background:var(--bub-in);border:1px solid var(--line);border-top-left-radius:6px}
+.bb.out{margin-left:auto;background:var(--bub-out);border:1px solid rgba(61,220,151,.30);border-top-right-radius:6px}
+.bb[dir="rtl"]{font-family:'Noto Sans Arabic',var(--sans)}
+.bb small{display:block;margin-top:4px;font-size:11px;color:var(--mist);text-align:right}
+.bb .ai{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--wa-t);text-transform:uppercase;margin-bottom:4px}
+.leadc{left:0;top:330px;width:270px;padding:18px;animation:flt 8s ease-in-out infinite -2s}
+.leadc .h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.leadc .h b{font-size:15px;font-weight:500}
+.hot{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;color:var(--amber-t,#FFD27A);background:rgba(245,184,61,.10);border:1px solid rgba(245,184,61,.45)}
+.hot i{width:6px;height:6px;border-radius:50%;background:#F5B83D}
+.kv2{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font-size:13px}
+.kv2 dt{color:var(--mist)}
+.kv2 dd{margin:0;text-align:right;font-weight:500}
+.langc{right:0;top:380px;width:250px;padding:16px;animation:flt 9s ease-in-out infinite -4s}
+.langc .eyebrow{font-size:11px}
+.langs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.langs span{padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);font-size:12.5px;color:var(--soft)}
+.langs span.on{border-color:rgba(61,220,151,.55);color:var(--wa-t);background:rgba(61,220,151,.08)}
+@keyframes flt{50%{transform:translateY(-10px)}}
+
+/* demo */
+.dm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,300px);gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(20px,3vw,40px);border-radius:36px;border:1px solid var(--line);background:rgba(10,11,16,.6);box-shadow:var(--hl);position:relative;overflow:hidden}
+.dm-glow{position:absolute;left:30%;top:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(61,220,151,.16),rgba(5,6,10,0) 64%);pointer-events:none}
+.steps{position:relative;display:flex;flex-direction:column;gap:8px}
+.st{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid transparent;background:none;color:var(--mist);font:inherit;cursor:pointer;position:relative;overflow:hidden}
+.st:hover{background:rgba(255,255,255,.03)}
+.st[aria-current="step"]{border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.06);color:var(--frost)}
+.st .n{font-family:var(--mono);font-size:13px;color:var(--dim);padding-top:2px}
+.st[aria-current="step"] .n{color:var(--wa-t)}
+.st b{display:block;font-weight:500;font-size:16px;color:inherit}
+.st span.d{display:block;font-size:13.5px;color:var(--mist);margin-top:3px;line-height:1.45}
+.st .pb{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--wa);box-shadow:0 0 10px var(--wa)}
+.ctrl{display:flex;gap:10px;align-items:center;margin-top:8px}
+.play{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--line-2);background:var(--glass);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ctrl small{color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+
+.phone{position:relative;width:100%;max-width:380px;aspect-ratio:380/760;margin:0 auto;border-radius:54px;padding:12px;background:linear-gradient(160deg,#2A2E38,#101218 40%,#1B1E26);box-shadow:0 0 0 1px rgba(255,255,255,.14),0 60px 120px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.18)}
+.screen{position:relative;width:100%;height:100%;border-radius:43px;overflow:hidden;background:#07090C;display:flex;flex-direction:column}
+.island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:104px;height:30px;border-radius:20px;background:#000;z-index:3}
+.wbar{display:flex;align-items:center;gap:10px;padding:48px 14px 12px;background:#0E1117;border-bottom:1px solid var(--line)}
+.wbar b{display:block;font-size:14.5px;font-weight:500}
+.wbar small{display:block;font-size:12px;color:var(--wa-t)}
+.wbar .av{width:36px;height:36px;font-size:13px}
+.msgs{flex:1;overflow:hidden;padding:12px 12px 8px;display:flex;flex-direction:column;justify-content:flex-end;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:18px 18px}
+.msgs .bb{margin-top:8px;font-size:13.5px;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+.msgs .sys{align-self:center;margin-top:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11.5px;color:var(--soft);animation:pop .35s ease;text-align:center}
+.msgs .sys.warn{color:#FFD27A;border-color:rgba(245,184,61,.45);background:rgba(245,184,61,.08)}
+.msgs .sys.ok{color:var(--wa-t);border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.08)}
+.bb.agent{background:#10243B;border-color:rgba(92,200,255,.35)}
+.bb.agent .ai{color:var(--cyan-text,#9BDDFF)}
+.typing{display:inline-flex;gap:4px;padding:12px 14px;border-radius:16px;background:var(--bub-out);border:1px solid rgba(61,220,151,.30);margin-left:auto;margin-top:8px;border-top-right-radius:6px}
+.typing.in{margin-left:0;background:var(--bub-in);border-color:var(--line);border-top-right-radius:16px;border-top-left-radius:6px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--mist);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.wcomp{display:flex;align-items:center;gap:8px;padding:10px 12px 22px;background:#0E1117;border-top:1px solid var(--line)}
+.wcomp div{flex:1;height:36px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12.5px;color:var(--dim);display:flex;align-items:center;padding:0 14px}
+.wcomp span{width:36px;height:36px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center}
+.side{display:flex;flex-direction:column;gap:14px}
+.sc{padding:16px 18px;border-radius:20px;border:1px solid var(--line);background:#0B0D12;box-shadow:var(--hl);opacity:.35;transform:translateY(6px);transition:opacity .45s,transform .45s,border-color .45s}
+.sc.on{opacity:1;transform:none;border-color:rgba(61,220,151,.45)}
+.sc .eyebrow{font-size:11px}
+.sc b{display:block;font-size:15px;font-weight:500;margin-top:8px}
+.sc p{font-size:13px;color:var(--mist);margin-top:4px}
+.sc .kv2{font-size:12.5px}
+.sc .kv2 dd{transition:color .3s}
+.sc .kv2 dd.empty{color:var(--dim);font-weight:400}
+
+/* features */
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fc{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:28px;border:1px solid rgba(255,255,255,.10);background:var(--glass);box-shadow:var(--hl)}
+.fc.big{grid-column:span 2}
+.fc .ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.35)}
+.fc h3{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.fc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.fc li{display:flex;gap:10px;color:var(--soft);font-size:15px;line-height:1.5}
+.fc li svg{flex-shrink:0;margin-top:3px}
+.fc li b{color:var(--frost);font-weight:500}
+
+/* languages */
+.lgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.lg{padding:20px;border-radius:22px;border:1px solid var(--line);background:rgba(10,11,16,.6);display:flex;flex-direction:column;gap:10px;min-height:150px}
+.lg .gr{font-size:24px;font-weight:500;letter-spacing:-.01em}
+.lg .gr[dir="rtl"]{font-family:'Noto Sans Arabic',var(--sans);text-align:right}
+.lg b{font-size:15px;font-weight:500;margin-top:auto}
+.lg small{font-size:12.5px;color:var(--mist)}
+
+/* setup */
+.setup{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;position:relative}
+.sp{position:relative;padding:22px;border-radius:24px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--hl)}
+.sp .n{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;border:1px solid rgba(61,220,151,.5);color:var(--wa-t);background:rgba(61,220,151,.06)}
+.sp b{display:block;font-size:17px;font-weight:500;margin-top:16px}
+.sp p{font-size:14px;color:var(--mist);margin-top:6px}
+.sp.live{border-color:rgba(61,220,151,.5);background:linear-gradient(160deg,rgba(61,220,151,.10),rgba(10,11,16,.6) 60%)}
+
+/* dashboard preview */
+.dash{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.dcard{padding:22px;border-radius:26px;border:1px solid var(--line);background:rgba(10,11,16,.72);box-shadow:var(--hl)}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kp div{padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.kp span{display:block;font-size:13px;color:var(--mist)}
+.kp b{display:block;font-size:32px;font-weight:600;letter-spacing:-.03em;margin-top:4px}
+.lt{width:100%;border-collapse:collapse;font-size:14px}
+.lt th{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:400;text-align:left;padding:10px 10px;border-bottom:1px solid var(--line)}
+.lt td{padding:12px 10px;border-bottom:1px solid var(--line)}
+.lt tr:last-child td{border-bottom:none}
+.lt td small{display:block;color:var(--mist);font-size:12px}
+.pl{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;white-space:nowrap}
+.pl i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pl.hotp{color:#FFD27A;background:rgba(245,184,61,.1);border:1px solid rgba(245,184,61,.45)}
+.pl.ai{color:var(--wa-t);background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.4)}
+.pl.hum{color:#9BDDFF;background:rgba(92,200,255,.1);border:1px solid rgba(92,200,255,.4)}
+
+/* pricing */
+.price-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.pc{padding:clamp(26px,4vw,44px);border-radius:32px;border:1px solid rgba(61,220,151,.45);background:linear-gradient(160deg,rgba(61,220,151,.08),rgba(10,11,16,.8) 55%);box-shadow:0 0 0 4px rgba(61,220,151,.05),0 0 60px rgba(61,220,151,.12),var(--hl);display:flex;flex-direction:column;gap:18px}
+.pc .amt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pc .amt b{font-size:clamp(48px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-height:1}
+.pc .amt span{color:var(--mist);font-size:18px}
+.pay{display:flex;gap:8px;flex-wrap:wrap}
+.pay span{padding:7px 12px;border-radius:10px;border:1px solid var(--line-2);font-size:13px;color:var(--soft);font-family:var(--mono);letter-spacing:.06em}
+.incl2{padding:clamp(26px,4vw,44px);border-radius:32px;border:1px solid var(--line);background:var(--glass)}
+.incl2 ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.incl2 li{display:flex;gap:10px;font-size:15px;color:var(--soft)}
+.incl2 li svg{flex-shrink:0;margin-top:3px}
+
+@media (prefers-reduced-motion: reduce){.chatc,.leadc,.langc{animation:none}.msgs .bb,.msgs .sys{animation:none}.typing i{animation:none}}
+@media (max-width: 1180px){
+  .dm{grid-template-columns:minmax(0,1fr) minmax(0,380px)}
+  .side{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .setup{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width: 1000px){
+  .wh-grid,.dash,.price-wrap{grid-template-columns:minmax(0,1fr)}
+  .hv-fit{justify-self:center}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 760px){
+  .dm{grid-template-columns:minmax(0,1fr)}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .fgrid,.setup{grid-template-columns:minmax(0,1fr)}
+  .fc.big{grid-column:auto}
+  .lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phone{max-width:320px}
+  .dm > div:first-of-type{order:2}
+  .dm .side{order:3}
+}
+/* ==== WA hero v2 ==== */
+/* ---------- Inbox hero ---------- */
+.ih{position:relative;padding-block:clamp(28px,3.5vw,48px) clamp(56px,8vw,110px)}
+.ih-glow{position:absolute;border-radius:50%;pointer-events:none}
+.ih-glow-a{right:-6%;top:-10%;width:900px;height:900px;max-width:120vw;background:radial-gradient(circle,rgba(61,220,151,.30) 0%,rgba(43,163,122,.10) 38%,rgba(5,6,10,0) 66%)}
+.ih-glow-b{left:-240px;bottom:-320px;width:680px;height:680px;background:radial-gradient(circle,rgba(59,107,255,.20),rgba(5,6,10,0) 62%)}
+.ih-word{position:absolute;left:50%;top:clamp(10px,3vw,40px);transform:translateX(-50%);font-size:clamp(140px,22vw,320px);line-height:1;font-weight:600;letter-spacing:-.06em;white-space:nowrap;background:linear-gradient(180deg,rgba(61,220,151,.36) 0%,rgba(61,220,151,.03) 78%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;user-select:none}
+.ih-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:24px;align-items:start}
+.ih-copy{display:flex;flex-direction:column;gap:24px;max-width:560px;padding-top:clamp(8px,1.5vw,24px)}
+.ih-eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+.ih-eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px rgba(61,220,151,.9)}
+.ih h1{font-size:clamp(40px,5.2vw,68px);line-height:1.02;font-weight:500;letter-spacing:-.045em}
+.ih-lede{font-size:clamp(17px,1.4vw,19px);color:var(--mist);max-width:50ch}
+.ih-facts{display:flex;gap:10px;flex-wrap:wrap}
+.fact{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:var(--hl);font-size:14px;color:var(--soft);white-space:nowrap}
+.fact b{color:var(--frost);font-weight:600}
+.fact .plus{color:var(--dim)}
+.fact.live{border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.08);color:var(--mint-text)}
+.fact.live i{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:obPulse 1.6s ease-out infinite}
+.ih-cta{display:flex;gap:12px;flex-wrap:wrap}
+.providers{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px}
+.providers-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.prov{display:inline-flex;align-items:center;gap:8px;padding:7px 13px 7px 9px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);font-size:13px;color:var(--soft);white-space:nowrap}
+.prov .pi{width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.prov small{color:var(--dim);font-size:12px}
+.prov-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+
+.stack-fit{position:relative;width:100%;max-width:640px;aspect-ratio:1/1;justify-self:end}
+.stack{position:absolute;left:0;top:0;width:640px;height:640px;transform-origin:top left;transform:scale(var(--ks,1))}
+.plane{position:absolute;left:70px;width:320px;height:320px;box-sizing:border-box;transform:rotateX(58deg) rotateZ(-45deg);animation:bob 6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:rotateX(58deg) rotateZ(-45deg) translateZ(0)}50%{transform:rotateX(58deg) rotateZ(-45deg) translateZ(12px)}}
+.p1{top:320px;border:1px solid rgba(255,255,255,.20);background:rgba(5,6,10,.7);border-radius:12px;animation-delay:0s}
+.p1-rows{position:absolute;inset:22px;display:flex;flex-direction:column;gap:9px}
+.p1-rows i{display:block;height:13px;border-radius:4px;background:rgba(255,255,255,.10)}
+.p1-rows i:nth-child(3n){background:rgba(255,255,255,.16);width:78%}
+.p1-rows i:nth-child(4n){width:62%}
+.p2{top:215px;border:1px solid rgba(255,255,255,.18);background:rgba(12,14,20,.92);border-radius:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px;animation-delay:-1.5s}
+.p3{top:110px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation-delay:-3s}
+.p4{top:0;border:1.5px solid rgba(61,220,151,.85);background:rgba(61,220,151,.06);box-shadow:0 0 48px rgba(61,220,151,.38),inset 0 0 60px rgba(61,220,151,.14);border-radius:26px;animation-delay:-4.5s}
+.dec{position:absolute;left:28px;top:28px;display:flex;gap:10px}
+.dec span{width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(189,245,221,.8);box-shadow:0 0 14px rgba(61,220,151,.35)}
+.dec-core{position:absolute;left:110px;top:110px;width:100px;height:100px;border-radius:24px;border:1.5px solid rgba(189,245,221,.9);box-shadow:0 0 30px rgba(61,220,151,.6);display:flex;align-items:center;justify-content:center}
+.beam{position:absolute;left:229px;top:150px;width:2px;height:330px;background:linear-gradient(180deg,rgba(61,220,151,0),rgba(61,220,151,.38),rgba(61,220,151,0));z-index:0}
+.beam i{position:absolute;left:-2px;width:6px;height:6px;border-radius:50%;background:#F5F6F8;box-shadow:0 0 10px #3DDC97;animation:rise 3.2s linear infinite;opacity:0}
+.beam i:nth-child(2){animation-delay:.8s}.beam i:nth-child(3){animation-delay:1.6s}.beam i:nth-child(4){animation-delay:2.4s}
+@keyframes rise{0%{top:100%;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:0%;opacity:0}}
+.ltag{position:absolute;left:470px;display:flex;align-items:flex-start;gap:14px}
+.ltag .tick{width:1px;height:58px;background:rgba(255,255,255,.35)}
+.ltag div{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.ltag b{font-weight:500;color:var(--frost)}
+.ltag span{color:var(--mist)}
+.t4{top:110px}.t4 b{color:var(--mint)}
+.t3{top:225px}.t2{top:330px}.t1{top:440px}
+@media (max-width: 1060px){
+  .ih-grid{grid-template-columns:minmax(0,1fr)}
+  .ih-copy{padding-top:clamp(8px,3vw,24px)}
+  .stack-fit{justify-self:center;max-width:560px}
+}
+@media (prefers-reduced-motion: reduce){.plane,.beam i,.float{animation:none!important}}
+/* WA hero plane contents */
+.p1-rows i.l{width:66%;background:rgba(255,255,255,.12)}
+.p1-rows i.r{width:58%;align-self:flex-end;background:rgba(61,220,151,.42)}
+.p1-rows i.s{width:40%}
+.pkg{position:relative;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);padding:14px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.pkg em{display:block;width:55%;height:8px;border-radius:4px;background:rgba(255,255,255,.38)}
+.pkg b{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.18)}
+.pkg b.s{width:65%}
+.pkg u{position:absolute;right:9px;top:9px;text-decoration:none;font:600 9px var(--mono);letter-spacing:.06em;color:#04140C;background:#7FF0BD;padding:2px 5px;border-radius:5px}
+.p3{justify-content:center}
+.lf{display:grid;grid-template-columns:34% minmax(0,1fr);gap:12px;align-items:center;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.lf span{height:6px;border-radius:4px;background:rgba(255,255,255,.22)}
+.lf i{height:8px;border-radius:4px;background:rgba(255,255,255,.40)}
+.lf.hot{border-color:rgba(245,184,61,.6);background:rgba(245,184,61,.08)}
+.lf.hot i{background:rgba(255,210,122,.8)}
+.prov .pi{font:600 10px var(--mono);color:var(--mint-text)}
+.fact.live i{flex-shrink:0}
+
+/* ===== Zenith dashboard tour · self-contained (scoped to #tour) ===== */
+#tour{--zt-void:#05060A;--zt-frost:#F5F6F8;--zt-mist:#A9AEBA;--zt-dim:#7D8392;--zt-cyan:#5CC8FF;--zt-mint:#3DDC97;--zt-mint-t:#7FF0BD;
+  --zt-line:rgba(255,255,255,.10);--zt-line2:rgba(255,255,255,.16);--zt-glass:rgba(255,255,255,.04);--zt-hl:inset 0 1px 0 rgba(255,255,255,.10);
+  --zt-sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;--zt-mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  position:relative;padding-block:clamp(72px,10vw,128px);color:var(--zt-frost);font-family:var(--zt-sans);scroll-margin-top:80px}
+#tour *{box-sizing:border-box}
+#tour h2,#tour h3,#tour p{margin:0}
+#tour .zt-wrap{max-width:1280px;margin:0 auto;padding-inline:clamp(16px,4vw,48px)}
+#tour .zt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+#tour .zt-eyebrow{font-family:var(--zt-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--zt-cyan)}
+#tour .zt-head h2{font-size:clamp(34px,5vw,56px);line-height:1.04;font-weight:500;letter-spacing:-.04em;max-width:15ch;margin-top:14px;text-wrap:balance}
+#tour .zt-head p{max-width:440px;color:var(--zt-mist);font-size:17px;line-height:1.6}
+#tour .zt-inc{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 14px 7px 10px;border-radius:999px;border:1px solid rgba(61,220,151,.35);background:rgba(61,220,151,.07);color:var(--zt-mint-t);font-size:13px}
+#tour .zt-inc i{width:7px;height:7px;border-radius:50%;background:var(--zt-mint);box-shadow:0 0 10px var(--zt-mint)}
+#tour .zt-play{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--zt-line2);background:var(--zt-glass);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:2px}
+#tour .zt-chips{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#tour .zt-chip{display:flex;flex-direction:column;gap:12px;padding:14px 4px 4px;border:none;background:transparent;text-align:left;color:var(--zt-dim);font-family:var(--zt-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;min-height:44px}
+#tour .zt-chip[aria-current="step"]{color:var(--zt-frost)}
+#tour .zt-chip .bar{position:relative;display:block;width:100%;height:2px;border-radius:2px;background:rgba(255,255,255,.10);overflow:hidden}
+#tour .zt-chip .bar i{position:absolute;left:0;top:0;height:100%;width:0;background:rgba(255,255,255,.35)}
+#tour .zt-chip[aria-current="step"] .bar i{background:var(--zt-cyan);box-shadow:0 0 10px var(--zt-cyan)}
+#tour .zt-play:focus-visible,#tour .zt-chip:focus-visible{outline:2px solid var(--zt-cyan);outline-offset:3px}
+#tour .zt-shell{position:relative;isolation:isolate;overflow:hidden;border-radius:36px;border:1px solid var(--zt-line);padding:clamp(12px,3.4vw,48px) clamp(10px,5.4vw,80px) clamp(12px,2.6vw,32px)}
+#tour .zt-bg{position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(52% 62% at 8% 12%,rgba(139,92,246,.78),rgba(139,92,246,0) 70%),
+  radial-gradient(50% 60% at 94% 8%,rgba(59,107,255,.82),rgba(59,107,255,0) 70%),
+  radial-gradient(55% 55% at 78% 100%,rgba(92,200,255,.55),rgba(92,200,255,0) 70%),
+  radial-gradient(42% 48% at 14% 96%,rgba(224,82,240,.40),rgba(224,82,240,0) 70%),
+  linear-gradient(160deg,#17113A 0%,#0B1030 48%,#07162C 100%)}
+#tour .zt-bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 70% at 50% 45%,#000,transparent 85%);mask-image:radial-gradient(70% 70% at 50% 45%,#000,transparent 85%)}
+#tour .zt-bg::after{content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#tour .zt-fit{position:relative;width:100%}
+#tour .zt-mac{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:16px;overflow:hidden;background:#05060A;border:1px solid rgba(255,255,255,.18);box-shadow:0 60px 140px -30px rgba(3,4,12,.9),0 24px 60px -20px rgba(20,16,60,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+#tour .zt-bar{position:relative;height:44px;display:flex;align-items:center;padding:0 18px;background:linear-gradient(180deg,#1B1E28,#12141B);border-bottom:1px solid rgba(255,255,255,.08)}
+#tour .zt-dots{display:flex;gap:9px}
+#tour .zt-dots i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.35)}
+#tour .zt-dots i:nth-child(1){background:#FF5F57}#tour .zt-dots i:nth-child(2){background:#FEBC2E}#tour .zt-dots i:nth-child(3){background:#28C840}
+#tour .zt-url{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;height:28px;padding:0 16px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);color:var(--zt-mist);font-size:13px;white-space:nowrap}
+#tour .zt-url svg{opacity:.7}
+#tour .zt-view{position:relative;background:#05060A}
+#tour .zt-view iframe{display:block;width:100%;height:100%;border:0;background:#05060A}
+#tour .zt-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--zt-dim);font-family:var(--zt-mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+#tour .zt-foot{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);align-items:center;margin-top:clamp(14px,2.4vw,30px);padding:18px 22px;border-radius:24px;background:rgba(5,6,10,.55);border:1px solid rgba(255,255,255,.10);box-shadow:var(--zt-hl);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#tour .zt-cap{min-height:96px;display:flex;flex-direction:column;justify-content:center}
+#tour .zt-cap .n{font-family:var(--zt-mono);font-size:12px;letter-spacing:.14em;color:var(--zt-cyan);text-transform:uppercase}
+#tour .zt-cap h3{font-size:clamp(20px,2vw,24px);font-weight:500;letter-spacing:-.02em;line-height:1.15;margin:8px 0 6px}
+#tour .zt-cap p{color:var(--zt-mist);font-size:14.5px;line-height:1.5;max-width:52ch}
+#tour .zt-ctrl{display:flex;align-items:flex-start;gap:10px}
+#tour .zt-chips{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width: 900px){#tour .zt-foot{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}#tour .zt-cap{min-height:0}}
+@media (max-width: 700px){#tour .zt-chips{grid-template-columns:repeat(3,minmax(0,1fr))}#tour .zt-shell{border-radius:24px}#tour .zt-mac{border-radius:10px}}
+
+#tour .zt-eyebrow,#tour .zt-cap .n{color:var(--zt-mint)}
+#tour .zt-chip[aria-current="step"] .bar i{background:var(--zt-mint);box-shadow:0 0 10px var(--zt-mint)}
+#tour .zt-bg{background:radial-gradient(60% 70% at 18% 20%,rgba(61,220,151,.55),rgba(61,220,151,0) 70%),radial-gradient(55% 65% at 85% 30%,rgba(59,107,255,.55),rgba(59,107,255,0) 70%),radial-gradient(60% 60% at 60% 100%,rgba(43,163,122,.45),rgba(43,163,122,0) 70%),linear-gradient(135deg,#06231A,#0A1433 60%,#05060A)}
+
+
+</style>
+<style>
+.msgs .bb{white-space:pre-line}
+/* Zeen: nine languages, six setup steps, two plans and an eight-part tour of real screenshots. */
+.lgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lgrid .lg{min-height:118px}
+.setup{grid-template-columns:repeat(6,minmax(0,1fr))}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.plans .pc{display:flex;flex-direction:column;gap:12px}
+.plans .pc.alt{border-color:var(--line-2);box-shadow:none;background:var(--glass)}
+.plans .pc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
+.plans .pc li{display:flex;gap:10px;font-size:15px;color:var(--soft)}
+.plans .pc li svg{flex-shrink:0;margin-top:3px}
+.trial-tag{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid rgba(61,220,151,.45);color:var(--wa-t);background:rgba(61,220,151,.08)}
+#tour .zt-chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 12px}
+#tour .zt-chip{padding-top:6px;gap:8px;letter-spacing:.08em;white-space:nowrap}
+#tour .zt-view img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;transition:opacity .45s ease}
+#tour .zt-view img.on{opacity:1}
+#tour .zt-hot{position:absolute;border:0;padding:0;background:transparent;border-radius:14px;cursor:pointer}
+#tour .zt-hot:hover{background:rgba(255,255,255,.06)}
+#tour .zt-hot:focus-visible{outline:2px solid var(--zt-cyan);outline-offset:2px}
+#tour .zt-note{margin-top:12px;font-size:12.5px;color:var(--zt-dim);text-align:center}
+.foot-legal{margin-top:18px;font-size:12.5px;color:var(--dim)}
+@media (max-width: 1180px){.lgrid,.setup{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width: 1000px){.plans{grid-template-columns:minmax(0,1fr)}}
+@media (max-width: 600px){#tour .zt-chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width: 760px){.setup{grid-template-columns:minmax(0,1fr)}.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion: reduce){#tour .zt-view img{transition:none}}
+</style>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <div class="nav-row">
+      <a class="brand" href="#top" aria-label="Zenith Studio, back to top">
+        <img class="zicon" src="/brand/zenith-mark.png" alt="" width="36" height="36">
+        <span class="zword">Zenith Studio</span>
+      </a>
+      <nav class="pill" aria-label="Sections"><a href="#demo" data-nav="demo">Demo</a><a href="#tour" data-nav="tour">Dashboard</a><a href="#features" data-nav="features">Features</a><a href="#languages" data-nav="languages">Languages</a><a href="#setup" data-nav="setup">Setup</a><a href="#pricing" data-nav="pricing">Pricing</a><a href="#faq" data-nav="faq">FAQ</a></nav>
+      <a class="btn btn-primary btn-sm nav-cta js-start" href="#pricing">Get started</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg>
+      </button>
+    </div>
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Sections" hidden><a href="#demo" data-nav="demo">Demo</a><a href="#tour" data-nav="tour">Dashboard</a><a href="#features" data-nav="features">Features</a><a href="#languages" data-nav="languages">Languages</a><a href="#setup" data-nav="setup">Setup</a><a href="#pricing" data-nav="pricing">Pricing</a><a href="#faq" data-nav="faq">FAQ</a><a href="#pricing" class="js-start" data-nav="pricing">Get started</a></nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="ih" aria-labelledby="hero-title">
+  <div class="ih-glow ih-glow-a"></div>
+  <div class="ih-glow ih-glow-b"></div>
+  <div class="ih-word" aria-hidden="true">Travel</div>
+  <div class="wrap ih-grid">
+    <div class="ih-copy">
+      <span class="ih-eyebrow"><i></i>For UK travel agencies · WhatsApp</span>
+      <h1 id="hero-title">Meet Zeen, your AI travel advisor on WhatsApp.</h1>
+      <p class="ih-lede">Zeen answers your agency’s WhatsApp from your own trips and prices, works out group quotes, qualifies every lead and brings in your team when a person is needed. If it can’t price or answer something, it hands the chat over.</p>
+      <div class="ih-facts">
+        <span class="fact">From <b>£39</b>/month</span>
+        <span class="fact live"><i></i>3 days free</span>
+        <span class="fact">Set up yourself, no calls</span>
+        <span class="fact">Replies 24/7</span>
+        <span class="fact live"><i></i>Meta-verified business · approved Tech Provider</span>
+      </div>
+      <div class="ih-cta">
+        <a class="btn btn-primary js-start" href="#pricing">Get started <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#05060A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+        <a class="btn btn-glass" href="#demo">See the demo</a>
+      </div>
+      <div class="providers" aria-label="Replies in">
+        <span class="providers-label">Replies in</span><span class="prov"><span class="pi">EN</span>English</span><span class="prov"><span class="pi">FR</span>Français</span><span class="prov"><span class="pi">ES</span>Español</span><span class="prov"><span class="pi">AR</span>العربية</span><span class="prov"><span class="pi">DE</span>Deutsch</span><span class="prov"><span class="pi">IT</span>Italiano</span><span class="prov"><span class="pi">PT</span>Português</span><span class="prov"><span class="pi">TR</span>Türkçe</span><span class="prov"><span class="pi">UR</span>اردو</span>
+      </div>
+    </div>
+
+    <div class="stack-fit" id="stackFit" aria-hidden="true">
+      <div class="stack" id="stack">
+        <div class="beam"><i></i><i></i><i></i><i></i></div>
+        <div class="plane p1"><div class="p1-rows"><i class="l"></i><i class="r"></i><i class="l s"></i><i class="l"></i><i class="r s"></i><i class="l"></i><i class="r"></i><i class="l s"></i><i class="r"></i><i class="l"></i></div></div>
+        <div class="plane p2"><div class="pkg"><em></em><b></b><b class="s"></b><u>£</u></div><div class="pkg"><em></em><b></b><b class="s"></b><u>£</u></div><div class="pkg"><em></em><b></b><b class="s"></b><u>£</u></div><div class="pkg"><em></em><b></b><b class="s"></b><u>£</u></div></div>
+        <div class="plane p3"><div class="lf"><span></span><i></i></div><div class="lf"><span></span><i></i></div><div class="lf"><span></span><i></i></div><div class="lf"><span></span><i></i></div><div class="lf hot"><span></span><i></i></div></div>
+        <div class="plane p4"><div class="dec"><span></span><span></span><span></span></div><div class="dec-core"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#BDF5DD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 00-4 0v5M14 10V4a2 2 0 00-4 0v6M10 10.5V6a2 2 0 00-4 0v8c0 4.4 3.6 8 8 8h1a7 7 0 007-7v-3a2 2 0 00-4 0"></path></svg></div></div>
+        <div class="ltag t4"><span class="tick"></span><div><b>04 · Your team</b><span>Takes over when needed</span></div></div>
+        <div class="ltag t3"><span class="tick"></span><div><b>03 · Lead captured</b><span>Qualified and saved</span></div></div>
+        <div class="ltag t2"><span class="tick"></span><div><b>02 · Your trips</b><span>Answers from your prices</span></div></div>
+        <div class="ltag t1"><span class="tick"></span><div><b>01 · WhatsApp</b><span>Every message, any hour</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="demo" aria-labelledby="demo-title" style="padding-top:clamp(32px,4vw,56px)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">Demo</span><h2 id="demo-title">Everything Zeen does in a chat.</h2></div>
+      <p>Nine moments from a travel agency’s WhatsApp. Pick one, or let it play. A sample agency, with sample trips and prices.</p>
+    </div>
+    <div class="dm">
+      <div class="dm-glow" aria-hidden="true"></div>
+      <div>
+        <div class="steps" id="steps" role="group" aria-label="Demo steps"><button class="st" type="button" data-s="0"><span class="n">01</span><span><b>Answers from your trips</b><span class="d">Hotels, board, what’s included, policies.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="1"><span class="n">02</span><span><b>Works out the price</b><span class="d">Adults, child ages, season, extras, deposit and balance.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="2"><span class="n">03</span><span><b>Offers your group package</b><span class="d">A package priced for their group comes first.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="3"><span class="n">04</span><span><b>Asks for what’s missing</b><span class="d">No total until it has the details it needs.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="4"><span class="n">05</span><span><b>Replies in their language</b><span class="d">Nine languages, read from each message.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="5"><span class="n">06</span><span><b>Captures the booking lead</b><span class="d">Saved to your pipeline, and your team is told.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="6"><span class="n">07</span><span><b>Hands off what it can’t answer</b><span class="d">The question is saved so you can answer it once.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="7"><span class="n">08</span><span><b>Keeps documents out</b><span class="d">Passport or card numbers are never accepted.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="8"><span class="n">09</span><span><b>Your team takes over</b><span class="d">Complaints go to a person, and Zeen stops.</span></span><span class="pb"></span></button></div>
+        <div class="ctrl"><button class="play" id="playBtn" type="button" aria-label="Pause demo"></button><small>Sample data</small></div>
+      </div>
+      <div class="phone" aria-label="WhatsApp conversation preview">
+        <div class="screen">
+          <span class="island" aria-hidden="true"></span>
+          <div class="wbar"><span class="av">EC</span><div><b>Emma Clarke</b><small id="wstat">online</small></div></div>
+          <div class="msgs" id="msgs" aria-live="polite"></div>
+          <div class="wcomp" aria-hidden="true"><div>Message</div><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#04140C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"></path></svg></span></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="sc" id="sc0"><span class="eyebrow m">Knowledge base</span><b id="kbT">Waiting for a question</b><p id="kbD">Answers come from the trips, packages and FAQs you add.</p></div>
+        <div class="sc" id="sc1"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow m">Lead captured</span><span class="hot" id="hotTag" hidden><i></i>Hot</span></div>
+          <dl class="kv2" id="leadKV"><dt>Travellers</dt><dd class="empty">–</dd><dt>From</dt><dd class="empty">–</dd><dt>Dates</dt><dd class="empty">–</dd><dt>Trip</dt><dd class="empty">–</dd><dt>Budget</dt><dd class="empty">–</dd></dl></div>
+        <div class="sc" id="sc2"><span class="eyebrow m" id="alT">Your team</span><b id="alH">No action needed</b><p id="alD">Your team gets an email when a chat needs a person.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tour" aria-labelledby="tour-title">
+  <div class="zt-wrap">
+    <div class="zt-head">
+      <div><span class="zt-eyebrow">Your dashboard</span><h2 id="tour-title">Your dashboard, on a guided tour.</h2></div>
+      <div><p>This is the dashboard your team uses. Take the tour, or click its menu to look around. The screens show a sample agency with sample data.</p><span class="zt-inc"><i></i>Included in your plan</span></div>
+    </div>
+    <div class="zt-shell">
+      <div class="zt-bg" aria-hidden="true"></div>
+      <div class="zt-fit" id="ztFit"><div class="zt-mac" id="ztMac"><div class="zt-bar"><div class="zt-dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="zt-url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg>Zeen · Dashboard</div></div><div class="zt-view" id="ztView"><img class="on" src="/demos/uk/zeen/overview.webp" width="2160" height="1350" loading="lazy" alt="Zeen dashboard, Overview: start the day with what needs you"><img src="/demos/uk/zeen/inbox.webp" width="2160" height="1350" loading="lazy" alt="Zeen dashboard, Inbox: every chat, with the trip summed up"><img src="/demos/uk/zeen/leads.webp" width="2160" height="1350" loading="lazy" alt="Zeen dashboard, Leads: from first message to booked"><img src="/demos/uk/zeen/knowledge.webp" width="2160" height="1350" loading="lazy" alt="Zeen dashboard, Knowledge: what zeen is allowed to say"><img src="/demos/uk/zeen/unanswered.webp" width="2160" height="1350" loading="lazy" alt="Zeen dashboard, Unanswered: teach zeen once"><img src="/demos/uk/zeen/simulator.webp" width="2160" height="1350" loading="lazy" alt="Zeen dashboard, Simulator: try it before customers do"><img src="/demos/uk/zeen/analytics.webp" width="2160" height="1350" loading="lazy" alt="Zeen dashboard, Analytics: see what zeen brings in"><img src="/demos/uk/zeen/settings.webp" width="2160" height="1350" loading="lazy" alt="Zeen dashboard, Settings: your rules, your team"><button type="button" class="zt-hot" data-go="0" data-view="overview" aria-label="Show Overview" style="left:1.111%;top:17.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="1" data-view="inbox" aria-label="Show Inbox" style="left:1.111%;top:22.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="2" data-view="leads" aria-label="Show Leads" style="left:1.111%;top:27.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="3" data-view="knowledge" aria-label="Show Knowledge base" style="left:1.111%;top:32.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="5" data-view="simulator" aria-label="Show Simulator" style="left:1.111%;top:37.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="6" data-view="analytics" aria-label="Show Analytics" style="left:1.111%;top:42.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="7" data-view="settings" aria-label="Show Settings" style="left:1.111%;top:47.556%;width:15.486%;height:4.667%"></button></div></div></div>
+      <div class="zt-foot">
+        <div class="zt-cap" id="ztCap" aria-live="polite"></div>
+        <div class="zt-ctrl"><button class="zt-play" id="ztPlay" type="button" aria-label="Pause tour"></button><div class="zt-chips" id="ztChips" role="group" aria-label="Tour chapters"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<section class="section" id="features" aria-labelledby="feat-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">What it does</span><h2 id="feat-title">Built for how travel agencies sell.</h2></div>
+      <p>One advisor that answers, quotes, qualifies and hands off, with a dashboard for your team.</p>
+    </div>
+    <div class="fgrid"><div class="fc big"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 01-11.5 7.2L4 21l1.8-5.5A8 8 0 1121 12z"></path></svg></span><h3>Your travel advisor</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Answers from your knowledge base:</b> trips, hotels, board, departures, inclusions, FAQs and policies.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Replies in nine languages,</b> following the language of each message.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Answers 24/7,</b> with the tone and sign-off you choose.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Doesn’t guess.</b> If the answer isn’t there, the chat goes to your team.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path></svg></span><h3>Quotes</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Totals worked out in code</b> from your seasons, child and infant prices, supplements and extras.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Group packages first,</b> with the cheaper price of the trip alone when that applies.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Asks for missing details,</b> such as a child’s age or the travel date.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 11l2 2 4-4"></path></svg></span><h3>Leads and sales</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Captures</b> destination, dates, travellers, budget and departure city.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Pipeline board</b> from New to Booked, with values and follow-ups.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Quote builder and your payment link</b> for your team, inside the chat.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 00-4 0v5M14 10V4a2 2 0 00-4 0v6M10 10.5V6a2 2 0 00-4 0v8c0 4.4 3.6 8 8 8h1a7 7 0 007-7v-3a2 2 0 00-4 0"></path></svg></span><h3>Human handoff</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Hands off</b> when someone asks for a person, complains, or Zeen can’t answer.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Your rules:</b> trip value or group size above your limits.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Take over</b> from the dashboard or your WhatsApp Business app. Zeen pauses.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Email alerts,</b> to the whole team or taking turns.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4"></path></svg></span><h3>Day to day</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Office hours</b> and an out-of-hours note on handoffs.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Occasion dates</b> you enter, such as school holidays.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Unanswered questions and analytics</b> show what to improve.</span></li></ul></div><div class="fc big"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg></span><h3>Set it up yourself</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Connect your own WhatsApp number</b> through Meta’s login.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Add trips and packages</b> in step-by-step forms, or import a CSV spreadsheet.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Test in the Simulator,</b> then go live.</span></li></ul></div><div class="fc" style="border-color:rgba(245,184,61,.35)"><span class="ic" style="background:rgba(245,184,61,.08);border-color:rgba(245,184,61,.4)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><h3>What it is built never to do</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Make up a price, date or seat</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Say a booking is confirmed. Only your team can</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Ask for or accept passport or card numbers</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Give visa or legal advice beyond what you wrote</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Chat about things unrelated to your business</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Keep talking after your team steps in</span></li></ul></div></div>
+  </div>
+</section>
+
+<section class="section" id="languages" aria-labelledby="lang-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">Languages</span><h2 id="lang-title">Replies in the customer’s language.</h2></div>
+      <p>Zeen replies in the language the customer writes in, read from each message. You choose which of the nine to switch on.</p>
+    </div>
+    <div class="lgrid"><div class="lg"><span class="gr" dir="ltr" lang="en">Welcome</span><b>English</b></div><div class="lg"><span class="gr" dir="ltr" lang="fr">Bienvenue</span><b>French</b></div><div class="lg"><span class="gr" dir="ltr" lang="es">Bienvenido</span><b>Spanish</b></div><div class="lg"><span class="gr" dir="rtl" lang="ar">أهلاً وسهلاً</span><b>Arabic</b></div><div class="lg"><span class="gr" dir="ltr" lang="de">Willkommen</span><b>German</b></div><div class="lg"><span class="gr" dir="ltr" lang="it">Benvenuti</span><b>Italian</b></div><div class="lg"><span class="gr" dir="ltr" lang="pt">Bem-vindo</span><b>Portuguese</b></div><div class="lg"><span class="gr" dir="ltr" lang="tr">Hoş geldiniz</span><b>Turkish</b></div><div class="lg"><span class="gr" dir="rtl" lang="ur">خوش آمدید</span><b>Urdu</b></div></div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<section class="section" id="setup" aria-labelledby="setup-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">Self-serve setup</span><h2 id="setup-title">Live without a single call.</h2></div>
+      <p>Start your trial, connect your WhatsApp number, add your trips, test Zeen and go live.</p>
+    </div>
+    <div class="setup"><div class="sp"><span class="n">01</span><b>Start your trial</b><p>Pick a plan. Your account is created and we email your sign-in link.</p></div><div class="sp"><span class="n">02</span><b>Connect WhatsApp</b><p>Link your number through Meta’s own login.</p></div><div class="sp"><span class="n">03</span><b>Add your trips</b><p>Use the forms, or import a CSV spreadsheet.</p></div><div class="sp"><span class="n">04</span><b>Set your rules</b><p>Tone, languages, hours and when to hand off.</p></div><div class="sp"><span class="n">05</span><b>Test it</b><p>Chat with Zeen in the Simulator.</p></div><div class="sp live"><span class="n">06</span><b>Go live</b><p>Customers get replies, day and night.</p></div></div>
+  </div>
+</section>
+
+
+<div class="wrap"><div class="divider"></div></div>
+
+<section class="section" id="pricing" aria-labelledby="price-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">Pricing</span><h2 id="price-title">Two plans. Try either free for 3 days.</h2></div>
+      <p>Priced in pounds. Your card is entered at checkout, and the first payment is taken when the 3 days end. Cancel anytime.</p>
+    </div>
+    <div class="plans"><div class="pc"><span class="eyebrow m">Starter</span><div class="amt"><b>£39</b><span>/ month</span></div><span class="trial-tag">3 days free · 50 AI replies</span><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Up to 1,000 AI replies a month</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>1 team seat</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Up to 15 live trips and group packages</span></li></ul><a class="btn btn-primary" data-plan="Starter" href="https://whop.com/checkout/ch_znpSBYfSqqrpBlx/" target="_blank" rel="noopener" style="align-self:flex-start">Start Starter free <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#05060A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div><div class="pc alt"><span class="eyebrow m">Agency Pro</span><div class="amt"><b>£79</b><span>/ month</span></div><span class="trial-tag">3 days free · 50 AI replies</span><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Up to 2,500 AI replies a month</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>3 team seats, with chats shared or taking turns</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Up to 30 live trips and group packages</span></li></ul><a class="btn btn-glass" data-plan="Agency Pro" href="https://whop.com/checkout/ch_JWj6I98xItnZQGz/" target="_blank" rel="noopener" style="align-self:flex-start">Start Agency Pro free </a></div></div>
+    <div class="incl2" style="margin-top:16px"><span class="eyebrow" style="color:var(--mist)">In both plans</span><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Zeen, your AI travel advisor on your WhatsApp number</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Replies in nine languages</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Quotes worked out from your own prices, and group packages</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Lead capture, pipeline board and full chat history</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Shared inbox, takeover, internal notes, quote builder and your payment link</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Handoff rules, office hours and occasion dates</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Simulator, unanswered questions and analytics</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>CSV spreadsheet import</li></ul>
+      <p class="muted" style="font-size:14px;margin-top:18px">Need more replies on a paid plan? Add 500 for £15 from your dashboard. One payment, and they don’t expire. You can also set a lower monthly limit of your own.</p>
+      <p class="muted" style="font-size:13px;margin-top:8px">Our price covers the software only. WhatsApp’s own message fees are billed by Meta to your agency’s WhatsApp Business account.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="eyebrow m">FAQ</span><h2 id="faq-title">Questions travel agencies ask.</h2></div></div>
+    <div class="faq"><details><summary>What is Zeen?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Zeen is an AI travel advisor for travel agencies. It answers your customers on your WhatsApp number from your own trips, prices and policies, and passes chats to your team. It is for your agency’s customers, not a general chatbot.</p></details><details><summary>Is this approved by Meta?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Yes. Zenith Studio is a Meta-verified business, and our app went through Meta’s App Review and was approved for the WhatsApp Business messaging and management permissions, which is what makes us an approved Tech Provider. It is why you can connect your own number through Meta’s own login, on your own WhatsApp Business account that stays yours.</p></details><details><summary>Can it get a price wrong?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Zeen answers from what you add, and group totals are calculated by code from your prices, not by the AI. Replies are checked before they are sent, and if something can’t be answered or priced, the chat goes to your team. The AI still reads the customer’s request, so it can misunderstand it: each quote says who it is priced for, and your team can see every chat and take over.</p></details><details><summary>What kind of agencies is it for?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Travel agencies of every kind: beach holidays, city breaks, tours, cruises, ski, family trips, honeymoons, adventure, and Umrah and Hajj.</p></details><details><summary>Which languages does it speak?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>English, French, Spanish, Arabic, German, Italian, Portuguese, Turkish and Urdu. It replies in the language the customer used for that message, among those you switch on.</p></details><details><summary>Can my team take over a conversation?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Yes, from the dashboard or from your own WhatsApp Business app. Zeen pauses as soon as a person replies, and you can hand the chat back.</p></details><details><summary>When does it hand off automatically?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>When someone asks for a person, complains, or asks something Zeen can’t answer. You can also hand off by trip value or group size, and mark answers or trips that should always go to your team.</p></details><details><summary>How do I connect my WhatsApp number?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>In your dashboard, connect through Meta: log in with the Facebook account that manages your business, choose or create your WhatsApp Business account and add the number your customers message. No developer is needed. Then add your trips, test in the Simulator and go live.</p></details><details><summary>How does the free trial work?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Both plans start with 3 days free and up to 50 AI replies. You enter your card at checkout, and the monthly price is charged when the trial ends unless you cancel before then. You can cancel from Settings in your dashboard.</p></details><details><summary>Who pays WhatsApp’s message fees?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Your agency does, directly to Meta, on your own WhatsApp Business account. Add a payment method in WhatsApp Manager when you connect your number. Meta charges for replies inside the 24-hour window as well as for template messages, while the first 72 hours after someone taps a Click-to-WhatsApp ad stay free. Zeen’s price covers the software only, with no extra Meta markup from us.</p></details></div>
+  </div>
+</section>
+
+<section class="section" id="book" aria-labelledby="book-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <div class="cta-glow" style="background:radial-gradient(circle,rgba(61,220,151,.30),rgba(5,6,10,0) 64%)"></div>
+      <span class="eyebrow m" style="position:relative">Get started</span>
+      <h2 id="book-title">Give every traveller an answer tonight.</h2>
+      <p>Connect your WhatsApp, add your trips and let Zeen answer while your team is away.</p>
+      <div class="row"><a class="btn btn-primary js-start" href="#pricing">Get started <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#05060A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="btn btn-glass" href="#demo">Replay the demo</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#top" style="font-size:15px"><img class="zicon" src="/brand/zenith-mark.png" alt="" width="28" height="28" style="width:28px;height:28px"><span class="zword" style="font-size:16px">Zenith Studio</span></a>
+      <nav aria-label="Footer"><a href="#demo">Demo</a><a href="#features">Features</a><a href="#setup">Setup</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+      <span>© 2026 Zenith Studio</span>
+    </div>
+    <p class="foot-legal">WhatsApp is a trademark of Meta. Zenith Studio is not affiliated with Meta.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* The two plan buttons link straight to their own checkouts; every other Get started scrolls to pricing. */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* nav */
+  var nav = document.getElementById('nav'), menuBtn = document.getElementById('menuBtn'), menu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', function () { var o = menu.hidden; menu.hidden = !o; menuBtn.setAttribute('aria-expanded', String(o)); menuBtn.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]'); if (!a) return;
+    var id = a.getAttribute('href').slice(1), t = id === 'top' ? null : document.getElementById(id);
+    if (id !== 'top' && !t) return; e.preventDefault(); menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false');
+    if (id === 'top') window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); else t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+  window.addEventListener('scroll', function () { nav.classList.toggle('scrolled', window.scrollY > 8); }, { passive: true });
+  var links = document.querySelectorAll('[data-nav]'), secs = ['demo', 'tour', 'features', 'languages', 'setup', 'pricing', 'faq'].map(function (id) { return document.getElementById(id); });
+  function setActive() { var y = window.scrollY + 140, cur = ''; secs.forEach(function (s) { if (s && s.offsetTop <= y) cur = s.id; }); links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('data-nav') === cur); }); }
+  window.addEventListener('scroll', setActive, { passive: true }); setActive();
+
+  /* hero scale */
+  var skFit = document.getElementById('stackFit'), sk = document.getElementById('stack');
+  function fit() { sk.style.setProperty('--ks', Math.min(1, skFit.clientWidth / 640)); }
+  fit(); if ('ResizeObserver' in window) new ResizeObserver(fit).observe(skFit); else window.addEventListener('resize', fit);
+
+  /* ---------- demo (sample data) ---------- */
+  var SCENES = [{"msgs":[{"f":"c","t":"What is included in the Bali Honeymoon for Two?"},{"f":"ai","t":"The Bali Honeymoon for Two includes:\n• Beach villa\n• Sunset dinner\n• Spa for two\nWhen would you like to travel?"}],"side":{"kb":["Bali Honeymoon for Two","A group package from your knowledge base."]}},{"msgs":[{"f":"c","t":"How much is Bali Escape for 2 adults and a child aged 6 on 14 June, with the private airport transfer?"},{"f":"ai","t":"The total for Bali Escape on 14 June for 2 adults and a 6-year-old, including a private airport transfer, is £3,250. The deposit is £600 and the balance of £2,650 is due 8 weeks before. Prices are subject to availability. Which departure airport would you prefer, London Heathrow or Manchester?","lead":{"0":"2 adults, 1 child","2":"14 June","3":"Bali Escape"}}],"side":{"kb":["Bali Escape","Season prices, child price, transfer and deposit. The total is calculated in code."]}},{"msgs":[{"f":"c","t":"How much is Orlando Parks for 2 adults and 2 children aged 5 and 8 on 2 August?"},{"f":"ai","t":"Our Orlando Family Fun package for 2 adults and 2 children costs £4,380 in total. Booked on its own, Orlando Parks for the same people comes to £5,680. Which departure airport would you prefer?","lead":{"0":"2 adults, 2 children","2":"2 August","3":"Orlando Family Fun"}}],"side":{"kb":["Orlando Family Fun","A package priced for exactly this group comes first."]}},{"msgs":[{"f":"c","t":"What would Bali Escape cost for 2 adults and 2 kids on 14 June?"},{"f":"ai","t":"For Bali Escape on 14 June, the price per person is £1,190 for adults and £830 for children aged 2 to 11. The deposit is £200 per person. Could you let me know the ages of the children?","lead":{"0":"2 adults, 2 children","2":"14 June","3":"Bali Escape"}}],"side":{"kb":["Bali Escape","No total until the children’s ages are known."]}},{"msgs":[{"f":"c","t":"Hallo, was kostet die Bali Escape für 2 Erwachsene und ein Kind (6 Jahre) am 14. Juni?","lang":"de","d":"ltr"},{"f":"ai","t":"Der Gesamtpreis für die Bali Escape am 14. Juni für 2 Erwachsene und 1 Kind (6 Jahre) beträgt £3 210, inklusive Flug, Transfer und Hotel. Die Anzahlung beträgt £600, der Restbetrag von £2 610 ist 8 Wochen vor Abreise fällig. Welchen Abflughafen bevorzugen Sie?","lang":"de","d":"ltr"},{"f":"c","t":"Bonjour, combien coûte le Bali Escape pour 1 adulte le 5 mai ?","lang":"fr","d":"ltr"},{"f":"ai","t":"Le prix total pour le Bali Escape le 5 mai pour 1 adulte est de £1 510, dont £200 d’acompte. Le solde de £1 310 est dû 8 semaines avant le départ.","lang":"fr","d":"ltr"}],"side":{"kb":["Bali Escape","German, then French with the single supplement added."]}},{"msgs":[{"f":"c","t":"That works for us. We’d like to book the £3,250 Bali trip, flying from Manchester."},{"f":"ai","t":"Lovely. I’ve noted your request for Bali Escape on 14 June for 2 adults and 1 child from Manchester: £3,250 in total, with a £600 deposit. Our team will take it from here and collect any documents securely.","lead":{"0":"2 adults, 1 child","1":"Manchester","2":"14 June","3":"Bali Escape","4":"Quote £3,250"}},{"f":"sys","t":"Hot lead saved · your team is emailed","k":"ok"}],"side":{"kb":["Bali Escape","Zeen never says a booking is confirmed. Only your team can."],"hot":true,"alert":["Hot lead","Ready to book","Saved to your pipeline, with an email to your team."]}},{"msgs":[{"f":"c","t":"Is there a kids club at the Orlando hotel?"},{"f":"ai","t":"Thanks for your message. Someone from our team will get back to you shortly."},{"f":"sys","t":"Handed to your team · added to Unanswered","k":"warn"}],"side":{"kb":["No match in your knowledge base","Zeen doesn’t guess. Save the answer once and it can use it next time."],"alert":["Needs a person","Question to answer","It is listed under Knowledge base, Unanswered."]}},{"msgs":[{"f":"c","t":"Here is my passport number: X1234567"},{"f":"ai","t":"For your security, please don't send documents or card details here. Our team will collect anything needed securely."},{"f":"sys","t":"Handed to your team","k":"warn"}],"side":{"kb":["Fixed safety reply","Passport and card numbers are caught before the AI sees the message."],"alert":["Needs a person","Documents to collect","Your team arranges a secure way to send them."]}},{"msgs":[{"f":"c","t":"I’m not happy, our transfer details are wrong and nobody has called."},{"f":"ai","t":"Thanks for your message. Someone from our team will get back to you shortly."},{"f":"sys","t":"Sarah took over · Zeen is paused","k":"ok"},{"f":"agent","t":"Hi, it’s Sarah. I’m checking your transfer now and I’ll call you within the hour."}],"side":{"kb":["Complaint: straight to a person","Zeen doesn’t try to handle complaints."],"alert":["Your team","Sarah is replying","Zeen stays quiet until the chat is handed back."]}}];
+  SCENES.forEach(function (s) { var d = s.side; s.side = function () { kb(d.kb[0], d.kb[1]); if (d.hot) hot(true); if (d.alert) al(d.alert[0], d.alert[1], d.alert[2]); }; });
+  var msgs = document.getElementById('msgs'), stepBtns = document.querySelectorAll('.st'), playBtn = document.getElementById('playBtn'), wstat = document.getElementById('wstat');
+  var sc = [0, 1, 2].map(function (i) { return document.getElementById('sc' + i); });
+  var leadDD = document.querySelectorAll('#leadKV dd');
+  function kb(t, d) { sc[0].classList.add('on'); document.getElementById('kbT').textContent = 'Answered from: ' + t; document.getElementById('kbD').textContent = d; if (/^(No match|Fixed safety|Complaint)/.test(t)) document.getElementById('kbT').textContent = t; }
+  function al(tag, h, d) { sc[2].classList.add('on'); document.getElementById('alT').textContent = tag; document.getElementById('alH').textContent = h; document.getElementById('alD').textContent = d; }
+  function hot(v) { document.getElementById('hotTag').hidden = !v; }
+  function lead(o) { sc[1].classList.add('on'); Object.keys(o).forEach(function (k) { leadDD[k].textContent = o[k]; leadDD[k].classList.remove('empty'); }); }
+  function resetSide() {
+    sc.forEach(function (s) { s.classList.remove('on'); }); hot(false);
+    leadDD.forEach(function (d) { d.textContent = '–'; d.classList.add('empty'); });
+    document.getElementById('kbT').textContent = 'Waiting for a question'; document.getElementById('kbD').textContent = 'Answers come from the trips, packages and FAQs you add.';
+    document.getElementById('alT').textContent = 'Your team'; document.getElementById('alH').textContent = 'No action needed'; document.getElementById('alD').textContent = 'Your team gets an email when a chat needs a person.';
+  }
+  function bubble(m) {
+    if (m.f === 'sys') { var s = document.createElement('div'); s.className = 'sys' + (m.k ? ' ' + m.k : ''); s.textContent = m.t; return s; }
+    var b = document.createElement('div'); b.className = 'bb ' + (m.f === 'c' ? 'in' : 'out') + (m.f === 'agent' ? ' agent' : '');
+    if (m.d) b.setAttribute('dir', m.d); if (m.lang) b.setAttribute('lang', m.lang); else if (m.d) b.setAttribute('lang', 'ar');
+    if (m.f === 'ai' || m.f === 'agent') { var l = document.createElement('span'); l.className = 'ai'; l.setAttribute('dir', 'ltr'); l.textContent = m.f === 'ai' ? 'Zeen · AI' : 'Sarah · your team'; b.appendChild(l); b.appendChild(document.createElement('br')); }
+    b.appendChild(document.createTextNode(m.t));
+    var tm = document.createElement('small'); tm.setAttribute('dir', 'ltr'); tm.textContent = '9:4' + (1 + Math.floor(Math.random() * 3)); b.appendChild(tm); return b;
+  }
+  function trim() { while (msgs.children.length > 7) msgs.removeChild(msgs.firstChild); }
+
+  var cur = 0, playing = !reduce, inView = false, gen = 0, t0 = 0, dur = 0, raf = 0;
+  var PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>', PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+  function paint() { playBtn.innerHTML = playing ? PAUSE : PLAY; playBtn.setAttribute('aria-label', playing ? 'Pause demo' : 'Play demo'); }
+  function wait(ms, g) { return new Promise(function (res) { setTimeout(function () { res(g === gen); }, ms); }); }
+  function ctxFor(i) { resetSide(); msgs.innerHTML = ''; for (var k = 0; k < i; k++) { SCENES[k].msgs.forEach(function (m) { msgs.appendChild(bubble(m)); if (m.lead) lead(m.lead); }); SCENES[k].side(); } trim(); }
+  function setStep(i) { stepBtns.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.querySelector('.pb').style.width = k < i ? '100%' : '0'; }); }
+  async function play(i, fromJump) {
+    var g = ++gen; cur = i; setStep(i);
+    if (fromJump || i === 0) ctxFor(i);
+    if (reduce) { SCENES[i].msgs.forEach(function (m) { msgs.appendChild(bubble(m)); if (m.lead) lead(m.lead); }); SCENES[i].side(); trim(); stepBtns[i].querySelector('.pb').style.width = '100%'; return; }
+    var s = SCENES[i]; dur = 900 + s.msgs.reduce(function (a, m) { return a + (m.f === 'c' ? 1300 : m.f === 'sys' ? 900 : 2100); }, 0) + 1600; t0 = performance.now();
+    cancelAnimationFrame(raf); (function tick() { if (g !== gen) return; var p = Math.min(1, (performance.now() - t0) / dur); stepBtns[i].querySelector('.pb').style.width = p * 100 + '%'; raf = requestAnimationFrame(tick); })();
+    if (!(await wait(700, g))) return;
+    for (var k = 0; k < s.msgs.length; k++) {
+      var m = s.msgs[k];
+      if (m.f === 'ai' || m.f === 'agent' || m.f === 'c') {
+        var ty = document.createElement('div'); ty.className = 'typing' + (m.f === 'c' ? ' in' : ''); ty.innerHTML = '<i></i><i></i><i></i>'; msgs.appendChild(ty); trim();
+        if (m.f === 'c') wstat.textContent = 'typing…';
+        if (!(await wait(m.f === 'c' ? 900 : 1500, g))) return; ty.remove(); wstat.textContent = 'online';
+      }
+      msgs.appendChild(bubble(m)); trim(); if (m.lead) lead(m.lead);
+      if (k === s.msgs.length - 1) s.side();
+      if (!(await wait(m.f === 'sys' ? 800 : 500, g))) return;
+    }
+    if (!(await wait(1600, g))) return;
+    while (!playing || !inView) { if (!(await wait(300, g))) return; }
+    play((i + 1) % SCENES.length, i + 1 >= SCENES.length);
+  }
+  stepBtns.forEach(function (b, k) { b.addEventListener('click', function () { playing = !reduce; paint(); play(k, true); }); });
+  playBtn.addEventListener('click', function () { playing = !playing; paint(); if (playing && reduce === false && msgs.children.length === 0) play(cur, true); });
+  paint();
+  var started = false;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; if (inView && !started) { started = true; play(0, true); } }, { threshold: .35 }).observe(document.querySelector('.dm'));
+  else { inView = true; play(0, true); }
+})();
+</script>
+<script>
+(function () {
+  /* [chip label, title, what the client gets, id] */
+  var CH = [["Overview","Start the day with what needs you","Hot leads, people waiting, questions Zeen couldn’t answer, your setup steps and what the month has brought in.","overview"],["Inbox","Every chat, with the trip summed up","Zeen’s trip summary sits above each chat. Take over, add internal notes, build a quote, send your payment link, or hand it back to Zeen.","inbox"],["Leads","From first message to booked","Drag each enquiry from New to Booked, with its value, owner, follow-up date and flags.","leads"],["Knowledge","What Zeen is allowed to say","Trips with seasons, rooms and departures, group packages, FAQs and general info. Add them in a form or import a CSV spreadsheet.","knowledge"],["Unanswered","Teach Zeen once","Questions it couldn’t answer are listed by how often they’re asked. Save an answer and Zeen can use it.","unanswered"],["Simulator","Try it before customers do","Chat with Zeen in test mode and see which item each answer came from. Nothing is sent to WhatsApp.","simulator"],["Analytics","See what Zeen brings in","Enquiries, quotes, bookings and value, the funnel, trip types, busy hours and top unanswered questions.","analytics"],["Settings","Your rules, your team","Tone, languages, office hours, when to hand off, who gets each chat, occasion dates, reply limit and billing.","settings"]];
+  var sec = document.getElementById('tour'); if (!sec) return;
+  var fitEl = document.getElementById('ztFit'), mac = document.getElementById('ztMac'), view = document.getElementById('ztView');
+  var cap = document.getElementById('ztCap'), chipsEl = document.getElementById('ztChips'), btn = document.getElementById('ztPlay');
+  var shots = view.querySelectorAll('img');
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+  var PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>';
+  var cur = 0, playing = !rm, inView = false, spent = 0, last = 0, LEN = 7000;
+  CH.forEach(function (c, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'zt-chip'; b.setAttribute('data-view', c[3]);
+    b.innerHTML = '<span class="bar"><i></i></span>' + c[0];
+    b.addEventListener('click', function () { show(i); });
+    chipsEl.appendChild(b);
+  });
+  var chips = chipsEl.children;
+  function show(i) {
+    cur = i; spent = 0;
+    for (var k = 0; k < chips.length; k++) {
+      if (k === i) chips[k].setAttribute('aria-current', 'step'); else chips[k].removeAttribute('aria-current');
+      chips[k].querySelector('i').style.width = k < i ? '100%' : '0%';
+    }
+    shots[i].loading = 'eager';
+    for (var s = 0; s < shots.length; s++) shots[s].classList.toggle('on', s === i);
+    cap.innerHTML = '<span class="n">' + String(i + 1).padStart(2, '0') + ' / ' + String(CH.length).padStart(2, '0') + ' · ' + CH[i][0] + '</span><h3>' + CH[i][1] + '</h3><p>' + CH[i][2] + '</p>';
+  }
+  /* A visitor clicking the menu is looking around: stop the autoplay there. */
+  view.querySelectorAll('.zt-hot').forEach(function (h) { h.addEventListener('click', function () { playing = false; paint(); show(Number(h.getAttribute('data-go'))); }); });
+  function paint() { btn.innerHTML = playing ? PAUSE : PLAY; btn.setAttribute('aria-label', playing ? 'Pause tour' : 'Play tour'); }
+  btn.addEventListener('click', function () { playing = !playing; paint(); });
+  function tick(now) {
+    if (playing && inView && last) {
+      spent += Math.min(now - last, 200);
+      chips[cur].querySelector('i').style.width = Math.min(100, spent / LEN * 100) + '%';
+      if (spent >= LEN) show((cur + 1) % CH.length);
+    }
+    last = now; requestAnimationFrame(tick);
+  }
+  function size() {
+    var w = fitEl.clientWidth; if (!w) return;
+    var W = 1440, H = 944, s = w / W;
+    mac.style.width = W + 'px'; mac.style.height = H + 'px'; view.style.height = '900px';
+    mac.style.transform = 'scale(' + s + ')'; fitEl.style.height = Math.ceil(H * s) + 'px';
+  }
+  size(); if ('ResizeObserver' in window) new ResizeObserver(size).observe(fitEl); else window.addEventListener('resize', size);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }, { threshold: 0.35 }).observe(fitEl); else inView = true;
+  show(0); paint(); requestAnimationFrame(tick);
+})();
+</script>
+</body></html>

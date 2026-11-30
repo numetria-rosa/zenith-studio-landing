@@ -53,23 +53,22 @@ export default function ZenithStudioLandingPage() {
       featured: false,
       ...systemsContent[2],
     },
-    // UK-only, GBP-priced - deliberately not spread from systemsContent
-    // (English only for now, unlike the three above which are translated
-    // across messages/*.json) since this is its own product with its own
-    // marketing/demo page, not part of the US-facing AI Systems catalog.
+    // Zeen, the travel agent product: UK page and GBP prices (lib/zeen/plans.ts). Not spread from systemsContent (English
+    // only, unlike the three above) since it has its own marketing and demo page. It took the Umrah agent's card here on
+    // 2026-11-30; the Umrah demo pages stay at their own addresses.
     {
-      id: "whatsapp-umrah",
-      monthly: "£49",
+      id: "zeen",
+      monthly: "£39",
       featured: false,
-      name: "WhatsApp AI Agent for Travel Agencies",
-      pitch: "Every enquiry answered on WhatsApp, in the customer's own language.",
+      name: "WhatsApp AI Travel Advisor | Zeen",
+      pitch: "Your travel agency's enquiries answered on WhatsApp, from your own trips and prices.",
       description:
-        "Answers from your own packages and FAQs - prices, dates, hotels, cancellation policy - in English, Arabic, Turkish, Urdu or French, and captures every lead. Never invents an answer; hands off cleanly for anything outside your knowledge base.",
+        "Zeen answers from your trips, packages and policies, works out group quotes, captures every lead and hands the chat to your team when it can't answer or a person is needed. Free for 3 days.",
       live: "UK travel agencies",
       features: [
-        "English, Arabic, Turkish, Urdu, French",
-        "Captures and qualifies every lead",
-        "Hands off for fiqh, visa or payment questions",
+        "Replies in nine languages",
+        "Quotes calculated from your own prices",
+        "Shared inbox, lead pipeline and analytics",
         "Meta-verified, approved Tech Provider",
       ],
     } satisfies SystemContent & { id: string; monthly: string; featured: boolean },
@@ -749,9 +748,9 @@ Cal.ns["free-automation-audit"]("ui", {"hideEventTypeDetails":false,"layout":"mo
                       {t("systems.tryLiveDemo")}
                     </Link>
                   )}
-                  {system.id === "whatsapp-umrah" && (
+                  {system.id === "zeen" && (
                     <Link
-                      href="/demo/uk/whatsapp-umrah-agent"
+                      href="/demo/uk/zeen-travel-advisor"
                       className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-violet-400/30 bg-violet-400/10 px-6 py-3 text-sm font-semibold text-violet-200 transition hover:scale-[1.02] hover:bg-violet-400/20"
                     >
                       {t("systems.tryLiveDemo")}

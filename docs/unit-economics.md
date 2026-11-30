@@ -183,8 +183,9 @@ their ids are in `src/lib/zeen/whop-ids.ts` nothing Zeen can be bought. Trial: 3
 0.50 AI budget, one allowance even across a month end. A trial costs us at most that budget. Upgrades use separate Pro plans
 with no trial; there is no self-serve downgrade.
 
-**Created in Whop on 2026-11-29** (hidden; read back and matched: prices, currencies, 3-day trial, return address). Do not
-share these links before the checkout code is live: until then the site ignores a Zeen payment and the buyer gets no account.
+**Created in Whop on 2026-11-29** (hidden; read back and matched: prices, currencies, 3-day trial, return address). The
+checkout code was deployed the same day. The two pound links are on the public page /demo/uk/zeen-travel-advisor (2026-11-30).
+Dollar and euro links are not published: see the budget notes above.
 
 | Plan | Currency | Checkout link |
 |---|---|---|

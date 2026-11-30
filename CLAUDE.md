@@ -193,6 +193,10 @@ The agent:
   packages) and Agency Pro GBP 79 (2,500, 3, 30); extra 500 replies GBP 15; trial 3 days and 50 replies. Its marketing
   describes it as an "AI travel advisor"; the product and agent name is Zeen. Owner kept the
   Haiku 4.5 backup and accepted about 77% margin on Agency Pro (exception to the 80% rule); Starter stays at 80% or more. See zeen/plans.ts and docs/unit-economics.md.
+- **Zeen's public page (2026-11-30):** `/demo/uk/zeen-travel-advisor` (public/demos/uk/zeen-travel-advisor.html, tour
+  screenshots in public/demos/uk/zeen/, taken from the real dashboard on demo data: retake them when its screens change).
+  The landing page card "WhatsApp AI Travel Advisor | Zeen" replaced the Umrah agent's card; the Umrah demo pages remain.
+  zeen-page.test.ts fails if the page's prices, limits or checkout links drift from the product.
 
 ## Rules for whoever is building this
 
