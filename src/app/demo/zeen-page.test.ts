@@ -63,3 +63,15 @@ describe("Zeen's public page", () => {
     expect(html).not.toContain("—");
   });
 });
+
+describe("the services page", () => {
+  const services = readFileSync("public/services-catalog.html", "utf8");
+  it("shows Zeen where the Umrah agent's card was, linking to Zeen's page at the real starting price", () => {
+    expect(services.match(/WhatsApp AI Travel Advisor \| Zeen/g)).toHaveLength(2); // the summary card and the full card
+    expect(services).toContain('href="/demo/uk/zeen-travel-advisor" data-link="zeen"');
+    expect(services).toContain('href="#svc-zeen" data-jump="zeen"');
+    expect(services).toContain('id="svc-zeen"');
+    expect(services).toContain(`<b>£${starter.price.GBP}</b><span>/month</span>`);
+    expect(services).not.toMatch(/umrah|WhatsApp AI Agent for Travel Agencies/i);
+  });
+});
