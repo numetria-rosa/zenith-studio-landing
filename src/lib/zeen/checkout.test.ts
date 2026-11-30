@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /* Buying Zeen: what each Whop event does. Plan ids are made up here; the real ones are created in Whop. */
 
-type Sub = { agencyId: string; whopMembershipId: string | null; whopPlanId: string | null; plan: string; status: string; trialEndsAt: Date | null };
+type Sub = { agencyId: string; whopMembershipId: string | null; whopPlanId: string | null; plan: string; status: string; trialEndsAt: Date | null; createdAt: Date };
 const db = vi.hoisted(() => ({
   agencies: [] as { id: string; vertical: string; name: string; agentName?: string }[],
   owners: [] as { userId: string; agencyId: string }[],
@@ -66,11 +66,11 @@ const tx = {
   waAgency: {
     findFirst: async (q: { where: { id: string; vertical: string } }) => (db.agencies.some((a) => a.id === q.where.id && a.vertical === q.where.vertical) ? { id: q.where.id, subscription: db.subs.find((s) => s.agencyId === q.where.id) ?? null } : null),
     findUnique: async (q: { where: { id: string } }) => db.agencies.find((a) => a.id === q.where.id) ?? null,
-    create: async ({ data }: { data: { name: string; vertical?: string; agentSettings?: { create: { agentName: string } }; memberships: { create: { userId: string } }; subscription: { create: Omit<Sub, "agencyId"> } } }) => {
+    create: async ({ data }: { data: { name: string; vertical?: string; agentSettings?: { create: { agentName: string } }; memberships: { create: { userId: string } }; subscription: { create: Omit<Sub, "agencyId" | "createdAt"> } } }) => {
       const id = `a${db.agencies.length + 1}`;
       db.agencies.push({ id, name: data.name, vertical: data.vertical ?? "umrah", agentName: data.agentSettings?.create.agentName });
       db.owners.push({ userId: data.memberships.create.userId, agencyId: id });
-      db.subs.push({ agencyId: id, ...data.subscription.create });
+      db.subs.push({ agencyId: id, createdAt: new Date(), ...data.subscription.create });
       return { id };
     },
   },
@@ -123,6 +123,17 @@ describe("a first purchase", () => {
     expect(db.subs[0]!.trialEndsAt).toBeNull();
     expect(await withinCap("a1")).toMatchObject({ cap: 1000 });
     expect(db.agencies).toHaveLength(1);
+  });
+  it("is a trial when the membership arrives first as active and the payment of nothing follows", async () => {
+    await buy({ trialing: false });
+    await buy({ trialing: true, paid: false });
+    expect(await withinCap("a1")).toMatchObject({ cap: 20 });
+  });
+  it("does not turn an older subscription into a trial over a payment of nothing", async () => {
+    await buy({ paid: true });
+    db.subs[0]!.createdAt = new Date(Date.now() - 86_400_000);
+    await buy({ trialing: true, paid: false });
+    expect(db.subs[0]!.trialEndsAt).toBeNull();
   });
   it("paid straight away (Whop refused a second trial) has no trial", async () => {
     await buy({ trialing: false, paid: true });

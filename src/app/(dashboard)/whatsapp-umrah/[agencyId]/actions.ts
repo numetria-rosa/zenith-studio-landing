@@ -25,7 +25,7 @@ import { allAccepted, TERMS_VERSION } from "@/lib/whatsapp-umrah/terms";
 import { createExtraRepliesCheckout } from "@/lib/whatsapp-umrah/extra-replies";
 import { EMBEDDED_SIGNUP_ENABLED, isEmbeddedSignupCapReached } from "@/lib/whatsapp-umrah/embedded-signup";
 import { finishEmbeddedSignup, newRegistrationPin } from "@/lib/whatsapp-umrah/embedded-signup-flow";
-import { saveWhatsAppConnection } from "@/lib/whatsapp-umrah/connect";
+import { assertNumberFree, saveWhatsAppConnection } from "@/lib/whatsapp-umrah/connect";
 import { getT } from "@/lib/whatsapp-umrah/ui-lang-server";
 
 const HOURS_DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
@@ -391,6 +391,8 @@ export async function completeEmbeddedSignupAction(
 
   const pin = newRegistrationPin();
   try {
+    // Checked first so a number another dashboard holds is never touched at Meta (registering sets a new PIN).
+    if (input.phoneNumberId) await assertNumberFree(agency.id, String(input.phoneNumberId));
     const result = await finishEmbeddedSignup(
       { code: String(input.code), wabaId: String(input.wabaId), phoneNumberId: input.phoneNumberId ? String(input.phoneNumberId) : null, event: String(input.event) },
       { fetch, appId, appSecret, pin },

@@ -83,12 +83,17 @@ export async function provisionWaAgency(
 ): Promise<{ isNew: boolean; agencyId: string; replacedMembershipId?: string }> {
   const travel = params.vertical === "travel";
   const trialEndsAt = travel && params.trialing ? new Date(Date.now() + ZEEN_TRIAL.days * 86_400_000) : null;
-  const existing = await tx.waSubscription.findUnique({ where: { whopMembershipId: params.whopMembershipId }, select: { agencyId: true, status: true } });
+  const existing = await tx.waSubscription.findUnique({ where: { whopMembershipId: params.whopMembershipId }, select: { agencyId: true, status: true, trialEndsAt: true, createdAt: true } });
   if (existing) {
     // A payment succeeding on a subscription that was past due (or cancelled and re-subscribed) restores it, and
     // an agency that billing paused goes live again once it is otherwise ready (see live.ts).
     if (existing.status !== "ACTIVE") await tx.waSubscription.update({ where: { agencyId: existing.agencyId }, data: { status: "ACTIVE" } });
     if (travel && params.paid) await tx.waSubscription.update({ where: { agencyId: existing.agencyId }, data: { trialEndsAt: null } });
+    // membership.activated can arrive first and call the membership "active" (seen with a 100% promo code, 2026-11-30):
+    // the payment of nothing that follows still means a trial. Only right after signup, never on an older subscription.
+    if (travel && params.paid === false && !existing.trialEndsAt && Date.now() - existing.createdAt.getTime() < 3_600_000) {
+      await tx.waSubscription.update({ where: { agencyId: existing.agencyId }, data: { trialEndsAt: new Date(existing.createdAt.getTime() + ZEEN_TRIAL.days * 86_400_000) } });
+    }
     await syncAgencyLive(existing.agencyId, tx);
     return { isNew: false, agencyId: existing.agencyId };
   }
