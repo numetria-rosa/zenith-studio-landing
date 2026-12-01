@@ -11,7 +11,7 @@ import { createServiceProjectWithDefaults } from "@/lib/service-projects";
 import { resolveProposalByWhopPlanId, classifyProposalPaymentLeg } from "@/lib/proposal-payments";
 import { sendMetaPurchaseEvent } from "@/lib/meta-capi";
 import { sendAdminAlert } from "@/lib/outreach-mail";
-import { waPlanForWhopPlanId, provisionWaAgency, pauseWaAgencyByMembership } from "@/lib/whatsapp-umrah/whop-plans";
+import { waPlanForWhopPlanId, moneyTaken, provisionWaAgency, pauseWaAgencyByMembership } from "@/lib/whatsapp-umrah/whop-plans";
 import { isExtraRepliesPayment, recordExtraRepliesPayment } from "@/lib/whatsapp-umrah/extra-replies";
 import { afterZeenPurchase, upgradeAgencyIdFrom, type ZeenPurchase } from "@/lib/zeen/purchase";
 
@@ -92,11 +92,10 @@ export async function POST(request: NextRequest) {
       ).catch(() => {});
     }
   } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-      // Unique constraint on WebhookEvent.id -> this exact delivery was already
-      // processed (or is currently being processed by a concurrent retry).
-      // Per doc §3.7, that's the expected, correct outcome of at-least-once
-      // delivery - not an error.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002" && (await db.webhookEvent.findUnique({ where: { id: event.id }, select: { id: true } }))) {
+      // This exact delivery is already saved: the expected, correct outcome of at-least-once delivery (doc §3.7).
+      // Any other unique-constraint clash rolled this event back, for example when two different events for one new
+      // purchase arrive together, so it falls through to a 500 and Whop sends it again.
       return new Response("OK", { status: 200 });
     }
     console.error("[whop webhook] processing failed, will let Whop retry:", err);
@@ -154,7 +153,7 @@ async function handlePaymentSucceeded(tx: Tx, payment: Payment): Promise<PostCom
       return null;
     }
     // Zeen's trial plans can report a payment of nothing when the trial starts: that is a trial, not a paid month.
-    const paid = (payment.subtotal ?? payment.total ?? 0) > 0;
+    const paid = moneyTaken(payment);
     const { isNew, agencyId, replacedMembershipId } = await provisionWaAgency(tx, {
       userId: user.id,
       userName: user.name,

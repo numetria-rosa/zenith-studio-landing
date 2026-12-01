@@ -63,6 +63,9 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Whether a payment actually took money: the final total, after any discount. The subtotal only stands in if there is no total. */
+export const moneyTaken = (payment: { total?: number | null; subtotal?: number | null }): boolean => (payment.total ?? payment.subtotal ?? 0) > 0;
+
 /** New agency, first purchase: creates the WaAgency (ONBOARDING - inbound.ts
     only replies once status is LIVE, set when the owner connects WhatsApp),
     the owner's membership, and the subscription row together. Idempotent on
@@ -74,7 +77,7 @@ export async function provisionWaAgency(
   params: {
     userId: string; userName: string | null; userEmail: string | null; whopMembershipId: string; whopPlanId: string; plan: WaPlan; foundingOffer: boolean;
     vertical?: "travel";
-    /** Zeen: this membership is on its free trial. */
+    /** Zeen: Whop says this membership is on a free trial, or a payment took nothing. */
     trialing?: boolean;
     /** Zeen: money was actually taken, which ends any trial. */
     paid?: boolean;
@@ -83,18 +86,16 @@ export async function provisionWaAgency(
   }
 ): Promise<{ isNew: boolean; agencyId: string; replacedMembershipId?: string }> {
   const travel = params.vertical === "travel";
-  const trialEndsAt = travel && params.trialing ? new Date(Date.now() + ZEEN_TRIAL.days * 86_400_000) : null;
-  const existing = await tx.waSubscription.findUnique({ where: { whopMembershipId: params.whopMembershipId }, select: { agencyId: true, status: true, trialEndsAt: true, createdAt: true } });
+  // A signup on a plan with a free trial starts on the trial limit, whatever status Whop sends, and only a payment that took
+  // money lifts it: what Whop sends for a trial isn't fully documented, and a 100% code made it say "active" (2026-11-30).
+  const onTrialPlan = travel && zeenWhopPlan(params.whopPlanId)?.kind === "trial";
+  const trialEndsAt = travel && !params.paid && (onTrialPlan || params.trialing) ? new Date(Date.now() + ZEEN_TRIAL.days * 86_400_000) : null;
+  const existing = await tx.waSubscription.findUnique({ where: { whopMembershipId: params.whopMembershipId }, select: { agencyId: true, status: true } });
   if (existing) {
     // A payment succeeding on a subscription that was past due (or cancelled and re-subscribed) restores it, and
     // an agency that billing paused goes live again once it is otherwise ready (see live.ts).
     if (existing.status !== "ACTIVE") await tx.waSubscription.update({ where: { agencyId: existing.agencyId }, data: { status: "ACTIVE" } });
     if (travel && params.paid) await tx.waSubscription.update({ where: { agencyId: existing.agencyId }, data: { trialEndsAt: null } });
-    // membership.activated can arrive first and call the membership "active" (seen with a 100% promo code, 2026-11-30):
-    // the payment of nothing that follows still means a trial. Only right after signup, never on an older subscription.
-    if (travel && params.paid === false && !existing.trialEndsAt && Date.now() - existing.createdAt.getTime() < 3_600_000) {
-      await tx.waSubscription.update({ where: { agencyId: existing.agencyId }, data: { trialEndsAt: new Date(existing.createdAt.getTime() + ZEEN_TRIAL.days * 86_400_000) } });
-    }
     await syncAgencyLive(existing.agencyId, tx);
     return { isNew: false, agencyId: existing.agencyId };
   }

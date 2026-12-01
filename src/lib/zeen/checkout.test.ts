@@ -45,7 +45,7 @@ vi.mock("@/lib/password-reset", () => ({ createPasswordResetToken: async () => (
 vi.mock("@/lib/outreach-mail", () => ({ sendPlainEmail: async (to: string, _s: string, text: string) => void db.mails.push({ to, text }), sendAdminAlert: async (subject: string) => void db.alerts.push(subject) }));
 vi.mock("@/lib/whatsapp-umrah/live", () => ({ syncAgencyLive: async () => false }));
 
-import { currencyForWhopPlanId, marketForWhopPlanId, provisionWaAgency, waPlanForWhopPlanId } from "@/lib/whatsapp-umrah/whop-plans";
+import { currencyForWhopPlanId, marketForWhopPlanId, moneyTaken, provisionWaAgency, waPlanForWhopPlanId } from "@/lib/whatsapp-umrah/whop-plans";
 import { withinCap } from "@/lib/whatsapp-umrah/entitlements";
 import { extraPackOffer, recordExtraRepliesPayment } from "@/lib/whatsapp-umrah/extra-replies";
 import { billingFor } from "./billing";
@@ -126,6 +126,24 @@ describe("a first purchase", () => {
     expect(await withinCap("a1")).toMatchObject({ cap: 1000 });
     expect(db.agencies).toHaveLength(1);
   });
+  it("starts on the trial limit even when Whop only says active and sends no payment at all", async () => {
+    await buy({ trialing: false });
+    expect(await withinCap("a1")).toMatchObject({ cap: 20 });
+  });
+  it.each([["the payment arrives second", [{ trialing: false }, { trialing: false, paid: true }]], ["the payment arrives first", [{ trialing: false, paid: true }, { trialing: false }]]])("gives the full plan to someone charged straight away when %s", async (_n, events) => {
+    for (const e of events) await buy(e);
+    expect(db.subs[0]!.trialEndsAt).toBeNull();
+    expect(await withinCap("a1")).toMatchObject({ cap: 1000 });
+  });
+  it("leaves the upgrade plan, which has no trial, as it was", async () => {
+    await buy({ paid: true });
+    await buy({ whopMembershipId: "mem_2", whopPlanId: "plan_zu_gbp", trialing: false, upgradeAgencyId: "a1" });
+    expect(db.subs[0]).toMatchObject({ plan: "GROWTH", trialEndsAt: null });
+  });
+  it("counts money as taken only from the final total", () => {
+    expect([{ total: 0, subtotal: 39 }, { total: 0, subtotal: 0 }, { total: null, subtotal: null }, {}].map(moneyTaken)).toEqual([false, false, false, false]);
+    expect([{ total: 39, subtotal: 39 }, { total: 31.2, subtotal: 0 }, { total: null, subtotal: 39 }].map(moneyTaken)).toEqual([true, true, true]);
+  });
   it("is a trial when the membership arrives first as active and the payment of nothing follows", async () => {
     await buy({ trialing: false });
     await buy({ trialing: true, paid: false });
@@ -133,7 +151,6 @@ describe("a first purchase", () => {
   });
   it("does not turn an older subscription into a trial over a payment of nothing", async () => {
     await buy({ paid: true });
-    db.subs[0]!.createdAt = new Date(Date.now() - 86_400_000);
     await buy({ trialing: true, paid: false });
     expect(db.subs[0]!.trialEndsAt).toBeNull();
   });
