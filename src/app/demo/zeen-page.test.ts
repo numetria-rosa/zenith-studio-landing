@@ -28,14 +28,26 @@ describe("Zeen's public page", () => {
       expect(html).toContain(`Up to ${p.replies.toLocaleString("en-GB")} AI replies a month`);
       expect(html).toContain(`Up to ${p.catalogue} live trips and group packages`);
     }
-    // Smart import is sold on Agency Pro only.
-    expect([starter.smartImport, pro.smartImport]).toEqual([false, true]);
-    expect(html.match(/Smart import/g)).toHaveLength(1);
-    expect(html.indexOf("Smart import")).toBeGreaterThan(html.indexOf(`<b>£${pro.price.GBP}</b>`));
     expect(html).toContain("1 team seat");
     expect(html).toContain(`${pro.seats} team seats`);
     expect(html).toContain(`${ZEEN_TRIAL.days} days free · ${ZEEN_TRIAL.replies} AI replies`);
     expect(html).toContain(`Add 500 for £${ZEEN_PACK_PRICE.GBP}`);
+  });
+  it("compares the plans row by row, with the numbers and the differences the product enforces", () => {
+    const row = (feature: string) => html.match(new RegExp(`<tr[^>]*><th scope="row">${feature}[^<]*</th><td>(.*?)</td><td>(.*?)</td></tr>`))!.slice(1).map((c) => (c.includes("Not included") ? false : c.includes(">Included<") ? true : c));
+    expect(row("AI replies a month")).toEqual([starter.replies.toLocaleString("en-GB"), pro.replies.toLocaleString("en-GB")]);
+    expect(row("Team seats")).toEqual([String(starter.seats), String(pro.seats)]);
+    expect(row("Live trips and group packages")).toEqual([String(starter.catalogue), String(pro.catalogue)]);
+    expect(row("Smart import")).toEqual([starter.smartImport, pro.smartImport]);
+    // Only the limits, the team tools and Smart import differ.
+    expect(html.match(/<tr class="cd">/g)).toHaveLength(6);
+    expect(html.match(/<td><span class="cn">Not included<\/span><\/td>/g)).toHaveLength(3);
+  });
+  it("offers Smart import on the Agency Pro card only", () => {
+    const [starterCard, proCard] = html.slice(html.indexOf('<div class="plans">'), html.indexOf('<div class="incl2"')).split('<div class="pc alt">');
+    expect(starterCard).not.toContain("Smart import");
+    expect(proCard).toContain("Everything in Starter, plus:");
+    expect(proCard).toContain("Smart import");
   });
   it("sends each plan to its own pound checkout, and no other", () => {
     // The pound checkout links created with the plans (docs/unit-economics.md).

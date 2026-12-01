@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Sub = { agencyId: string; whopMembershipId: string | null; whopPlanId: string | null; plan: string; status: string; trialEndsAt: Date | null; createdAt: Date };
 const db = vi.hoisted(() => ({
-  agencies: [] as { id: string; vertical: string; name: string; agentName?: string }[],
+  agencies: [] as { id: string; vertical: string; name: string; agentName?: string; languages?: string[] }[],
   owners: [] as { userId: string; agencyId: string }[],
   subs: [] as Sub[],
   packs: [] as { agencyId: string; budgetUsdCents: number; currency: string; whopPaymentId: string }[],
@@ -66,9 +66,9 @@ const tx = {
   waAgency: {
     findFirst: async (q: { where: { id: string; vertical: string } }) => (db.agencies.some((a) => a.id === q.where.id && a.vertical === q.where.vertical) ? { id: q.where.id, subscription: db.subs.find((s) => s.agencyId === q.where.id) ?? null } : null),
     findUnique: async (q: { where: { id: string } }) => db.agencies.find((a) => a.id === q.where.id) ?? null,
-    create: async ({ data }: { data: { name: string; vertical?: string; agentSettings?: { create: { agentName: string } }; memberships: { create: { userId: string } }; subscription: { create: Omit<Sub, "agencyId" | "createdAt"> } } }) => {
+    create: async ({ data }: { data: { name: string; vertical?: string; agentSettings?: { create: { agentName: string; languagesEnabled: string[] } }; memberships: { create: { userId: string } }; subscription: { create: Omit<Sub, "agencyId" | "createdAt"> } } }) => {
       const id = `a${db.agencies.length + 1}`;
-      db.agencies.push({ id, name: data.name, vertical: data.vertical ?? "umrah", agentName: data.agentSettings?.create.agentName });
+      db.agencies.push({ id, name: data.name, vertical: data.vertical ?? "umrah", agentName: data.agentSettings?.create.agentName, languages: data.agentSettings?.create.languagesEnabled });
       db.owners.push({ userId: data.memberships.create.userId, agencyId: id });
       db.subs.push({ agencyId: id, createdAt: new Date(), ...data.subscription.create });
       return { id };
@@ -98,6 +98,8 @@ describe("a first purchase", () => {
     const r = await buy({ trialing: true });
     expect(r).toMatchObject({ isNew: true, agencyId: "a1" });
     expect(db.agencies[0]).toMatchObject({ vertical: "travel", agentName: "Zeen" });
+    // All nine languages from the start, as the public page offers.
+    expect(db.agencies[0]!.languages).toEqual(["en", "fr", "es", "ar", "de", "it", "pt", "tr", "ur"]);
     expect(db.subs[0]!.trialEndsAt!.getTime()).toBeGreaterThan(Date.now() + 2.9 * 86_400_000);
     expect(await withinCap("a1")).toMatchObject({ cap: 20, budgetUsdCents: 31.25 });
     db.used = 20;

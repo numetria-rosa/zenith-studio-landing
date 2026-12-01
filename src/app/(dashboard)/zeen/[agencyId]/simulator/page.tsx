@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
 import { requireTravelPage } from "@/lib/zeen/access";
 import { cleanRules } from "@/lib/zeen/agent-rules";
 import { cleanFaq } from "@/lib/zeen/kb/faq";
@@ -26,7 +27,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ agen
   const questions = testQuestions({ trips: live(trips).map((d) => cleanTrip(d.fields)), packages: live(packages).map((d) => d.title), faqs: live(faqs).map((d) => cleanFaq(d.fields).question), currency });
   const data = {
     tone: settings?.tone === "FORMAL" ? "Formal" : "Warm",
-    languages: (settings?.languagesEnabled ?? ["en", "ar", "tr", "ur"]).map((l) => l.toUpperCase()).join(" · "),
+    languages: (settings?.languagesEnabled ?? [...LANGUAGES]).map((l) => l.toUpperCase()).join(" · "),
     hours: settings?.awayMode === "AWAY_MESSAGE_ONLY" ? "Office hours only" : "Open 24/7",
     handoff: handoffSummary(cleanRules(settings?.handoffRules), currency),
     counts: [

@@ -12,7 +12,7 @@ const SKIP = "skip";
 const GRID = "grid grid-cols-[minmax(0,1fr)_20px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 px-[18px]";
 
 /** Smart import's one extra step: the owner approves which column fills which field, before any value is read. */
-export function MatchView({ agencyId, importId, filename, columns, header, samples, rowCount, suggestion, ai }: { agencyId: string; importId: string; filename: string; columns: string[]; header: string[]; samples: string[]; rowCount: number; suggestion: Suggestion; ai: boolean }) {
+export function MatchView({ agencyId, importId, filename, columns, header, samples, dayColumns, rowsAbove, mixed, rowCount, suggestion, ai }: { agencyId: string; importId: string; filename: string; columns: string[]; header: string[]; samples: string[]; dayColumns: boolean[]; rowsAbove: number; mixed: boolean; rowCount: number; suggestion: Suggestion; ai: boolean }) {
   const router = useRouter();
   const [kind, setKind] = useState<ImportKind>(suggestion.kind);
   const [mapping, setMapping] = useState<Mapping>(suggestion.mapping);
@@ -20,6 +20,12 @@ export function MatchView({ agencyId, importId, filename, columns, header, sampl
   const [error, setError] = useState("");
   const problem = mappingProblem(kind, mapping, columns.length);
   const matched = mapping.filter(Boolean).length;
+  // What the owner should know before approving the matches.
+  const notes = [
+    mixed ? "This file seems to mix different kinds, such as holidays and questions. Smart import reads one kind per file: split it into separate files, or the other rows will come in wrong." : "",
+    rowsAbove ? `${rowsAbove} row${rowsAbove === 1 ? "" : "s"} above your headings ${rowsAbove === 1 ? "was" : "were"} left out.` : "",
+    ...(kind === "trip" ? columns.flatMap((name, i) => (dayColumns[i] && (mapping[i] === null || mapping[i] === "nights") ? [`"${name}" counts days, not nights: an 8-day trip is usually 7 nights. ${mapping[i] === "nights" ? "Check this is right, or choose Not imported." : "It isn't imported, so add the nights yourself or use a nights column."}`] : [])) : []),
+  ].filter(Boolean);
 
   const changeKind = (next: ImportKind) => {
     setError("");
@@ -68,6 +74,11 @@ export function MatchView({ agencyId, importId, filename, columns, header, sampl
         }
       />
       {error && <div role="alert" className="mb-4 rounded-[14px] border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-4 py-3 text-[14px] text-ember-text">{error}</div>}
+      {notes.length > 0 && (
+        <div role="status" className="mb-4 rounded-[14px] border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-4 py-3 text-[13.5px] leading-[1.6] text-soft">
+          {notes.map((n) => <div key={n}>{n}</div>)}
+        </div>
+      )}
       <div className="mb-4 flex items-center gap-3">
         <span className="text-[13.5px] text-soft">This file lists</span>
         <Select aria-label="What this file lists" className="w-[220px]!" value={kind} onChange={changeKind} options={(Object.keys(KIND_LABELS) as ImportKind[]).map((k) => ({ value: k, label: KIND_LABELS[k] }))} />
@@ -78,7 +89,7 @@ export function MatchView({ agencyId, importId, filename, columns, header, sampl
           <MonoLabel>Your column</MonoLabel>
           <span />
           <MonoLabel>Zeen field</MonoLabel>
-          <MonoLabel>From row 2</MonoLabel>
+          <MonoLabel>From row {rowsAbove + 2}</MonoLabel>
         </div>
         {columns.map((name, i) => (
           <div key={i} className={cx(GRID, "border-t border-[rgba(255,255,255,0.06)] py-[10px] text-[14px]")}>

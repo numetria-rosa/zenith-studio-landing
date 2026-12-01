@@ -9,7 +9,7 @@ import { getOwnedAgency } from "@/lib/whatsapp-umrah/dashboard-data";
 import { asVertical } from "@/lib/whatsapp-umrah/vertical";
 import { cleanFaq, faqToText, type FaqFields } from "@/lib/zeen/kb/faq";
 import { MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, TRIP_NOT_FOUND, decodeSheet, parseCsv, readRows, readSheet, rowIssues, rowTitle, type ImportKind, type ParsedRow } from "@/lib/zeen/kb/import";
-import { MAX_COLUMNS, SMART_IMPORT_DAILY_LIMIT, SMART_IMPORT_VERSION, mappedCells, mappingProblem, suggestByName, suggestMapping, type Mapping } from "@/lib/zeen/kb/smart-import";
+import { MAX_COLUMNS, SMART_IMPORT_DAILY_LIMIT, SMART_IMPORT_VERSION, headerRowIndex, mappedCells, mappingProblem, mixesKinds, suggestByName, suggestMapping, type Mapping } from "@/lib/zeen/kb/smart-import";
 import { estimateCostCents } from "@/lib/whatsapp-umrah/agent/pipeline";
 import { withinCap } from "@/lib/whatsapp-umrah/entitlements";
 import { smartImportAllowed } from "@/lib/zeen/plans";
@@ -30,7 +30,8 @@ async function requireAgency(agencyId: string) {
 }
 
 const KIND: Record<ImportKind, WaKbDocumentKind> = { trip: "TRIP", package: "GROUP_PACKAGE", faq: "FAQ", info: "INFO" };
-type StoredRow = { rowNumber: number; raw: Record<string, string>; fields: ParsedRow["fields"]; docId?: string };
+/** `retry`: added as a draft only because it couldn't be indexed, so the review offers to publish it again. */
+type StoredRow = { rowNumber: number; raw: Record<string, string>; fields: ParsedRow["fields"]; docId?: string; retry?: boolean };
 const norm = (s: string) => s.trim().toLowerCase();
 
 export type UploadResult = { ok: true; id: string } | { ok: false; error: string };
@@ -88,7 +89,9 @@ export async function startSmartImportAction(agencyId: string, formData: FormDat
   if (!smartImportAllowed(await subscriptionOf(agency.id))) return { ok: false, error: NOT_IN_PLAN };
   const file = await readUpload(formData);
   if (!file.ok) return file;
-  const cells = parseCsv(file.text);
+  const all = parseCsv(file.text);
+  const rowsAbove = headerRowIndex(all);
+  const cells = all.slice(rowsAbove);
   if (cells.length < 2) return { ok: false, error: "The file needs a row of headings and at least one row below it." };
   if (cells.length - 1 > MAX_IMPORT_ROWS) return { ok: false, error: `That file has more than ${MAX_IMPORT_ROWS} rows. Split it into smaller files.` };
   if (cells[0]!.length > MAX_COLUMNS) return { ok: false, error: `That file has more than ${MAX_COLUMNS} columns. Delete the ones you don't need and try again.` };
@@ -102,7 +105,8 @@ export async function startSmartImportAction(agencyId: string, formData: FormDat
   // Stage GUARD keeps it out of the Simulator's daily count and the "tested" setup step, which count drafts.
   await db.waPromptRun.create({ data: { agencyId: agency.id, stage: "GUARD", model: result.model, promptVersion: SMART_IMPORT_VERSION, inputTokens: result.inputTokens, outputTokens: result.outputTokens, latencyMs: result.latencyMs, costEstimateCents: estimateCostCents(result.model, result.inputTokens, result.outputTokens), guardsTriggered: [] } });
   if (result.error) console.error("[zeen] smart import suggestion failed", result.error);
-  const source = { cells, suggestion: result.suggestion ?? suggestByName(cells[0]!), ai: !!result.suggestion };
+  const suggestion = result.suggestion ?? suggestByName(cells[0]!);
+  const source = { cells, rowsAbove, suggestion, ai: !!result.suggestion, mixed: !!suggestion.mixed || mixesKinds(cells) };
   const created = await db.waImport.create({ data: { agencyId: agency.id, filename: file.name, status: "MAPPING", rows: { create: [{ kind: "source", data: source as object, include: false }] } }, select: { id: true } });
   revalidatePath(`/zeen/${agencyId}/kb`);
   return { ok: true, id: created.id };
@@ -114,10 +118,10 @@ export async function confirmSmartImportAction(agencyId: string, importId: strin
   if (!smartImportAllowed(await subscriptionOf(agency.id))) return { ok: false, error: NOT_IN_PLAN };
   const source = await db.waImportRow.findFirst({ where: { importId, kind: "source", import: { id: importId, agencyId: agency.id, status: "MAPPING" } } });
   if (!source) return { ok: false, error: "This import is no longer waiting for matches." };
-  const { cells } = source.data as unknown as { cells: string[][] };
+  const { cells, rowsAbove = 0 } = source.data as unknown as { cells: string[][]; rowsAbove?: number };
   const wrong = mappingProblem(kind, mapping, cells[0]!.length);
   if (wrong) return { ok: false, error: wrong };
-  const parsed = readRows(mappedCells(kind as ImportKind, mapping, cells), await tripIds(agency.id));
+  const parsed = readRows(mappedCells(kind as ImportKind, mapping, cells), await tripIds(agency.id), rowsAbove);
   const problem = nothingRead(parsed);
   if (problem) return { ok: false, error: problem };
   const rows = await reviewRows(agency.id, parsed);
@@ -171,8 +175,8 @@ export async function fixImportRowAction(agencyId: string, importId: string, row
   return { issues: dup ? ["Duplicate"] : issues };
 }
 
-/** Creates the knowledge-base document for one row and returns its id. A clean row goes live; a row with a problem is added as a draft. */
-async function makeDoc(agencyId: string, row: { kind: string; data: unknown }, forceDraft: boolean) {
+/** Creates the knowledge-base document for one row (or saves `id` again) and returns its id. A clean row goes live; a row with a problem is added as a draft. */
+async function makeDoc(agencyId: string, row: { kind: string; data: unknown }, forceDraft: boolean, id?: string) {
   const kind = row.kind as ImportKind;
   const stored = row.data as StoredRow;
   const currency = await agencyCurrency(agencyId);
@@ -180,7 +184,7 @@ async function makeDoc(agencyId: string, row: { kind: string; data: unknown }, f
   const status = forceDraft || issues.length ? "DRAFT" : "LIVE";
   if (kind === "trip") {
     const t: TripFields = cleanTrip(stored.fields);
-    return saveDoc({ agencyId, kind: "TRIP", title: t.name, fields: t, text: tripToText(t, currency), status });
+    return saveDoc({ agencyId, id, kind: "TRIP", title: t.name, fields: t, text: tripToText(t, currency), status });
   }
   if (kind === "package") {
     const p: PackageFields = cleanPackage(stored.fields);
@@ -192,20 +196,20 @@ async function makeDoc(agencyId: string, row: { kind: string; data: unknown }, f
       (wanted ? await db.waKbDocument.findFirst({ where: { agencyId, kind: "TRIP", title: { equals: wanted, mode: "insensitive" } }, select }) : null);
     p.tripRef = trip?.id ?? null;
     const unlinked = !!wanted && !trip;
-    const saved = await saveDoc({ agencyId, kind: "GROUP_PACKAGE", title: p.name, fields: p, text: packageToText(p, currency, trip ? { name: trip.title, nights: cleanTrip(trip.fields).nights } : null), status: unlinked ? "DRAFT" : status });
+    const saved = await saveDoc({ agencyId, id, kind: "GROUP_PACKAGE", title: p.name, fields: p, text: packageToText(p, currency, trip ? { name: trip.title, nights: cleanTrip(trip.fields).nights } : null), status: unlinked ? "DRAFT" : status });
     if (!saved.ok || !unlinked) return saved;
     return { ...saved, warning: [`"${p.name}" is a draft with no trip link, because the trip "${wanted}" isn't in your knowledge base.`, saved.warning].filter(Boolean).join(" ") };
   }
   if (kind === "faq") {
     const f: FaqFields = cleanFaq(stored.fields);
-    return saveDoc({ agencyId, kind: "FAQ", title: f.question, fields: f, text: faqToText(f), status });
+    return saveDoc({ agencyId, id, kind: "FAQ", title: f.question, fields: f, text: faqToText(f), status });
   }
   const i: InfoFields = cleanInfo(stored.fields);
-  return saveDoc({ agencyId, kind: "INFO", title: i.title, fields: { ...i, reviewedAt: new Date().toISOString() }, text: infoToText(i), status });
+  return saveDoc({ agencyId, id, kind: "INFO", title: i.title, fields: { ...i, reviewedAt: new Date().toISOString() }, text: infoToText(i), status });
 }
 
 /** Adds ONE ticked row (the review screen calls this row by row, so a big import never runs into a time limit). */
-export async function addImportRowAction(agencyId: string, importId: string, rowId: string): Promise<{ ok: boolean; status?: "LIVE" | "DRAFT"; error?: string; warning?: string }> {
+export async function addImportRowAction(agencyId: string, importId: string, rowId: string): Promise<{ ok: boolean; status?: "LIVE" | "DRAFT"; error?: string; warning?: string; retry?: boolean }> {
   const { agency } = await requireAgency(agencyId);
   const row = await ownRow(agency.id, importId, rowId);
   if (!row || !row.include) return { ok: false, error: "That row is not selected." };
@@ -213,8 +217,20 @@ export async function addImportRowAction(agencyId: string, importId: string, row
   if (stored.docId) return { ok: true };
   const r = await makeDoc(agency.id, row, false);
   if (!r.ok) return { ok: false, error: r.error };
-  await db.waImportRow.update({ where: { id: row.id }, data: { data: { ...stored, docId: r.id } as object } });
-  return { ok: true, status: r.status, warning: r.warning };
+  await db.waImportRow.update({ where: { id: row.id }, data: { data: { ...stored, docId: r.id, retry: !!r.retry } as object } });
+  return { ok: true, status: r.status, warning: r.warning, retry: r.retry };
+}
+
+/** "Try again": publishes a row that was added as a draft only because it couldn't be indexed. */
+export async function retryImportRowAction(agencyId: string, importId: string, rowId: string): Promise<{ ok: boolean; warning?: string; retry?: boolean; error?: string }> {
+  const { agency } = await requireAgency(agencyId);
+  const row = await ownRow(agency.id, importId, rowId);
+  const stored = row?.data as unknown as StoredRow | undefined;
+  if (!row || !stored?.docId || !stored.retry) return { ok: false, error: "That row is not waiting to be published." };
+  const r = await makeDoc(agency.id, row, false, stored.docId);
+  if (!r.ok) return { ok: false, error: r.error };
+  await db.waImportRow.update({ where: { id: row.id }, data: { data: { ...stored, retry: !!r.retry } as object } });
+  return { ok: true, warning: r.warning, retry: r.retry };
 }
 
 /** Closes the import once its rows are added. */

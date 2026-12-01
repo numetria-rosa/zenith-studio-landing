@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Card, Field, GlassButton, Input, MoneyInput, MonoLabel, PageHeader, Pill, PrimaryButton, Textarea, ZIcon, cx, type ZIconName } from "@/components/zeen";
-import { addImportRowAction, discardImportAction, finishImportAction, fixImportRowAction, openImportRowInEditorAction, toggleImportRowAction } from "../../importActions";
+import { addImportRowAction, discardImportAction, finishImportAction, fixImportRowAction, openImportRowInEditorAction, retryImportRowAction, toggleImportRowAction } from "../../importActions";
 
-export type ReviewRow = { id: string; rowNumber: number; kind: "trip" | "package" | "faq" | "info"; title: string; summary: string; issues: string[]; include: boolean; added: boolean; raw: Record<string, string>; edit: { name: string; nights: string; price: string; answer: string } };
+export type ReviewRow = { id: string; rowNumber: number; kind: "trip" | "package" | "faq" | "info"; title: string; summary: string; issues: string[]; include: boolean; added: boolean; /** Added as a draft only because it couldn't be indexed yet. */ waiting: boolean; raw: Record<string, string>; edit: { name: string; nights: string; price: string; answer: string } };
 
 const KIND: Record<ReviewRow["kind"], { label: string; icon: ZIconName; color: string }> = {
   trip: { label: "Trip", icon: "send", color: "#5CC8FF" },
@@ -15,6 +15,7 @@ const KIND: Record<ReviewRow["kind"], { label: string; icon: ZIconName; color: s
   info: { label: "Info", icon: "doc", color: "#9BDDFF" },
 };
 const SHOWN = 6;
+const waitingText = (n: number) => `${n} ${n === 1 ? "item is" : "items are"} saved as ${n === 1 ? "a draft" : "drafts"} because the search service couldn't take ${n === 1 ? "it" : "them"} just now, so Zeen doesn't use ${n === 1 ? "it" : "them"} yet. Wait a minute, then press Try again. After Done, you can still publish ${n === 1 ? "it" : "them"} from the knowledge base.`;
 
 const status = (issues: string[]) => (issues.length === 0 ? { text: "Looks good", color: "#3DDC97" } : issues[0] === "Duplicate" ? { text: "Duplicate", color: "#7D8392" } : { text: issues[0]!, color: "#FFD27A" });
 
@@ -25,10 +26,12 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
   const [all, setAll] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState("");
-  // Rows were added but there is something to read first. Closing the import refreshes this page away, so it waits for Done.
-  const [held, setHeld] = useState(false);
   const sel = rows.find((r) => r.id === selId) ?? null;
   const chosen = rows.filter((r) => r.include && !r.added);
+  const waiting = rows.filter((r) => r.waiting);
+  // Everything ticked has been added: only Done is left. Worked out from the rows, so it is still true after leaving the page.
+  // (Closing the import refreshes this page away, so it also gives time to read any warning.)
+  const finished = progress === null && chosen.length === 0 && rows.some((r) => r.added);
   const needCheck = rows.filter((r) => r.issues.length > 0 && r.issues[0] !== "Duplicate").length;
   const count = (k: ReviewRow["kind"]) => rows.filter((r) => r.kind === k).length;
   const patchRow = (id: string, p: Partial<ReviewRow>) => setRows((all) => all.map((r) => (r.id === id ? { ...r, ...p } : r)));
@@ -38,16 +41,42 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
     setProgress({ done: 0, total: chosen.length });
     let done = 0;
     const warnings: string[] = []; // rows kept as drafts for a reason the owner has to hear (the plan's limit, for one)
+    let busy = 0; // drafts only because they couldn't be indexed: one message, and a Try again button
     // Trips first, so a package can be linked to a trip from the same file.
     for (const r of [...chosen].sort((a, b) => Number(b.kind === "trip") - Number(a.kind === "trip"))) {
       const res = await addImportRowAction(agencyId, importId, r.id);
       if (!res.ok) { setProgress(null); return setError(`${r.title}: ${res.error ?? "could not be added"}. The rows before it were added; fix it or untick it and try again.`); }
-      if (res.warning) warnings.push(res.warning);
-      patchRow(r.id, { added: true });
+      if (res.retry) busy++;
+      else if (res.warning) warnings.push(res.warning);
+      patchRow(r.id, { added: true, waiting: !!res.retry });
       setProgress({ done: ++done, total: chosen.length });
     }
-    if (warnings.length) { setProgress(null); setHeld(true); return setError(`${warnings.length} added as ${warnings.length === 1 ? "a draft" : "drafts"}. ${[...new Set(warnings)].join(" ")}`); }
+    if (warnings.length || busy) {
+      setProgress(null);
+      return setError([warnings.length ? `${warnings.length} added as ${warnings.length === 1 ? "a draft" : "drafts"}. ${[...new Set(warnings)].join(" ")}` : "", busy ? waitingText(busy) : ""].filter(Boolean).join(" "));
+    }
     await close();
+  }
+
+  async function retry() {
+    setError("");
+    const list = rows.filter((r) => r.waiting);
+    setProgress({ done: 0, total: list.length });
+    let done = 0;
+    let still = 0;
+    const other: string[] = [];
+    for (const r of list) {
+      const res = await retryImportRowAction(agencyId, importId, r.id);
+      if (!res.ok) other.push(`${r.title}: ${res.error ?? "could not be published"}`);
+      else {
+        if (res.retry) still++;
+        else if (res.warning) other.push(res.warning);
+        patchRow(r.id, { waiting: !!res.retry });
+      }
+      setProgress({ done: ++done, total: list.length });
+    }
+    setProgress(null);
+    if (still || other.length) setError([...other, still ? waitingText(still) : ""].filter(Boolean).join(" "));
   }
 
   async function close() {
@@ -76,7 +105,10 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
         title="Review your import"
         subtitle={<>We read <b className="font-mono text-frost">{filename}</b> and found {rows.length} item{rows.length === 1 ? "" : "s"}{skipped.length ? ` (${skipped.length} row${skipped.length === 1 ? "" : "s"} skipped)` : ""}. Check them, then add them to your knowledge base.</>}
         actions={
-          held ? <PrimaryButton onClick={close}>Done</PrimaryButton> : <>
+          finished ? <>
+            {waiting.length > 0 && <GlassButton onClick={retry}>Try again ({waiting.length} waiting)</GlassButton>}
+            <PrimaryButton onClick={close}>Done</PrimaryButton>
+          </> : progress && rows.some((r) => r.waiting) && chosen.length === 0 ? <GlassButton disabled onClick={retry}>Publishing {progress.done} of {progress.total}...</GlassButton> : <>
             <GlassButton disabled={progress !== null} onClick={discard}>Discard import</GlassButton>
             <PrimaryButton disabled={progress !== null || chosen.length === 0} onClick={addAll}>
               <ZIcon name="check" size={16} strokeWidth={2.4} />

@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient, WaPlan } from "@prisma/client";
 import { syncAgencyLive } from "./live";
 import type { PlanCurrency } from "./economics";
 import { zeenWhopPlan } from "@/lib/zeen/whop-ids";
+import { LANGUAGES } from "./agent/types";
 import { ZEEN_TRIAL } from "@/lib/zeen/plans";
 
 type Tx = PrismaClient | Prisma.TransactionClient;
@@ -126,7 +127,8 @@ export async function provisionWaAgency(
       name: displayName,
       slug,
       status: "ONBOARDING",
-      ...(travel ? { vertical: "travel", agentSettings: { create: { agentName: "Zeen" } } } : {}),
+      // A new Zeen agency has all nine languages on (the column's own default is the Umrah agent's four).
+      ...(travel ? { vertical: "travel", agentSettings: { create: { agentName: "Zeen", languagesEnabled: [...LANGUAGES] } } } : {}),
       memberships: { create: { userId: params.userId, role: "OWNER" } },
       subscription: {
         create: {

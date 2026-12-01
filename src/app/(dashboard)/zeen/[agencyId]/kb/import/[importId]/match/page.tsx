@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireTravelPage } from "@/lib/zeen/access";
-import { columnNames, type Suggestion } from "@/lib/zeen/kb/smart-import";
+import { columnNames, countsDays, type Suggestion } from "@/lib/zeen/kb/smart-import";
 import { smartImportAllowed } from "@/lib/zeen/plans";
 import { MatchView } from "./MatchView";
 
@@ -16,7 +16,7 @@ export default async function MatchPage({ params }: { params: Promise<{ agencyId
   ]);
   if (!imp) notFound();
   if (imp.status === "REVIEW") redirect(`/zeen/${agencyId}/kb/import/${importId}`);
-  const source = imp.rows[0]?.data as unknown as { cells: string[][]; suggestion: Suggestion; ai: boolean } | undefined;
+  const source = imp.rows[0]?.data as unknown as { cells: string[][]; suggestion: Suggestion; ai: boolean; rowsAbove?: number; mixed?: boolean } | undefined;
   if (imp.status !== "MAPPING" || !source || !smartImportAllowed(sub)) redirect(`/zeen/${agencyId}/kb?tab=import`);
   const [header, ...rows] = source.cells;
   return (
@@ -27,6 +27,9 @@ export default async function MatchPage({ params }: { params: Promise<{ agencyId
       columns={columnNames(header!)}
       header={header!}
       samples={header!.map((_, i) => rows[0]?.[i] ?? "")}
+      dayColumns={header!.map((h, i) => countsDays(h, rows.slice(0, 5).map((r) => r[i] ?? "")))}
+      rowsAbove={source.rowsAbove ?? 0}
+      mixed={!!source.mixed}
       rowCount={rows.length}
       suggestion={source.suggestion}
       ai={source.ai}

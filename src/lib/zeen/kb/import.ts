@@ -24,9 +24,11 @@ export function decodeSheet(bytes: Uint8Array): string {
   }
 }
 
-/** The character between cells, read from the header row: a comma, or the semicolon French and German Excel use, or a tab. */
+/** The character between cells: a comma, or the semicolon French and German Excel use, or a tab. Read from the first line that
+    has any of them, because a title may sit above the headings. */
 function separatorOf(text: string): string {
-  const header = text.split(/\r?\n|\r/, 1)[0]!.replace(/"[^"]*"/g, "");
+  const lines = text.split(/\r?\n|\r/, 10).map((line) => line.replace(/"[^"]*"/g, ""));
+  const header = lines.find((line) => /[,;\t]/.test(line)) ?? "";
   return [";", "\t"].reduce((best, c) => (header.split(c).length > header.split(best).length ? c : best), ",");
 }
 
@@ -129,7 +131,11 @@ export function readSheet(csv: string, tripNames: Map<string, string> = new Map(
 }
 
 /** The same, for a file already split into cells (Smart import renames its columns first, see smart-import.ts). */
-export function readRows(cells: string[][], tripNames: Map<string, string> = new Map()): { rows: ParsedRow[]; skipped: { rowNumber: number; reason: string }[]; error?: string } {
+export function readRows(allCells: string[][], tripNames: Map<string, string> = new Map(), rowsAbove = 0): { rows: ParsedRow[]; skipped: { rowNumber: number; reason: string }[]; error?: string } {
+  // Title lines above the headings are passed over. `rowsAbove` keeps row numbers matching the owner's file.
+  const found = allCells.slice(0, 10).findIndex((line) => line.some((c) => c.trim().toLowerCase() === "type"));
+  const top = Math.max(0, found);
+  const cells = allCells.slice(top);
   if (cells.length < 2) return { rows: [], skipped: [], error: "The file has no rows below the header." };
   const header = cells[0]!.map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
   if (!header.includes("type")) return { rows: [], skipped: [], error: `The first row must have a "type" column. We found: ${header.filter(Boolean).slice(0, 8).join(", ").slice(0, 160) || "nothing"}. Download the template to see the column names.` };
@@ -137,7 +143,7 @@ export function readRows(cells: string[][], tripNames: Map<string, string> = new
   const rows: ParsedRow[] = [];
   const skipped: { rowNumber: number; reason: string }[] = [];
   cells.slice(1).forEach((line, i) => {
-    const rowNumber = i + 2;
+    const rowNumber = i + 2 + top + rowsAbove;
     const raw: Record<string, string> = {};
     header.forEach((h, j) => { if ((line[j] ?? "").trim()) raw[h] = (line[j] ?? "").trim(); });
     // Filled cells past the last column usually mean an unquoted comma has pushed everything sideways.

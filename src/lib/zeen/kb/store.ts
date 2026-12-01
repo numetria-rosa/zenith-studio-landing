@@ -34,7 +34,14 @@ export async function agencyCurrency(agencyId: string): Promise<Currency> {
   return currencyForWhopPlanId(sub?.whopPlanId);
 }
 
-export type SaveResult = { ok: true; id: string; status: WaKbStatus; warning?: string } | { ok: false; error: string };
+/** `retry`: saved as a draft only because it couldn't be indexed just now; publishing it again later will work. */
+export type SaveResult = { ok: true; id: string; status: WaKbStatus; warning?: string; retry?: boolean } | { ok: false; error: string };
+
+/** What the owner is told when an item can't be indexed. The service's own message is logged, never shown. */
+export function indexingWarning(title: string, error: string): string {
+  const why = /^429\b/.test(error) ? "the search service is at its limit right now. Wait a minute, then try again." : "it couldn't be prepared for Zeen just now. Try again in a few minutes.";
+  return `"${title}" is saved as a draft, so Zeen doesn't use it yet: ${why}`;
+}
 
 /** Creates or updates one document. LIVE: re-chunked and embedded now (a failure is returned, and the document is kept as a draft so
     nothing half-saved is live). DRAFT: any old chunks are removed so the agent stops using it. */
@@ -57,7 +64,8 @@ export async function saveDoc(a: { agencyId: string; kind: WaKbDocumentKind; id?
   if (!ingested.ok) {
     await db.waKbDocument.update({ where: { id }, data: { status: "DRAFT" } });
     await db.$executeRaw`DELETE FROM "WaKbChunk" WHERE "documentId" = ${id}`;
-    return { ok: true, id, status: "DRAFT", warning: `Saved as a draft: Zeen could not read it yet (${ingested.error}). Try publishing again.` };
+    console.error("[zeen] indexing failed", ingested.error);
+    return { ok: true, id, status: "DRAFT", warning: indexingWarning(title, ingested.error), retry: true };
   }
   return { ok: true, id, status: "LIVE" };
 }

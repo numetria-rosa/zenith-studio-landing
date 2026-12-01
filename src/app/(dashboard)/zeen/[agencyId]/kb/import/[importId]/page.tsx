@@ -12,7 +12,7 @@ import { ImportReview, type ReviewRow } from "./ImportReview";
 
 export const metadata = { title: "Review your import" };
 
-type Stored = { rowNumber: number; raw: Record<string, string>; fields: ParsedRow["fields"]; docId?: string };
+type Stored = { rowNumber: number; raw: Record<string, string>; fields: ParsedRow["fields"]; docId?: string; retry?: boolean };
 
 export default async function ImportReviewPage({ params }: { params: Promise<{ agencyId: string; importId: string }> }) {
   const { agencyId, importId } = await params;
@@ -34,7 +34,7 @@ export default async function ImportReviewPage({ params }: { params: Promise<{ a
       const issues = (r.issues as string[] | null) ?? [];
       const price = kind === "trip" ? cleanTrip(d.fields).seasons.find((s) => s.adult !== null)?.adult : kind === "package" ? cleanPackage(d.fields).total : null;
       return {
-        id: r.id, rowNumber: d.rowNumber, kind, title: rowTitle({ kind, fields }), summary: rowSummary({ kind, fields, rowNumber: d.rowNumber, issues, raw: d.raw }, currency), issues, include: r.include, added: !!d.docId, raw: d.raw,
+        id: r.id, rowNumber: d.rowNumber, kind, title: rowTitle({ kind, fields }), summary: rowSummary({ kind, fields, rowNumber: d.rowNumber, issues, raw: d.raw }, currency), issues, include: r.include, added: !!d.docId, waiting: !!d.docId && !!d.retry, raw: d.raw,
         edit: { name: rowTitle({ kind, fields }), nights: kind === "trip" ? String(cleanTrip(d.fields).nights ?? "") : "", price: price == null ? "" : String(price), answer: kind === "faq" ? cleanFaq(d.fields).answer : kind === "info" ? cleanInfo(d.fields).content : "" },
       };
     })

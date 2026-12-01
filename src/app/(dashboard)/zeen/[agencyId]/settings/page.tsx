@@ -57,7 +57,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ agenc
     agencyName: agency.name,
     tone: settings?.tone === "FORMAL" ? "FORMAL" : "WARM",
     signOff: !!settings?.signOff?.trim(),
-    languages: (settings?.languagesEnabled ?? ["en", "ar", "tr", "ur"]).filter((l): l is Language => (LANGUAGES as readonly string[]).includes(l)),
+    languages: (settings?.languagesEnabled ?? [...LANGUAGES]).filter((l): l is Language => (LANGUAGES as readonly string[]).includes(l)),
     open247: settings?.awayMode !== "AWAY_MESSAGE_ONLY",
     days: daysFrom((settings?.businessHours ?? null) as BusinessHours | null),
     timezone,
