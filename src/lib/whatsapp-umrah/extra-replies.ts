@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { getWhopClient } from "@/lib/whop";
 import { db } from "@/lib/db";
-import { currencyForWhopPlanId } from "./whop-plans";
+import { currencyForWhopPlanId, whopAmount } from "./whop-plans";
 import { EXTRA_PACK_PRICE_LOCAL, EXTRA_PACK_REPLIES, extraPackBudgetUsdCents, type PlanCurrency } from "./economics";
 import { planLimits } from "./entitlements";
 import { ZEEN_PACK_PRICE, soldCurrency } from "@/lib/zeen/plans";
@@ -96,7 +96,7 @@ export async function recordExtraRepliesPayment(tx: Tx, payment: ExtraPayment): 
     return "rejected";
   }
   const price = packPrice(agency.vertical, currency);
-  const paid = payment.subtotal ?? payment.total ?? 0;
+  const paid = whopAmount(payment.subtotal) ?? whopAmount(payment.total) ?? 0;
   if ((payment.currency ?? "").toLowerCase() !== currency.toLowerCase() || paid + 0.01 < price) {
     console.error(`[whop webhook] extra-replies payment ${payment.id} does not match the ${currency} ${price} pack (paid ${paid} ${payment.currency})`);
     return "rejected";

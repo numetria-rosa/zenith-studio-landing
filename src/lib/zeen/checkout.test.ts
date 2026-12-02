@@ -144,6 +144,11 @@ describe("a first purchase", () => {
     expect([{ total: 0, subtotal: 39 }, { total: 0, subtotal: 0 }, { total: null, subtotal: null }, {}].map(moneyTaken)).toEqual([false, false, false, false]);
     expect([{ total: 39, subtotal: 39 }, { total: 31.2, subtotal: 0 }, { total: null, subtotal: 39 }].map(moneyTaken)).toEqual([true, true, true]);
   });
+  it("reads the money objects the newer Whop webhook version sends, as seen in a real sandbox trial", () => {
+    const zero = { amount: "0.00", currency: "usd", decimals: 2, display_decimals: 2 };
+    expect([{ total: zero, subtotal: zero }, { total: zero, subtotal: { ...zero, amount: "39.00" } }].map(moneyTaken)).toEqual([false, false]);
+    expect([{ total: { ...zero, amount: "39.00" }, subtotal: zero }, { total: null, subtotal: { ...zero, amount: "31.20" } }].map(moneyTaken)).toEqual([true, true]);
+  });
   it("is a trial when the membership arrives first as active and the payment of nothing follows", async () => {
     await buy({ trialing: false });
     await buy({ trialing: true, paid: false });

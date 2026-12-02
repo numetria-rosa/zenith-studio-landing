@@ -11,7 +11,7 @@ import { createServiceProjectWithDefaults } from "@/lib/service-projects";
 import { resolveProposalByWhopPlanId, classifyProposalPaymentLeg } from "@/lib/proposal-payments";
 import { sendMetaPurchaseEvent } from "@/lib/meta-capi";
 import { sendAdminAlert } from "@/lib/outreach-mail";
-import { waPlanForWhopPlanId, moneyTaken, provisionWaAgency, pauseWaAgencyByMembership } from "@/lib/whatsapp-umrah/whop-plans";
+import { waPlanForWhopPlanId, moneyTaken, whopAmount,provisionWaAgency, pauseWaAgencyByMembership } from "@/lib/whatsapp-umrah/whop-plans";
 import { isExtraRepliesPayment, recordExtraRepliesPayment } from "@/lib/whatsapp-umrah/extra-replies";
 import { afterZeenPurchase, upgradeAgencyIdFrom, type ZeenPurchase } from "@/lib/zeen/purchase";
 
@@ -261,7 +261,7 @@ async function handlePaymentSucceeded(tx: Tx, payment: Payment): Promise<PostCom
       ? {
           email: user.email,
           name: user.name,
-          value: payment.subtotal ?? payment.total ?? 0,
+          value: whopAmount(payment.subtotal) ?? whopAmount(payment.total) ?? 0,
           currency: payment.currency ?? "usd",
           contentIds,
           eventId: payment.id,

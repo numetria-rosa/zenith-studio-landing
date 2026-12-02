@@ -63,8 +63,16 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** A Whop money field as a number. The older webhook versions send 39, the newer ones { amount: "39.00", currency: "usd", ... }
+    (seen in a real sandbox trial, 2026-12-02), and without this the object compared as "not above zero": a real payment looked like a trial. */
+export type WhopMoney = number | { amount?: string | number | null } | null | undefined;
+export function whopAmount(value: WhopMoney): number | null {
+  const n = typeof value === "object" && value !== null ? Number(value.amount) : value;
+  return typeof n === "number" && Number.isFinite(n) ? n : null;
+}
+
 /** Whether a payment actually took money: the final total, after any discount. The subtotal only stands in if there is no total. */
-export const moneyTaken = (payment: { total?: number | null; subtotal?: number | null }): boolean => (payment.total ?? payment.subtotal ?? 0) > 0;
+export const moneyTaken = (payment: { total?: WhopMoney; subtotal?: WhopMoney }): boolean => (whopAmount(payment.total) ?? whopAmount(payment.subtotal) ?? 0) > 0;
 
 /** New agency, first purchase: creates the WaAgency (ONBOARDING - inbound.ts
     only replies once status is LIVE, set when the owner connects WhatsApp),
