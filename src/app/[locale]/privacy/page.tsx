@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-[#05060a] px-6 py-16 text-white">
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl font-extrabold tracking-tight">Privacy Policy</h1>
-        <p className="mt-2 text-sm text-white/50">Last updated October 21, 2026</p>
+        <p className="mt-2 text-sm text-white/50">Last updated December 2, 2026</p>
 
         <p className="mt-8 text-[15px] leading-7 text-white/75">
           Zenith Studio (&ldquo;we&rdquo;, &ldquo;us&rdquo;) builds AI-powered systems and courses for
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
         <p className="mt-4 text-[15px] leading-7 text-white/75">
           We use trusted third-party providers to deliver our services, including Google and Microsoft (for
           calendar/email access you explicitly authorize), SignalWire (for phone and SMS), Vapi (for AI voice
-          calls), Cal.com (for appointment booking), Groq and Anthropic (for AI text drafting), Voyage AI (for
+          calls), Cal.com (for appointment booking), Groq and Anthropic (for AI text drafting, with Cerebras as a backup), Voyage AI (for
           searching a client&apos;s own knowledge base), Resend (for email delivery), Vercel (hosting and private file storage), Neon
           (database), and Whop (for payments). Each provider only receives the data necessary to perform its
           function.

@@ -1,5 +1,5 @@
 import { DRAFT_SYSTEM_PROMPT } from "../../../../prompts/whatsapp-umrah/draft-system-v9";
-import { CORE_LANGUAGES, INTENTS, type AgentDraft, type Language } from "./types";
+import { CORE_LANGUAGES, INTENTS, type AgentDraft, type GuardFailure, type Language } from "./types";
 import { TRIP_QUOTE_SCHEMA } from "./quote-schema";
 
 /* Draft step: Groq, strict JSON schema mode (constrained decoding - the
@@ -95,20 +95,30 @@ async function callGroq(userPrompt: string, model: string, systemPrompt: string,
   });
 }
 
-export async function draftReply(input: DraftInput, model = DRAFT_MODEL): Promise<DraftResult> {
-  const userPrompt = `${input.persona ? `${input.persona}\n\n` : ""}${todayLine()}\n\nKNOWLEDGE BASE:\n${input.kbContext || "(nothing retrieved for this question)"}\n\n${input.extraContext ? `${input.extraContext}\n\n` : ""}RECENT CONVERSATION:\n${input.conversationHistory || "(no prior messages)"}\n\nCUSTOMER MESSAGE:\n${input.customerMessage}`;
+/** What Groq and the backups (backups.ts) are asked: the same instructions, facts and reply schema. `failures` are the checks an
+    earlier draft failed. */
+export function draftRequest(input: DraftInput, failures: GuardFailure[] = []) {
+  const retry = failures.length > 0 ? `\n\nA FIRST ATTEMPT AT THIS FAILED THESE CHECKS - do not repeat the same mistake:\n${failures.map((f) => `- ${f.guard}: ${f.detail}`).join("\n")}` : "";
+  return {
+    system: input.systemPrompt ?? DRAFT_SYSTEM_PROMPT,
+    user: `${input.persona ? `${input.persona}\n\n` : ""}${todayLine()}\n\nKNOWLEDGE BASE:\n${input.kbContext || "(nothing retrieved for this question)"}\n\n${input.extraContext ? `${input.extraContext}\n\n` : ""}RECENT CONVERSATION:\n${input.conversationHistory || "(no prior messages)"}\n\nCUSTOMER MESSAGE:\n${input.customerMessage}${retry}`,
+    schema: schemaFor(input.languages ?? CORE_LANGUAGES, !!input.tripQuote),
+    maxTokens: input.tripQuote ? TRAVEL_MAX_COMPLETION_TOKENS : undefined,
+  };
+}
+
+/** `waitOnRateLimit` false: a rate-limited Groq fails at once, so the next provider answers instead of the customer waiting. */
+export async function draftReply(input: DraftInput, model = DRAFT_MODEL, waitOnRateLimit = true): Promise<DraftResult> {
+  const { system: systemPrompt, user: userPrompt, schema, maxTokens } = draftRequest(input);
   const startedAt = Date.now();
 
   try {
-    const systemPrompt = input.systemPrompt ?? DRAFT_SYSTEM_PROMPT;
-    const schema = schemaFor(input.languages ?? CORE_LANGUAGES, !!input.tripQuote);
-    const maxTokens = input.tripQuote ? TRAVEL_MAX_COMPLETION_TOKENS : undefined;
     let res = await callGroq(userPrompt, model, systemPrompt, schema, maxTokens);
     // A rate limit here is a real, expected condition on a normal (not
     // enterprise) Groq account under real traffic, not just a test
     // artifact - one retry after Groq's own suggested wait, then give up
     // to escalation/handoff rather than blocking the customer indefinitely.
-    if (res.status === 429) {
+    if (res.status === 429 && waitOnRateLimit) {
       const body = await res.clone().json().catch(() => null);
       const waitMs = Math.min(Number(body?.error?.message?.match(/try again in ([\d.]+)s/)?.[1] ?? 2) * 1000, 8000);
       await new Promise((resolve) => setTimeout(resolve, waitMs));

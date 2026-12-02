@@ -13,6 +13,8 @@ const next = (queue: unknown[], input: { extraContext?: string }) => {
 };
 vi.mock("@/lib/whatsapp-umrah/agent/draft", () => ({ draftReply: async (i: never) => next(model.groq, i) }));
 vi.mock("@/lib/whatsapp-umrah/agent/escalate", () => ({ escalateDraft: async (i: never) => next(model.claude, i) }));
+// No backup services here, whatever keys this computer has.
+vi.mock("@/lib/whatsapp-umrah/agent/backups", () => ({ availableBackups: () => [] }));
 vi.mock("@/lib/whatsapp-umrah/kb/retrieve", () => ({ loadKbChunks: async () => ({ ok: true, chunks: [{ id: "c1", documentId: "t1", content: "Trip: Bali Escape\nSeason Shoulder: dates 1 Apr – 30 Jun, adult £1,190 per person, child £830 per person\nDeposit: £200 per person", distance: 0 }] }) }));
 vi.mock("@/lib/db", () => ({ db: { waAgency: { findUnique: async () => ({ name: "Bluewave", vertical: "travel", agentSettings: null }) }, waKbChunk: { findMany: async () => [] }, waOccasion: { findMany: async () => [] }, waKbDocument: { findMany: async () => [] } } }));
 vi.mock("./agent-travel", async (original) => ({

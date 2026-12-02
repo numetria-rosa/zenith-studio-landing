@@ -12,8 +12,10 @@ import { guessLanguage } from "./language";
 import { plainThousands } from "./digits";
 import { applyPersona, LANGUAGE_NAMES, loadPersona, personaPrompt, replyLanguageAllowed, type Persona } from "./persona";
 import { HOLDING_FOLLOW_UPS, HOLDING_MESSAGES, identityReply, SENSITIVE_DATA_REPLIES } from "./fixed-replies";
-import { draftReply, type DraftResult } from "./draft";
+import { draftReply, type DraftInput, type DraftResult } from "./draft";
 import { escalateDraft } from "./escalate";
+import { availableBackups } from "./backups";
+import { redactPersonal } from "./redact";
 import { runGuards } from "./guards";
 import { db } from "@/lib/db";
 import { HARD_HANDOFF_INTENTS, type AgentDraft, type LeadFields, type GuardFailure, type KbSource, type Language, type PipelineResult, type PromptRunRecord } from "./types";
@@ -32,10 +34,17 @@ const KNOWN_PRICES_PER_1M: Record<string, { input: number; output: number }> = {
   // platform.claude.com/docs/en/about-claude/pricing, read 2026-11-09: Haiku 5.5 is $0.10 in / $0.50 out for prompts up to
   // 100,000 tokens (ours are about 5,000). Needed here so that setting CLAUDE_MODEL to it still counts toward the plan budget.
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  // docs.mistral.ai/models/mistral-small-4-0-26-03, read 2026-12-01. Counted at the paid price even on the free tier, so
+  // the plan budgets stay right when it moves to paid. A paid model not listed here would not count toward them: add it.
+  "mistral-small-latest": { input: 0.15, output: 0.6 },
+  // Cerebras' pay-as-you-go price from third-party price lists (artificialanalysis, computeprices), read 2026-12-02, NOT its own
+  // page: confirm on cerebras.ai/pricing. Counted at this price even on the free tier, so the plan budgets stay right.
+  "gpt-oss-120b": { input: 0.35, output: 0.75 },
 };
 
 export function estimateCostCents(model: string, inputTokens?: number, outputTokens?: number): number | undefined {
-  const price = KNOWN_PRICES_PER_1M[model];
+  // OpenRouter's ":free" models cost nothing.
+  const price = model.endsWith(":free") ? { input: 0, output: 0 } : KNOWN_PRICES_PER_1M[model];
   if (!price || inputTokens === undefined || outputTokens === undefined) return undefined;
   const usd = (inputTokens / 1_000_000) * price.input + (outputTokens / 1_000_000) * price.output;
   return Math.round(usd * 100 * 100) / 100; // cents, 2 decimal places - these calls cost fractions of a cent
@@ -56,6 +65,16 @@ function toPromptRunRecord(stage: "DRAFT" | "ESCALATION", model: string, result:
     error: result.ok ? undefined : result.error,
   };
 }
+
+/** Past this much of one message's time, no more free backups are tried: it goes straight to Claude. */
+export const BACKUP_DEADLINE_MS = 25_000;
+
+type Drafter = { name: string; model: string; draft: (input: DraftInput, failures: GuardFailure[]) => Promise<DraftResult> };
+const groqDrafter = (): Drafter => ({ name: "groq", model: GROQ_MODEL(), // With a backup ready, a rate-limited Groq fails at once instead of waiting 2-8 seconds for its retry.
+  draft: (input) => draftReply(input, undefined, availableBackups().length === 0) });
+const claudeDrafter = (): Drafter => ({ name: "claude", model: CLAUDE_MODEL(), draft: (input, failures) => escalateDraft(input, failures) });
+/** After Groq, in order: the free backups that have a key and aren't resting (backups.ts), and Claude last. */
+const afterGroq = (startedAt: number): Drafter[] => [...(Date.now() - startedAt < BACKUP_DEADLINE_MS ? availableBackups() : []), claudeDrafter()];
 
 const QUOTE_REMINDER = "THE CUSTOMER IS ASKING WHAT A TRIP COSTS FOR THEIR GROUP: you must fill tripQuote with what they said.";
 
@@ -83,6 +102,7 @@ export type PipelineInput = {
 };
 
 export async function runAgentPipeline(input: PipelineInput): Promise<PipelineResult> {
+  const startedAt = Date.now();
   const fallbackLanguage: Language = input.detectedLanguage ?? "en";
 
   // Pre-guards: cheap, no LLM.
@@ -126,24 +146,27 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   const travel = vertical === "travel" ? await loadTravelContext(input.agencyId, input.customerMessage, input.knownFields) : null;
   const extraContext = [quotes.text, quoteLine, travel?.promptLine, occasionsPrompt(await loadOccasions(input.agencyId)), known].filter(Boolean).join("\n\n");
   const prompt = systemPromptFor(vertical);
-  const draftInput = { customerMessage: input.customerMessage, kbContext, extraContext, conversationHistory: input.conversationHistory ?? "", persona: personaPrompt(persona), systemPrompt: prompt.text, languages: languagesFor(vertical), tripQuote: !!travel };
+  // Contact details and names are taken out of the customer's own text before ANY model sees it (redact.ts). The checks below read the originals.
+  const draftInput = { customerMessage: redactPersonal(input.customerMessage), kbContext, extraContext, conversationHistory: redactPersonal(input.conversationHistory ?? ""), persona: personaPrompt(persona), systemPrompt: prompt.text, languages: languagesFor(vertical), tripQuote: !!travel };
   const promptRuns: PromptRunRecord[] = [];
 
-  let drafter: "groq" | "claude" = input.firstDrafter ?? "groq";
-  let drafterModel = drafter === "claude" ? CLAUDE_MODEL() : GROQ_MODEL();
-  let first = drafter === "claude" ? await escalateDraft(draftInput, []) : await draftReply(draftInput);
+  let drafter = input.firstDrafter === "claude" ? claudeDrafter() : groqDrafter();
+  let first = await drafter.draft(draftInput, []);
   // Groq is the cheap first drafter, but it can be down or rate limited (its free tier allows ~200,000 tokens a day,
-  // about 40 of our messages). A customer must never get a "technical problem" because of that: Claude drafts instead.
-  // Both failing is the only case that hands off. The failed Groq call is still logged, for the owner's stats and ours.
-  if (!first.ok && drafter === "groq") {
-    promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, first, ["draft_error"], prompt.version));
-    console.error("[whatsapp-umrah pipeline] Groq draft failed, drafting with Claude instead:", first.error);
-    drafterModel = CLAUDE_MODEL();
-    first = await escalateDraft(draftInput, []);
-    drafter = "claude";
+  // about 40 of our messages). A customer must never get a "technical problem" because of that: the next in line drafts
+  // instead, the free backups first and Claude last. All of them failing is the only case that hands off. Every failed
+  // call is still logged, for the owner's stats and ours.
+  if (!first.ok && drafter.name === "groq") {
+    for (const next of afterGroq(startedAt)) {
+      promptRuns.push(toPromptRunRecord("DRAFT", drafter.model, first, ["draft_error"], prompt.version));
+      console.error(`[whatsapp-umrah pipeline] ${drafter.name} draft failed, drafting with ${next.name} instead:`, first.error);
+      drafter = next;
+      first = await drafter.draft(draftInput, []);
+      if (first.ok) break;
+    }
   }
   if (!first.ok) {
-    promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, first, ["draft_error"], prompt.version));
+    promptRuns.push(toPromptRunRecord("DRAFT", drafter.model, first, ["draft_error"], prompt.version));
     console.error("[whatsapp-umrah pipeline] draft failed:", first.error); // the detail is for us; the owner gets a plain reason
     return handoffResult(TECHNICAL_PROBLEM_REASON, fallbackLanguage, ["draft_error"], null, promptRuns);
   }
@@ -151,13 +174,13 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   let calculatorSkipped = false;
   if (travel && !first.draft.tripQuote && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) && asksGroupPrice(input.customerMessage)) {
     const nudged = { ...draftInput, extraContext: [extraContext, QUOTE_REMINDER].filter(Boolean).join("\n\n") };
-    const again = drafter === "claude" ? await escalateDraft(nudged, []) : await draftReply(nudged);
+    const again = await drafter.draft(nudged, []);
     // Each call is logged once, so its cost counts once: the one not kept here, the one kept after its checks below.
     if (again.ok && again.draft.tripQuote) {
-      promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, first, ["quote_skipped"], prompt.version));
+      promptRuns.push(toPromptRunRecord("DRAFT", drafter.model, first, ["quote_skipped"], prompt.version));
       first = again;
     } else {
-      promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, again, ["quote_skipped"], prompt.version));
+      promptRuns.push(toPromptRunRecord("DRAFT", drafter.model, again, ["quote_skipped"], prompt.version));
       // Left out twice. A group package written for exactly this group is a real price; otherwise a person works it out,
       // because the reply can promise a check with the team that nothing would then carry out (seen with the real model).
       calculatorSkipped = travel.matches.length === 0;
@@ -178,7 +201,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   };
 
   let firstFailures = check(first.draft);
-  promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, first, guardNames(firstFailures), prompt.version));
+  promptRuns.push(toPromptRunRecord("DRAFT", drafter.model, first, guardNames(firstFailures), prompt.version));
   // A language the agency has switched off goes to a person (no retry: a second draft would be in the same language).
   if (!replyLanguageAllowed(first.draft.language, persona)) return languageOffResult(first.draft, persona, promptRuns);
   // Two kinds of message are answered by fixed text, not by what the model wrote: "are you a bot?" (never claim to
@@ -194,38 +217,45 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     withTeamReason(input.agencyId, travel, draft, replyResult(draft, model, triggered, promptRuns, persona, await resolveSources(input.agencyId, draft.kbIdsUsed)), quote);
   // With a detail missing, even a clean first draft goes round again: it was written before anyone knew what to ask for.
   const firstClean = firstFailures.length === 0;
-  if (firstClean && quote.kind !== "ask") return reply(first.draft, `${drafter}:${drafterModel}`, []);
+  const wrote = `${drafter.name}:${drafter.model}`;
+  if (firstClean && quote.kind !== "ask") return reply(first.draft, wrote, []);
 
   // The first draft was written before the quote existed. The same cheap model gets one go with the calculated figures.
   if (quote.kind === "ok" || quote.kind === "ask") {
-    const second = drafter === "claude" ? await escalateDraft(finalInput, firstFailures) : await draftReply(finalInput);
+    const second = await drafter.draft(finalInput, firstFailures);
     const secondTry = second.ok ? check(second.draft) : null;
-    promptRuns.push(toPromptRunRecord("DRAFT", drafterModel, second, secondTry ? guardNames(secondTry) : ["draft_error"], prompt.version));
-    if (second.ok && secondTry!.length === 0 && replyLanguageAllowed(second.draft.language, persona)) return reply(second.draft, `${drafter}:${drafterModel}`, guardNames(firstFailures));
-    if (firstClean) return reply(first.draft, `${drafter}:${drafterModel}`, []); // true as far as it goes, so no costlier retry
+    promptRuns.push(toPromptRunRecord("DRAFT", drafter.model, second, secondTry ? guardNames(secondTry) : ["draft_error"], prompt.version));
+    if (second.ok && secondTry!.length === 0 && replyLanguageAllowed(second.draft.language, persona)) return reply(second.draft, wrote, guardNames(firstFailures));
+    if (firstClean) return reply(first.draft, wrote, []); // true as far as it goes, so no costlier retry
     if (secondTry?.length) firstFailures = secondTry;
   }
 
-  const escalated = await escalateDraft(finalInput, firstFailures);
-  if (!escalated.ok) {
-    promptRuns.push(toPromptRunRecord("ESCALATION", CLAUDE_MODEL(), escalated, guardNames(firstFailures), prompt.version));
+  // A draft that failed the checks goes down the same line: the free backups, then Claude. Every one of their drafts
+  // passes the same checks before it can be sent. (The one that wrote the failing draft isn't asked again, except Claude.)
+  let lastWrong: { draft: AgentDraft; failures: GuardFailure[] } | null = null;
+  for (const next of afterGroq(startedAt).filter((n) => n.name === "claude" || n.name !== drafter.name)) {
+    const escalated = await next.draft(finalInput, firstFailures);
+    const failures = escalated.ok ? check(escalated.draft) : null;
+    promptRuns.push(toPromptRunRecord("ESCALATION", next.model, escalated, guardNames(failures ?? firstFailures), prompt.version));
+    if (!escalated.ok) {
+      console.error(`[whatsapp-umrah pipeline] escalation to ${next.name} failed:`, escalated.error);
+      continue;
+    }
+    if (failures!.length === 0) return reply(escalated.draft, `${next.name}:${next.model}`, guardNames(firstFailures));
+    lastWrong = { draft: escalated.draft, failures: failures! };
+  }
+
+  if (!lastWrong) {
     // Groq's draft itself still carries real lead info even though it
     // failed a guard (e.g. a booking request that correctly hands off but
     // still stated the customer's budget/dates) - see leads.ts on why
     // this must not be thrown away.
-    console.error("[whatsapp-umrah pipeline] escalation failed:", escalated.error);
     return withGap(travel, first.draft, handoffResult(plainHandoffReason(first.draft, firstFailures), first.draft.language, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns));
   }
-  const secondFailures = check(escalated.draft);
-  promptRuns.push(toPromptRunRecord("ESCALATION", CLAUDE_MODEL(), escalated, guardNames(secondFailures), prompt.version));
-  if (secondFailures.length === 0) {
-    return reply(escalated.draft, "claude:" + CLAUDE_MODEL(), guardNames(firstFailures));
-  }
-
   return withGap(
     travel,
-    escalated.draft,
-    handoffResult(plainHandoffReason(escalated.draft, secondFailures), escalated.draft.language, [...guardNames(firstFailures), ...guardNames(secondFailures)], withKnown(escalated.draft, input.knownFields), promptRuns)
+    lastWrong.draft,
+    handoffResult(plainHandoffReason(lastWrong.draft, lastWrong.failures), lastWrong.draft.language, [...guardNames(firstFailures), ...guardNames(lastWrong.failures)], withKnown(lastWrong.draft, input.knownFields), promptRuns)
   );
 }
 

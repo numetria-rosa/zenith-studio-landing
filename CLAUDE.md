@@ -193,6 +193,14 @@ The agent:
   packages) and Agency Pro GBP 79 (2,500, 3, 30); extra 500 replies GBP 15; trial 3 days and 20 replies (lowered from 50 on 2026-11-30). Its marketing
   describes it as an "AI travel advisor"; the product and agent name is Zeen. Owner kept the
   Haiku 4.5 backup and accepted about 77% margin on Agency Pro (exception to the 80% rule); Starter stays at 80% or more. See zeen/plans.ts and docs/unit-economics.md.
+- **AI backups (2026-12-02, owner's decision):** when Groq fails (a rate limit fails at once, no waiting), or its draft fails a
+  check: Cerebras (gpt-oss-120b, free tier, CEREBRAS_API_KEY), then Mistral and OpenRouter only if their key AND MISTRAL_ENABLED / OPENROUTER_ENABLED=true are set (off for now: the owner keeps the Mistral key), then Claude
+  last (agent/backups.ts, both agents). Live-tested 2026-12-02: Cerebras works; Mistral answers 402 (its API needs paid
+  pay-as-you-go, no free tier) and OpenRouter's free models are blocked by the owner's no-training setting, so neither is
+  enabled until the owner adds a card (Mistral) or finds a no-training model (OpenRouter). Cerebras' training terms are unconfirmed in writing and its free limit is about
+  5 requests a minute. A paid backup model must be in KNOWN_PRICES_PER_1M or it won't count toward the plan budgets (the
+  gpt-oss-120b price is from third-party lists: confirm on cerebras.ai/pricing). Every model gets the customer's text with
+  phones, emails, links, postcodes and "my name is X" names removed (agent/redact.ts); the checks read the originals.
 - **Zeen's trial (2026-12-01):** every signup on a Zeen plan with a free trial starts on the trial limit, and only a payment
   whose final total is above zero lifts it (moneyTaken in whop-plans.ts). Not yet seen with a real or sandbox Whop trial.
 - **Smart import (2026-11-30), Agency Pro only:** the agency uploads its own CSV (one kind per file); one Groq request

@@ -27,6 +27,7 @@ const PROCESSED: { icon: WaIconName; title: string; text: string; badge?: string
 const PROCESSORS: [string, string, string][] = [
   ["Groq", "AI DRAFTING", "Message content, for bulk reply drafting"],
   ["Anthropic (Claude)", "AI DRAFTING", "Message content, for a small share of escalated replies"],
+  ["Cerebras", "AI DRAFTING", "Message content, only as a backup when Groq can't draft a reply"],
   ["Meta", "DELIVERY", "WhatsApp Business Platform, under your own WhatsApp Business Account"],
   ["Voyage AI", "SEARCH", "Knowledge base text, to create the search embeddings"],
   ["Neon", "DATABASE", "Data storage (database)"],
@@ -88,7 +89,7 @@ export default function WhatsAppUmrahDpaPage() {
           </div>
           <div className="mt-3 flex items-center gap-3">
             <span className="rounded-full border border-[rgba(255,210,122,.4)] bg-[rgba(255,210,122,.08)] px-3 py-1 font-mono text-[10px] tracking-[.1em] text-[#FFD27A]">DRAFT TEMPLATE</span>
-            <span className="font-mono text-[11px] text-dim">Last updated September 2026</span>
+            <span className="font-mono text-[11px] text-dim">Last updated December 2026</span>
           </div>
 
           <div className="mt-6 flex gap-3 rounded-2xl border border-[rgba(255,210,122,.25)] bg-[rgba(255,210,122,.05)] px-5 py-4 text-[13px] leading-6 text-[#FFD27A]">
@@ -144,7 +145,7 @@ export default function WhatsAppUmrahDpaPage() {
           </div>
           <div className="mt-3 flex items-center gap-3 rounded-xl border border-[rgba(61,220,151,.25)] bg-[rgba(61,220,151,.05)] px-4 py-3 text-[12.5px] text-[#7FF0BD]">
             <WaIcon name="shield" size={14} />
-            Message content goes to Groq and Anthropic solely to generate a draft reply, never to train a model on your data.
+            Message content goes to these AI services only to draft a reply, and we don&apos;t allow it to be used to train a model on your data. Before it is sent, phone numbers, email addresses, links, postcodes and names the customer introduces themselves with are removed.
           </div>
 
           <Heading n={4}>Retention and deletion</Heading>
