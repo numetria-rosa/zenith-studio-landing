@@ -14,7 +14,7 @@ import { alertHandoff, alertWaitingCustomer } from "./handoff-alerts";
 import { resumeIfIdle } from "./handoff";
 import { containsSensitiveData, isOptInMessage, isOptOutMessage, optOutLanguage } from "./agent/pre-guards";
 import { guessLanguage } from "./agent/language";
-import { HOLDING_MESSAGES, OPT_IN_REPLIES, OPT_OUT_REPLIES, SENSITIVE_DATA_REPLIES, VOICE_NOTE_REPLIES } from "./agent/fixed-replies";
+import { HOLDING_MESSAGES, OPT_IN_REPLIES, OPT_OUT_REPLIES, SENSITIVE_DATA_REPLIES, VOICE_NOTE_REPLIES, teamBackLine } from "./agent/fixed-replies";
 import type { WhatsAppProvider } from "./provider/types";
 import type { EchoedStaffMessage, FailedDelivery, InboundMediaMessage, InboundTextMessage } from "./webhook";
 import type { Language } from "./agent/types";
@@ -179,7 +179,8 @@ export async function processInboundMessage(msg: InboundTextMessage, providerOve
   if (!(await underReplyLimit(agency, ownerEmail))) return;
 
   const settings = agency.agentSettings;
-  const outsideHours = !isWithinBusinessHours(settings?.businessHours ?? null, resolveTimezone(settings?.timezone, marketForWhopPlanId(agency.subscription?.whopPlanId)?.market));
+  const timezone = resolveTimezone(settings?.timezone, marketForWhopPlanId(agency.subscription?.whopPlanId)?.market);
+  const outsideHours = !isWithinBusinessHours(settings?.businessHours ?? null, timezone);
   if (outsideHours && settings?.awayMode === "AWAY_MESSAGE_ONLY") {
     await deliver(delivery, settings.awayMessage?.trim() || DEFAULT_AWAY_MESSAGE, providerOverride);
     return; // away-message-only mode never runs the pipeline - saves the LLM call entirely, not just skips a reply
@@ -225,8 +226,12 @@ export async function processInboundMessage(msg: InboundTextMessage, providerOve
   // Why a person is needed, if one is: a hand-off, a committed booking, or one of a travel agency's own rules.
   const handoffReason = result.action === "handoff" ? result.reason : result.readyToBook ? BOOKING_READY_REASON : (result.teamReason ?? null);
   let outboundText = result.action === "reply" ? result.text : result.holdingMessage;
-  // Open 24/7, but the team is away: say when they are back (travel only; the owner writes this line in Settings).
-  if (outboundText && handoffReason && outsideHours && agency.vertical === "travel" && settings?.awayMessage?.trim()) outboundText = `${outboundText}\n\n${settings.awayMessage.trim()}`;
+  // Open 24/7, but the team is away: say when they are back (travel only). The owner's own line from Settings wins; without
+  // one, when their office hours are set the customer is told the day and time the team next opens.
+  if (outboundText && handoffReason && outsideHours && agency.vertical === "travel") {
+    const back = settings?.awayMessage?.trim() || teamBackLine(result.language as Language, settings?.businessHours ?? null, timezone);
+    if (back) outboundText = `${outboundText}\n\n${back}`;
+  }
   if (outboundText) await deliver(delivery, outboundText, providerOverride, result.action === "reply" && result.sources.length ? result.sources.map((s) => s.id) : undefined);
   if (result.action === "handoff" && result.knowledgeGap) await recordUnanswered(agency.id, msg.body, msg.contactName);
   const summary = leadSummaryLine(mergeLeadFields(knownFields, result.leadFields));

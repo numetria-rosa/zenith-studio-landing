@@ -16,6 +16,7 @@ import { draftReply, type DraftInput, type DraftResult } from "./draft";
 import { escalateDraft } from "./escalate";
 import { availableBackups } from "./backups";
 import { redactPersonal } from "./redact";
+import { withoutRepeatedQuestion } from "./repeat-question";
 import { runGuards } from "./guards";
 import { db } from "@/lib/db";
 import { HARD_HANDOFF_INTENTS, type AgentDraft, type LeadFields, type GuardFailure, type KbSource, type Language, type PipelineResult, type PromptRunRecord } from "./types";
@@ -213,8 +214,10 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   if (quote.kind === "team") {
     return handoffResult(`a price needs your team: ${quote.why}`, lang, ["quote_needs_team"], withKnown(first.draft, input.knownFields), promptRuns);
   }
-  const reply = async (draft: AgentDraft, model: string, triggered: string[]) =>
-    withTeamReason(input.agencyId, travel, draft, replyResult(draft, model, triggered, promptRuns, persona, await resolveSources(input.agencyId, draft.kbIdsUsed)), quote);
+  const reply = async (draft: AgentDraft, model: string, triggered: string[]) => {
+    const sent = travel ? { ...draft, reply: withoutRepeatedQuestion(draft.reply, input.conversationHistory ?? "") } : draft;
+    return withTeamReason(input.agencyId, travel, sent, replyResult(sent, model, triggered, promptRuns, persona, await resolveSources(input.agencyId, draft.kbIdsUsed)), quote);
+  };
   // With a detail missing, even a clean first draft goes round again: it was written before anyone knew what to ask for.
   const firstClean = firstFailures.length === 0;
   const wrote = `${drafter.name}:${drafter.model}`;

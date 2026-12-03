@@ -172,3 +172,27 @@ describe("noticing a price question for a group", () => {
   ])("yes: %s", (message) => expect(asksGroupPrice(message)).toBe(true));
   it.each(["How much per adult?", "What's the price for 7 nights?", "We are 2 adults, which trips go to Bali?", "Is the deposit £200 per person?", "What does Bali cost?"])("no: %s", (message) => expect(asksGroupPrice(message)).toBe(false));
 });
+
+describe("the live test of 2026-11-30: Marrakech for 2 adults and 2 children", () => {
+  const marrakech: TripFields = {
+    ...emptyTrip(), name: "Marrakech City Escape", nights: 4, deposit: 100, childAges: "2–11", infantPrice: 60, departureMode: "fixed",
+    seasons: [{ name: "All year", dates: "1 Jan – 31 Dec", adult: 549, child: 399, single: 150 }],
+    departures: [{ date: "12 Mar 2027", from: "London Gatwick", seats: 10 }, { date: "9 Apr 2027", from: "Manchester", seats: 6 }],
+  };
+  const ask = (over: Partial<TripQuoteRequest> = {}) => quoteTrip({ trip: "Marrakech City Escape", adults: 2, childAges: [6, 9], childrenWithoutAge: null, travelDate: null, room: null, extras: [], ...over }, [{ id: "m1", fields: marrakech }], [], "GBP");
+  it("prices a season that covers the whole year without asking for a date", () => {
+    const q = ask();
+    expect(q.kind === "ok" && [q.total, q.travellers]).toEqual([1896, 4]); // 2 x 549 + 2 x 399
+    expect(q.kind === "ok" && q.lines).toContain("Deposit: £100 per person, £400 for 4");
+  });
+  it("still asks for a date when the season does not cover the year", () => {
+    const q = quoteTrip({ trip: "Val Thorens Ski Week", adults: 2, childAges: [], childrenWithoutAge: null, travelDate: null, room: null, extras: [] }, trips, [], "GBP");
+    expect(q.kind === "ask" && q.need).toBe("the travel date");
+  });
+  it("rejects a reply that gives no total and asks nothing, and accepts one that asks", () => {
+    const q = quote({ travelDate: null });
+    expect(exactQuoteCheck("The adult rate is £1,190 per person and the child rate is £830 per person.", q)?.guard).toBe("quote_question_missing");
+    expect(exactQuoteCheck("To price it exactly I need the travel date. When would you like to go?", q)).toBeNull();
+    expect(exactQuoteCheck("Pour calculer le prix, quelle est votre date de départ ?", q)).toBeNull();
+  });
+});

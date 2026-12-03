@@ -1,5 +1,5 @@
 import { DRAFT_SYSTEM_PROMPT, DRAFT_SYSTEM_PROMPT_VERSION } from "../../../prompts/whatsapp-umrah/draft-system-v9";
-import { TRAVEL_PROMPT_VERSION, TRAVEL_SYSTEM_PROMPT } from "../../../prompts/whatsapp-travel/draft-system-v2";
+import { TRAVEL_PROMPT_VERSION, TRAVEL_SYSTEM_PROMPT } from "../../../prompts/whatsapp-travel/draft-system-v3";
 import { db } from "@/lib/db";
 import { OFF_TOPIC_REPLIES, TRAVEL_OFF_TOPIC_REPLIES } from "./agent/fixed-replies";
 import { CORE_LANGUAGES, LANGUAGES, type Language } from "./agent/types";

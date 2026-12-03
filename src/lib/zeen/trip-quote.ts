@@ -62,6 +62,9 @@ export function cleanRequest(input: TripQuoteRequest | null | undefined): TripQu
 /** Whether a date text falls in a season. A season with no dates written covers any date. */
 const covers = (seasonDates: string, travelDate: string) => !seasonDates.trim() || seasonFor([{ dates: seasonDates }, { dates: "" }], travelDate) === 0;
 
+/** "1 Jan – 31 Dec": a season for the whole year, so the date can't change the price. */
+const wholeYear = (dates: string) => /^\s*1\s+jan[a-z]*(?:\s+\d{4})?\s*[–—-]\s*31\s+dec[a-z]*(?:\s+\d{4})?\s*$/i.test(dates);
+
 const hasDay = (travelDate: string) => /\d{1,2}\s*(?:[–-]\s*\d{1,2}\s+)?[a-z]{3}/i.test(travelDate) || !!parseDay(travelDate);
 
 /** "14 Jun 2027" and "14 June" are the same day. */
@@ -145,7 +148,7 @@ export function quoteTrip(raw: TripQuoteRequest | null | undefined, trips: Price
   const seasons = t.seasons.filter((s) => s.name || s.dates || s.adult !== null);
   let index: number | null = null;
   if (seasons.length === 1) {
-    if (seasons[0]!.dates.trim() && !date) return ask("the travel date");
+    if (seasons[0]!.dates.trim() && !wholeYear(seasons[0]!.dates) && !date) return ask("the travel date");
     if (date && !covers(seasons[0]!.dates, date)) return hasDay(date) ? team(`${date} is outside the dates priced for ${t.name}`) : ask("the exact travel date");
     index = 0;
   } else if (seasons.length > 1) {
@@ -238,8 +241,11 @@ const HEAD_COUNT = /(?<![\d£$€.,])\d{1,2}\s*(?:adults?|people|persons?|pax|tr
 /** The customer asked what it costs for a stated number of travellers. */
 export const asksGroupPrice = (message: string) => ASKS_PRICE.test(message) && HEAD_COUNT.test(message);
 
-/** When the system has calculated a quote, the reply must give that total and no price from outside the quote. */
+/** When the system has calculated a quote, the reply must give that total and no price from outside the quote. When it
+    still needs a detail, the reply must ask for it: one that only lists per-person prices leaves the customer with no total
+    and no question (seen live, 2026-11-30: "the total would be the sum of those amounts"). */
 export function exactQuoteCheck(reply: string, q: QuoteOutcome, customerMessage = ""): GuardFailure | null {
+  if (q.kind === "ask") return /[?؟？]/.test(reply) ? null : { guard: "quote_question_missing", detail: `reply must ask the customer for ${q.need}, because the total can't be worked out without it` };
   if (q.kind !== "ok") return null;
   const said = pricesIn(reply);
   if (!numbersIn(reply).includes(String(q.total))) return { guard: "quote_missing", detail: `reply must give the calculated total, ${q.total}` };

@@ -1,3 +1,4 @@
+import { nextOpening } from "../hours";
 import type { Language } from "./types";
 
 /* Replies that go out without the model: a handoff holding message, and the answers to a passport or card
@@ -119,4 +120,25 @@ export function identityReply(language: Language, agentName: string, agencyName:
     pt: `Sou ${agentName}, o assistente virtual da ${agencyName}. Posso responder a perguntas sobre os nossos pacotes, e uma pessoa da nossa equipa pode intervir quando quiser.`,
   };
   return text[language];
+}
+
+/** What a customer handed to the team while it is closed is told about when it is back. Wording not reviewed by a native speaker (only the English has been). */
+const TEAM_BACK: Record<Language, (day: string, time: string) => string> = {
+  en: (day, time) => `Our team is back on ${day} at ${time}.`,
+  ar: (day, time) => `سيعود فريقنا يوم ${day} في الساعة ${time}.`,
+  tr: (day, time) => `Ekibimiz ${day} günü saat ${time} itibarıyla yeniden ulaşılabilir olacak.`,
+  ur: (day, time) => `ہماری ٹیم ${day} کو ${time} بجے واپس آئے گی۔`,
+  fr: (day, time) => `Notre équipe est de retour ${day} à ${time}.`,
+  es: (day, time) => `Nuestro equipo vuelve el ${day} a las ${time}.`,
+  de: (day, time) => `Unser Team ist am ${day} ab ${time} Uhr wieder da.`,
+  it: (day, time) => `Il nostro team torna ${day} alle ${time}.`,
+  pt: (day, time) => `A nossa equipa regressa ${day} às ${time}.`,
+};
+
+/** "Our team is back on Monday at 09:00." in the customer's language, or null when the team is open now or has no hours set. */
+export function teamBackLine(language: Language, businessHours: unknown, timezone: string, now = new Date()): string | null {
+  const next = nextOpening(businessHours, timezone, now);
+  if (!next) return null;
+  const day = new Intl.DateTimeFormat(language === "en" ? "en-GB" : language, { weekday: "long", timeZone: timezone }).format(next.at);
+  return TEAM_BACK[language](day, next.time);
 }
