@@ -72,6 +72,14 @@ describe("Zeen's public page", () => {
       expect(ENGAGE_TARGET.test(`view:${s}`)).toBe(true);
     }
   });
+  it("explains the trial with the product's own numbers and a counter screenshot that exists", () => {
+    const strip = html.slice(html.indexOf('id="trial"'), html.indexOf('<div class="plans">'));
+    expect(strip).toContain(`${ZEEN_TRIAL.days} days, ${ZEEN_TRIAL.replies} AI replies`);
+    expect(strip).toContain(`up to ${ZEEN_TRIAL.replies} AI replies`);
+    expect(strip).toContain(`out of your ${ZEEN_TRIAL.replies}`);
+    expect(strip).toContain("/demos/uk/zeen/trial-counter.webp");
+    expect(existsSync("public/demos/uk/zeen/trial-counter.webp")).toBe(true);
+  });
   it("carries nothing over from the Umrah page, and says it is not affiliated with Meta", () => {
     expect(html).not.toMatch(/Haram|pilgrim|Ramadan|£49|waitlist|Imran/i);
     expect(html.match(/Umrah/g)).toHaveLength(1); // the one trip type it covers
