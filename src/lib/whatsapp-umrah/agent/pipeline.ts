@@ -214,6 +214,13 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   if (quote.kind === "team") {
     return handoffResult(`a price needs your team: ${quote.why}`, lang, ["quote_needs_team"], withKnown(first.draft, input.knownFields), promptRuns);
   }
+  // Travel: a draft whose only fault is that it says "I'll check with the team" is the honest answer to something the
+  // knowledge base does not cover. It still goes to the team, but the customer gets that reply (it names what they asked)
+  // instead of the generic holding line, and no costlier model is asked to redraft it.
+  if (travel && firstFailures.length > 0 && firstFailures.every((f) => f.guard === "hedge" || f.guard === "confidence") && !HARD_HANDOFF_INTENTS.includes(first.draft.intent)) {
+    const held = handoffResult(plainHandoffReason(first.draft, firstFailures), lang, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns);
+    return withGap(travel, first.draft, { ...held, holdingMessage: withoutRepeatedQuestion(first.draft.reply, input.conversationHistory ?? "") });
+  }
   const reply = async (draft: AgentDraft, model: string, triggered: string[]) => {
     const sent = travel ? { ...draft, reply: withoutRepeatedQuestion(draft.reply, input.conversationHistory ?? "") } : draft;
     return withTeamReason(input.agencyId, travel, sent, replyResult(sent, model, triggered, promptRuns, persona, await resolveSources(input.agencyId, draft.kbIdsUsed)), quote);

@@ -124,3 +124,18 @@ describe("when a detail is still missing", () => {
     expect(model.claude).toHaveLength(1);
   });
 });
+
+describe("a travel question the knowledge base does not cover", () => {
+  const cruise = (reply: string) => draft(reply, { intent: "other", kbIdsUsed: [], tripQuote: null, leadFields: null });
+  it("tells the customer what the team will check, with no dates question, and still hands over", async () => {
+    model.groq = [cruise("I'll check with the team whether we offer cruise holidays and get back to you.")];
+    const r = await run("Do you offer cruise holidays?");
+    expect(r).toMatchObject({ action: "handoff", holdingMessage: "I'll check with the team whether we offer cruise holidays and get back to you.", knowledgeGap: true });
+    expect(model.prompts).toHaveLength(1); // no costlier model is asked to redraft it
+  });
+  it("still sends the generic holding message when the draft has some other fault", async () => {
+    model.groq = [cruise("Cruises start at £999. I'll check.")];
+    const r = await run("Do you offer cruise holidays?");
+    expect(r.action === "handoff" && r.holdingMessage).toContain("Someone from our team");
+  });
+});
