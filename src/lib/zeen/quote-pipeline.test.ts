@@ -133,6 +133,11 @@ describe("a travel question the knowledge base does not cover", () => {
     expect(r).toMatchObject({ action: "handoff", holdingMessage: "I'll check with the team whether we offer cruise holidays and get back to you.", knowledgeGap: true });
     expect(model.prompts).toHaveLength(1); // no costlier model is asked to redraft it
   });
+  it("drops the model's closing dates question, and treats \"I can check with the team\" as a check", async () => {
+    model.groq = [cruise("I can check with the team about cruise holidays. Could you let me know the dates and how many people will be traveling?")];
+    const r = await run("Do you offer cruise holidays?");
+    expect(r).toMatchObject({ action: "handoff", holdingMessage: "I can check with the team about cruise holidays." });
+  });
   it("still sends the generic holding message when the draft has some other fault", async () => {
     model.groq = [cruise("Cruises start at £999. I'll check.")];
     const r = await run("Do you offer cruise holidays?");

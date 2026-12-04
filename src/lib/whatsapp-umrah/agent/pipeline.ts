@@ -218,8 +218,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   // knowledge base does not cover. It still goes to the team, but the customer gets that reply (it names what they asked)
   // instead of the generic holding line, and no costlier model is asked to redraft it.
   if (travel && firstFailures.length > 0 && firstFailures.every((f) => f.guard === "hedge" || f.guard === "confidence") && !HARD_HANDOFF_INTENTS.includes(first.draft.intent)) {
-    const held = handoffResult(plainHandoffReason(first.draft, firstFailures), lang, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns);
-    return withGap(travel, first.draft, { ...held, holdingMessage: withoutRepeatedQuestion(first.draft.reply, input.conversationHistory ?? "") });
+    return withGap(travel, first.draft, handoffResult(plainHandoffReason(first.draft, firstFailures), lang, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns, withoutClosingQuestion(first.draft.reply)));
   }
   const reply = async (draft: AgentDraft, model: string, triggered: string[]) => {
     const sent = travel ? { ...draft, reply: withoutRepeatedQuestion(draft.reply, input.conversationHistory ?? "") } : draft;
@@ -338,11 +337,17 @@ export function holdingMessageFor(language: Language, guardsTriggered: string[],
   return `${base} ${HOLDING_FOLLOW_UPS[language]}`;
 }
 
-function handoffResult(reason: string, language: Language, guardsTriggered: string[], draft: AgentDraft | null, promptRuns: PromptRunRecord[]): PipelineResult {
+/** The team follows up on a held question, so the model's own closing question ("which dates?") is dropped. Keeps the reply whole if it is all question. */
+function withoutClosingQuestion(text: string): string {
+  const cut = text.replace(/\s*[^.!?؟\n]*[?؟]\s*$/, "").trim();
+  return cut || text;
+}
+
+function handoffResult(reason: string, language: Language, guardsTriggered: string[], draft: AgentDraft | null, promptRuns: PromptRunRecord[], holding?: string): PipelineResult {
   return {
     action: "handoff",
     reason,
-    holdingMessage: holdingMessageFor(language, guardsTriggered, draft),
+    holdingMessage: holding ?? holdingMessageFor(language, guardsTriggered, draft),
     language,
     intent: draft?.intent ?? null,
     leadFields: draft?.leadFields ?? null,

@@ -110,7 +110,7 @@ export function confidenceCheck(draft: AgentDraft): GuardFailure | null {
 // hedged reply in Arabic/Turkish/Urdu. Add per-language phrases here if
 // real traffic shows the model hedging in those languages without also
 // reporting low confidence.
-const HEDGE_PHRASES = [/i'm not sure/i, /i don't have that/i, /let me check/i, /i'll check/i, /i will check/i, /not certain/i, /je ne suis pas s[uû]r/i, /je vais v[ée]rifier/i, /laissez-moi v[ée]rifier/i, /je v[ée]rifie/i,
+const HEDGE_PHRASES = [/i'm not sure/i, /i don't have that/i, /let me check/i, /i'll check/i, /i will check/i, /i can check/i, /check with (?:the|our) team/i, /not certain/i, /je ne suis pas s[uû]r/i, /je vais v[ée]rifier/i, /laissez-moi v[ée]rifier/i, /je v[ée]rifie/i,
   /no estoy segur/i, /voy a (?:comprobar|verificar|consultar)/i, /d[ée]jeme (?:comprobar|verificar|consultar)/i,
   /ich bin (?:mir )?nicht sicher/i, /ich (?:werde (?:das )?(?:prüfen|nachsehen|klären)|prüfe das|frage nach)/i,
   /non sono sicur/i, /(?:devo|vado a|lasci(?:a|ami|i che)) (?:verificare|controllare)/i, /(?<!\p{L})(?:verifico|controllo) e /iu,
