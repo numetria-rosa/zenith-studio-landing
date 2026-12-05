@@ -27,6 +27,6 @@ describe("dashboard language", () => {
     expect(fr).toContain("Français");
     expect(fr).toContain("#wa-flag-fr");
     expect(render("en-US", createElement(LanguageSelect))).toContain(">US<");
-    expect(render("ar", createElement(LanguageSelect))).toContain("العربية");
+    expect(render("fr", createElement(LanguageSelect))).not.toContain("العربية");
   });
 });

@@ -147,7 +147,7 @@ export function LanguageSelect() {
                   }`}
                 >
                   <Flag code={m.flag} />
-                  <span className="whitespace-nowrap" lang={l === "en-US" ? "en" : l} dir={l === "ar" ? "rtl" : undefined}>
+                  <span className="whitespace-nowrap" lang={l === "en-US" ? "en" : l}>
                     {m.native}
                   </span>
                   <span className="flex-1 whitespace-nowrap text-[12.5px] text-dim">{m.english}</span>

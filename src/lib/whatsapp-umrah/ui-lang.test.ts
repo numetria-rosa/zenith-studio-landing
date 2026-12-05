@@ -47,7 +47,6 @@ describe("dashboard language", () => {
   it("translates, leaves English alone, and falls back to English for an unknown text", () => {
     expect(translate("fr", "Settings")).toBe("Réglages");
     expect(translate("es", "Settings")).toBe("Ajustes");
-    expect(translate("ar", "Settings")).toBe("الإعدادات");
     expect(translate("en", "Settings")).toBe("Settings");
     expect(translate("en-US", "Settings")).toBe("Settings");
     expect(translate("fr", "A text nobody translated")).toBe("A text nobody translated");
@@ -58,19 +57,18 @@ describe("dashboard language", () => {
   it("picks the browser's first language when the dashboard has it, UK English otherwise", () => {
     expect(langFromAcceptLanguage("fr-FR,fr;q=0.9,en;q=0.8")).toBe("fr");
     expect(langFromAcceptLanguage("de-AT,de;q=0.9")).toBe("de");
-    expect(langFromAcceptLanguage("ar-SA,ar;q=0.9")).toBe("ar");
+    expect(langFromAcceptLanguage("ar-SA,ar;q=0.9")).toBe("en");
     expect(langFromAcceptLanguage("en-US,en;q=0.9")).toBe("en-US");
     expect(langFromAcceptLanguage("en-GB,en;q=0.9,fr;q=0.5")).toBe("en");
     expect(langFromAcceptLanguage("ja-JP,ja;q=0.9")).toBe("en");
     expect(langFromAcceptLanguage(null)).toBe("en");
   });
-  it("gives every language a locale, a flag and a name, and Arabic keeps Western digits", () => {
+  it("gives every language a locale, a flag and a name", () => {
     expect(uiLocale("fr")).toBe("fr-FR");
     for (const l of UI_LANGS) {
       expect(uiLocale(l)).toBeTruthy();
       expect(UI_LANG_META[l].flag).toBeTruthy();
       expect(UI_LANG_META[l].native).toBeTruthy();
     }
-    expect((1234.5).toLocaleString(uiLocale("ar"))).toBe("1,234.5");
   });
 });
