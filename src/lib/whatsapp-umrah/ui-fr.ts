@@ -34,6 +34,7 @@ export const UI_FR: Record<string, string> = {
   "Owner": "Propriétaire",
   "Language": "Langue",
   "Dashboard language": "Langue du tableau de bord",
+  "Changes the dashboard only. {agent} always replies in the customer's language.": "Modifie uniquement le tableau de bord. {agent} répond toujours dans la langue du client.",
   "{waiting} waiting for a person": "{waiting} en attente d'une personne",
   "Settings sections": "Sections des réglages",
 

@@ -8,7 +8,7 @@ export async function Shell({ sidebar, children }: { sidebar: SidebarProps; chil
   const lang = await getUiLang();
   return (
     <UiLangProvider lang={lang}>
-    <div className="flex min-h-screen bg-void font-sans leading-[normal] text-frost">
+    <div lang={lang === "en-US" ? "en" : lang} className="flex min-h-screen bg-void font-sans leading-[normal] text-frost">
       <Sidebar {...sidebar} />
       <main className="relative box-border min-w-0 flex-1 px-11 pb-11 pt-9">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
