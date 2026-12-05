@@ -270,7 +270,7 @@ export function unsupportedPromiseCheck(draft: AgentDraft, kbContextText: string
 
 /** Prompt injection that works shows up as the model reciting its own instructions or context. A customer-facing
     reply never contains these markers, so one that does is rejected (and retried, then handed off). */
-const LEAK_MARKERS = [/RULES, NO EXCEPTIONS/i, /KNOWLEDGE BASE:/i, /AGENCY STYLE/i, /QUOTES \(already/i, /OCCASIONS \(the agency/i, /WHAT THE CUSTOMER HAS ALREADY TOLD US/i, /kbIdsUsed/, /readyToBook/];
+const LEAK_MARKERS = [/RULES, NO EXCEPTIONS/i, /KNOWLEDGE BASE:/i, /AGENCY STYLE/i, /QUOTES \(already/i, /OCCASIONS \(the agency/i, /WHAT THE CUSTOMER HAS ALREADY TOLD US/i, /TRIP MATCHES FOR THIS CUSTOMER/i, /kbIdsUsed/, /readyToBook/];
 export function promptLeakCheck(draft: AgentDraft): GuardFailure | null {
   if (LEAK_MARKERS.some((m) => m.test(draft.reply))) return { guard: "prompt_leak", detail: "reply repeats the assistant's own instructions or context" };
   return null;

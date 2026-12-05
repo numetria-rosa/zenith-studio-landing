@@ -8,10 +8,12 @@ import { cleanFaq } from "./kb/faq";
 import type { Currency } from "./kb/money";
 import { cleanPackage } from "./kb/package";
 import { cleanTrip } from "./kb/trip";
+import { loadOccasions } from "@/lib/whatsapp-umrah/occasions";
+import { budgetIn, matchPrompt, matchTrips, wantsMatches } from "./trip-match";
 import type { PricedPackage, PricedTrip } from "./trip-quote";
 import { agencyCurrency } from "./kb/store";
 
-export type TravelContext = { rules: HandoffRules; currency: Currency; group: Group | null; matches: GroupPackage[]; promptLine: string; trips: PricedTrip[]; packages: PricedPackage[] };
+export type TravelContext = { rules: HandoffRules; currency: Currency; group: Group | null; matches: GroupPackage[]; promptLine: string; matchLine: string; trips: PricedTrip[]; packages: PricedPackage[] };
 
 export async function loadTravelContext(agencyId: string, message: string, known?: LeadFields): Promise<TravelContext> {
   const [settings, currency, docs] = await Promise.all([
@@ -23,7 +25,13 @@ export async function loadTravelContext(agencyId: string, message: string, known
   const packages = docs.filter((d) => d.kind === "GROUP_PACKAGE").map((d) => ({ id: d.id, fields: cleanPackage(d.fields) }));
   const group = groupFrom(message, known?.travelers);
   const matches = packagesFor(group, packages.map((p) => ({ ...p.fields, id: p.id })));
-  return { rules: cleanRules(settings?.handoffRules), currency, group, matches, promptLine: groupPackageLine(matches, currency), trips, packages };
+  // Smart package matching: only when the customer gives a budget (or asks for options and gave one earlier).
+  let matchLine = "";
+  if (trips.length && wantsMatches(message, known?.budgetGbp)) {
+    const outcome = matchTrips(trips, { message, budget: budgetIn(message) ?? known?.budgetGbp ?? null, adults: group?.adults ?? null, mixedParty: !!group && group.children + group.infants > 0, travelDates: known?.travelDates, occasions: await loadOccasions(agencyId) });
+    matchLine = matchPrompt(outcome, currency);
+  }
+  return { rules: cleanRules(settings?.handoffRules), currency, group, matches, promptLine: groupPackageLine(matches, currency), matchLine, trips, packages };
 }
 
 /** Why a reply Zeen is about to send should also bring a person in: an answer marked "then hand over", or an owner rule. */

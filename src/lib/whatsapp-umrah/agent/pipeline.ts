@@ -145,7 +145,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   const quoteLine = request ? `QUOTE FOR THIS CUSTOMER (worked out in code: when you state a total, deposit or balance for them, use exactly these figures): ${request.sentence}` : "";
   const vertical = await loadVertical(input.agencyId);
   const travel = vertical === "travel" ? await loadTravelContext(input.agencyId, input.customerMessage, input.knownFields) : null;
-  const extraContext = [quotes.text, quoteLine, travel?.promptLine, occasionsPrompt(await loadOccasions(input.agencyId)), known].filter(Boolean).join("\n\n");
+  const extraContext = [quotes.text, quoteLine, travel?.promptLine, travel?.matchLine, occasionsPrompt(await loadOccasions(input.agencyId)), known].filter(Boolean).join("\n\n");
   const prompt = systemPromptFor(vertical);
   // Contact details and names are taken out of the customer's own text before ANY model sees it (redact.ts). The checks below read the originals.
   const draftInput = { customerMessage: redactPersonal(input.customerMessage), kbContext, extraContext, conversationHistory: redactPersonal(input.conversationHistory ?? ""), persona: personaPrompt(persona), systemPrompt: prompt.text, languages: languagesFor(vertical), tripQuote: !!travel };
