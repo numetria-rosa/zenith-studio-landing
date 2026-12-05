@@ -50,6 +50,7 @@ export default async function WhatsAppUmrahLayout({ children, params }: { childr
     <UiLangProvider lang={lang}>
     <div lang={lang === "en-US" ? "en" : lang} className={`${waStyles.waConsole} flex bg-void font-sans text-frost`}>
       <aside className={`${waStyles.waSidebar} sticky top-0 box-border flex w-[264px] shrink-0 flex-col overflow-y-auto border-r border-[rgba(255,255,255,.07)] bg-wa-sidebar px-4 pb-5 pt-[26px]`}>
+        <LanguageSelect />
         <div className="flex items-center gap-3 px-2">
           <Tile size={40} style={{ background: "linear-gradient(135deg, rgba(61,220,151,.28), rgba(92,200,255,.20))", border: "1px solid rgba(127,240,189,.4)" }}>
             <WaIcon name="whatsapp" size={20} stroke="#7FF0BD" />
@@ -87,7 +88,6 @@ export default async function WhatsAppUmrahLayout({ children, params }: { childr
               <div className="text-[12.5px] text-dim">{membership?.role === "AGENT" ? t("Team member") : t("Owner")}</div>
             </div>
           </div>
-          <LanguageSelect />
         </div>
       </aside>
 

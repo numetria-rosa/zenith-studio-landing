@@ -28,6 +28,9 @@ const Flag = ({ code, big }: { code: string; big?: boolean }) => (
 
 const Tag = ({ children }: { children: string }) => <span className="rounded-md bg-[rgba(255,255,255,.07)] px-1.5 py-0.5 font-mono text-[10.5px] text-[#A9AEBA]">{children}</span>;
 
+/* Room the open menu needs: eight 42px options, the label and the hint line. */
+const MENU_HEIGHT = 470;
+
 /** The dashboard language picker. Saves the choice in a cookie, then reloads the page's server data. The menu is fixed-positioned so the sidebar's scroll area cannot clip it. */
 export function LanguageSelect() {
   const lang = useUiLang();
@@ -36,7 +39,7 @@ export function LanguageSelect() {
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [pos, setPos] = useState({ left: 0, bottom: 0 });
+  const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number }>({ left: 0, top: 0 });
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -45,7 +48,11 @@ export function LanguageSelect() {
 
   const openMenu = () => {
     const r = trigger.current?.getBoundingClientRect();
-    if (r) setPos({ left: Math.max(8, Math.min(r.left, window.innerWidth - 280 - 8)), bottom: window.innerHeight - r.top + 10 });
+    if (r) {
+      const left = Math.max(8, Math.min(r.left, window.innerWidth - 280 - 8));
+      /* The picker sits at the top of the sidebar, so the menu opens downward; on a short window it opens upward instead. */
+      setPos(r.bottom + 10 + MENU_HEIGHT <= window.innerHeight ? { left, top: r.bottom + 10 } : { left, bottom: window.innerHeight - r.top + 10 });
+    }
     setActive(UI_LANGS.indexOf(lang));
     setOpen(true);
   };
@@ -94,7 +101,7 @@ export function LanguageSelect() {
   };
 
   return (
-    <div ref={root} className="px-1 pt-4">
+    <div ref={root} className="px-1 pb-4">
       <svg width="0" height="0" className="absolute" aria-hidden="true" dangerouslySetInnerHTML={{ __html: FLAGS }} />
       <button
         ref={trigger}
@@ -122,7 +129,7 @@ export function LanguageSelect() {
       {open && (
         <div
           className="fixed z-50 box-border w-[280px] rounded-[18px] border border-[rgba(255,255,255,.14)] bg-[#0E0F16] p-2 shadow-[0_30px_80px_rgba(0,0,0,.65),inset_0_1px_0_rgba(255,255,255,.06)]"
-          style={{ left: pos.left, bottom: pos.bottom }}
+          style={{ left: pos.left, top: pos.top, bottom: pos.bottom }}
         >
           <div className="flex items-center gap-2 px-[10px] pb-[10px] pt-2 font-mono text-[10.5px] uppercase tracking-[.16em] text-dim">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

@@ -22,6 +22,7 @@ export async function Sidebar({ base, agencyName, status, phone, needsYou, unans
   const pct = usage.cap > 0 ? Math.min(100, (usage.used / usage.cap) * 100) : 0;
   return (
     <aside className="sticky top-0 box-border flex h-screen w-[256px] shrink-0 flex-col overflow-y-auto border-r border-[rgba(255,255,255,0.07)] bg-wa-sidebar px-4 pb-5 pt-6">
+      <LanguageSelect />
       <div className="flex items-center gap-3 px-2">
         <Avatar size={40} className="text-[17px]" style={{ background: "linear-gradient(135deg, #5CC8FF, #3DDC97)" }}>
           {agencyName.charAt(0).toUpperCase()}
@@ -64,7 +65,6 @@ export async function Sidebar({ base, agencyName, status, phone, needsYou, unans
             <div className="text-[12px] text-dim">{me.teamSize > 1 ? t("{who} · {n} on team", { who: t(me.role), n: me.teamSize }) : t(me.role)}</div>
           </div>
         </div>
-        <LanguageSelect />
       </div>
     </aside>
   );
