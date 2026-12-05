@@ -82,7 +82,7 @@ export function QuoteDialog({ options, startWith, party, travelDates, ...c }: Co
           </div>
           <Field label={t("Message")}>{(id) => <Textarea id={id} rows={9} value={text} onChange={(e) => setMessage(e.target.value)} className="text-[14px]!" />}</Field>
           {!c.windowOpen && <div className="text-[13px] text-amber">{CLOSED_NOTE}</div>}
-          {error && <div role="alert" className="text-[13px] text-ember-text">{error}</div>}
+          {error && <div role="alert" className="text-[13px] text-ember-text">{t(error)}</div>}
           <div className="flex justify-end gap-2">
             <GhostButton onClick={() => c.onOpenChange(false)}>{t("Cancel")}</GhostButton>
             <PrimaryButton disabled={busy || !c.windowOpen || needSeason || total === null || !text.trim()} onClick={send}>
@@ -137,7 +137,7 @@ export function PaymentDialog({ defaultUrl, suggestedAmount, canSaveDefault, ...
           </label>
         )}
         {!c.windowOpen && <div className="text-[13px] text-amber">{CLOSED_NOTE}</div>}
-        {error && <div role="alert" className="text-[13px] text-ember-text">{error}</div>}
+        {error && <div role="alert" className="text-[13px] text-ember-text">{t(error)}</div>}
         <div className="flex justify-end gap-2">
           <GhostButton onClick={() => c.onOpenChange(false)}>{t("Cancel")}</GhostButton>
           <PrimaryButton disabled={busy || !c.windowOpen || !good || !text.trim()} onClick={send}>

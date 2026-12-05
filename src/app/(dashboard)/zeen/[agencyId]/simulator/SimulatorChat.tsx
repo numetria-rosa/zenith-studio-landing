@@ -121,7 +121,7 @@ export function SimulatorChat({ agencyId, agencyName, questions, rail, initial =
               ),
             )}
             {pending && <div className="flex justify-end"><div className="rounded-[18px_18px_6px_18px] border border-[rgba(61,220,151,0.30)] bg-[rgba(61,220,151,0.10)] px-4 py-3 text-[15px] text-dim">{t("Zeen is typing…")}</div></div>}
-            {error && <div role="alert" className="text-center text-[13.5px] text-ember-text">{error}</div>}
+            {error && <div role="alert" className="text-center text-[13.5px] text-ember-text">{t(error)}</div>}
           </div>
 
           {questions.length > 0 && (

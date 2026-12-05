@@ -42,7 +42,7 @@ export function TeamSection({ agencyId, team, meId, isOwner, seats }: { agencyId
         </div>
       )}
       {notice && <div role="status" className="mt-3 text-[13.5px] text-mint-text">{notice}</div>}
-      {error && <div role="alert" className="mt-3 text-[13.5px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="mt-3 text-[13.5px] text-ember-text">{t(error)}</div>}
       <Hint>{t("Hand-off alerts go by email, and by WhatsApp to anyone who switches on their own alerts. For WhatsApp, your WhatsApp account needs an approved Utility template named zeen_team_alert (English) with two blanks: the customer, then your agency. Meta bills those messages to your account.")}</Hint>
       {inviting && <Invite agencyId={agencyId} onClose={() => setInviting(false)} onDone={(m) => { setInviting(false); setNotice(m); router.refresh(); }} />}
       {alerts && <MyAlerts agencyId={agencyId} person={alerts} onClose={() => setAlerts(null)} onSaved={() => { setAlerts(null); router.refresh(); }} />}
@@ -61,7 +61,7 @@ function Invite({ agencyId, onClose, onDone }: { agencyId: string; onClose: () =
       <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await inviteTeammateAction(agencyId, name, email); if (!r.ok) setError(r.error); else onDone(r.message); }); }} className="flex flex-col gap-[14px]">
         <Field label={t("Name")}>{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
         <Field label={t("Email")}>{(id) => <Input id={id} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
-        {error && <div role="alert" className="text-[13px] text-ember-text">{error}</div>}
+        {error && <div role="alert" className="text-[13px] text-ember-text">{t(error)}</div>}
         <div className="flex justify-end gap-2">
           <GhostButton onClick={onClose}>{t("Cancel")}</GhostButton>
           <PrimaryButton type="submit" disabled={pending}>{pending ? t("Inviting...") : t("Send invite")}</PrimaryButton>
@@ -85,7 +85,7 @@ function MyAlerts({ agencyId, person, onClose, onSaved }: { agencyId: string; pe
           <input type="checkbox" className="mt-[3px] size-4 shrink-0 accent-mint" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
           {t("This is my number and I agree to receive hand-off alerts on it. I can switch them off here at any time.")}
         </label>
-        {error && <div role="alert" className="text-[13px] text-ember-text">{error}</div>}
+        {error && <div role="alert" className="text-[13px] text-ember-text">{t(error)}</div>}
         <div className="flex justify-end gap-2">
           <GhostButton onClick={onClose}>{t("Cancel")}</GhostButton>
           <PrimaryButton type="submit" disabled={pending}>{pending ? t("Saving...") : t("Save")}</PrimaryButton>
@@ -127,7 +127,7 @@ export function OccasionsSection({ agencyId, occasions }: { agencyId: string; oc
         <Field label={t("Last day (optional)")}>{(id) => <Input id={id} type="date" style={{ colorScheme: "dark" }} value={form.end} onChange={(e) => upd({ end: e.target.value })} />}</Field>
         <GlassButton disabled={pending} className="h-[46px]!" onClick={add}><ZIcon name="plus" size={15} />{t("Add")}</GlassButton>
       </div>
-      {error && <div role="alert" className="mt-2 text-[13px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="mt-2 text-[13px] text-ember-text">{t(error)}</div>}
     </Section>
   );
 }

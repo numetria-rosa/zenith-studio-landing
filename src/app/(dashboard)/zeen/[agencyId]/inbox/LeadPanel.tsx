@@ -78,7 +78,7 @@ export function LeadPanel(p: Props) {
           {p.isOwner && <ConfirmRemove label={t("Delete data")} title={t("Delete all data for this customer?")} description={t("Every message, lead and note held on this person is permanently deleted. This can't be undone.")} onConfirm={async () => { const r = await deleteCustomerAction(p.agencyId, p.contactId); if (!r.ok) setError(r.error); else p.onDeleted(); }} />}
         </div>
       </div>
-      {error && <div role="alert" className="text-[12.5px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="text-[12.5px] text-ember-text">{t(error)}</div>}
       <div className="mt-auto flex flex-col gap-2">
         <PrimaryButton className="w-full" onClick={p.onQuote}><ZIcon name="quote" size={16} strokeWidth={2} />{t("Build a quote")}</PrimaryButton>
         <GlassButton className="w-full" onClick={p.onPayment}><ZIcon name="link" size={16} />{t("Send payment link")}</GlassButton>
@@ -108,7 +108,7 @@ function EditLead({ agencyId, lead, team, currency, onClose, onChanged }: Props 
         <Field label={t("Value")}>{(id) => <MoneyInput id={id} symbol={symbolFor(currency)} value={value} onChange={(e) => setValue(e.target.value)} />}</Field>
         <Field label={t("Owner")}>{(id) => <Select id={id} value={owner} onChange={setOwner} options={[{ value: "", label: t("Nobody yet") }, ...team.map((m) => ({ value: m.userId, label: m.name }))]} />}</Field>
         <Field label={t("Follow up")}>{(id) => <Input id={id} type="datetime-local" value={follow ? toLocalInput(follow) : ""} onChange={(e) => setFollow(e.target.value)} style={{ colorScheme: "dark" }} />}</Field>
-        {error && <div role="alert" className="text-[13px] text-ember-text">{error}</div>}
+        {error && <div role="alert" className="text-[13px] text-ember-text">{t(error)}</div>}
         <div className="flex justify-end gap-2">
           <GhostButton onClick={onClose}>{t("Cancel")}</GhostButton>
           <PrimaryButton disabled={busy} onClick={save}>{busy ? t("Saving...") : t("Save")}</PrimaryButton>

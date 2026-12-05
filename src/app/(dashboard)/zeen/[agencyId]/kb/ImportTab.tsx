@@ -66,7 +66,7 @@ function SmartCard({ agencyId, smart }: { agencyId: string; smart: SmartAccess }
         ) : (
           <div className="text-[12.5px] leading-[1.45] text-dim">{smart.upgrade ? t("Ask your agency's owner to upgrade to Agency Pro.") : t("Available on an active Agency Pro plan.")}</div>
         )}
-        {error && <div role="alert" className="text-[12.5px] leading-[1.45] text-ember-text">{error}</div>}
+        {error && <div role="alert" className="text-[12.5px] leading-[1.45] text-ember-text">{t(error)}</div>}
       </div>
     </Card>
   );
@@ -138,7 +138,7 @@ export function ImportTab({ agencyId, votes, history, smart }: { agencyId: strin
               {busy ? t("Reading...") : t("Upload a CSV")}
             </PrimaryButton>
             <input ref={input} type="file" accept=".csv,text/csv" aria-label={t("Upload a CSV")} className="sr-only" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
-            {error ? <div role="alert" className="text-[12.5px] leading-[1.45] text-ember-text">{error}</div> : <div className="text-[12px] leading-[1.45] text-dim">Working in Excel? Choose File &gt; Save as &gt; CSV UTF-8. Files that use semicolons work too.</div>}
+            {error ? <div role="alert" className="text-[12.5px] leading-[1.45] text-ember-text">{t(error)}</div> : <div className="text-[12px] leading-[1.45] text-dim">Working in Excel? Choose File &gt; Save as &gt; CSV UTF-8. Files that use semicolons work too.</div>}
           </div>
         </Card>
         <SmartCard agencyId={agencyId} smart={smart} />

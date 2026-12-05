@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { plural as pluralOf } from "@/lib/whatsapp-umrah/plural";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Card, GlassButton, MonoLabel, PageHeader, PrimaryButton, Select, ZIcon, cx } from "@/components/zeen";
@@ -24,9 +25,9 @@ export function MatchView({ agencyId, importId, filename, columns, header, sampl
   const matched = mapping.filter(Boolean).length;
   // What the owner should know before approving the matches.
   const notes = [
-    mixed ? "This file seems to mix different kinds, such as holidays and questions. Smart import reads one kind per file: split it into separate files, or the other rows will come in wrong." : "",
-    rowsAbove ? `${rowsAbove} row${rowsAbove === 1 ? "" : "s"} above your headings ${rowsAbove === 1 ? "was" : "were"} left out.` : "",
-    ...(kind === "trip" ? columns.flatMap((name, i) => (dayColumns[i] && (mapping[i] === null || mapping[i] === "nights") ? [`"${name}" counts days, not nights: an 8-day trip is usually 7 nights. ${mapping[i] === "nights" ? "Check this is right, or choose Not imported." : "It isn't imported, so add the nights yourself or use a nights column."}`] : [])) : []),
+    mixed ? t("This file seems to mix different kinds, such as holidays and questions. Smart import reads one kind per file: split it into separate files, or the other rows will come in wrong.") : "",
+    rowsAbove ? (rowsAbove === 1 ? t("1 row above your headings was left out.") : t("{n} rows above your headings were left out.", { n: rowsAbove })) : "",
+    ...(kind === "trip" ? columns.flatMap((name, i) => (dayColumns[i] && (mapping[i] === null || mapping[i] === "nights") ? [`${t("\"{name}\" counts days, not nights: an 8-day trip is usually 7 nights.", { name })} ${mapping[i] === "nights" ? t("Check this is right, or choose Not imported.") : t("It isn't imported, so add the nights yourself or use a nights column.")}`] : [])) : []),
   ].filter(Boolean);
 
   const changeKind = (next: ImportKind) => {
@@ -67,7 +68,7 @@ export function MatchView({ agencyId, importId, filename, columns, header, sampl
       </nav>
       <PageHeader
         title={t("Check the matches")}
-        subtitle={<><b className="font-mono text-frost">{filename}</b> {t("has")} {rowCount} {t("row")}{rowCount === 1 ? "" : "s"}. {ai ? t("AI suggested these matches. Check each one, especially prices.") : t("AI couldn't suggest matches this time. Columns with the template's names are matched; choose the rest.")}</>}
+        subtitle={<><b className="font-mono text-frost">{filename}</b> {t("has")} {pluralOf(t, rowCount, "row")}. {ai ? t("AI suggested these matches. Check each one, especially prices.") : t("AI couldn't suggest matches this time. Columns with the template's names are matched; choose the rest.")}</>}
         actions={
           <>
             <GlassButton disabled={busy} onClick={cancel}>{t("Cancel")}</GlassButton>
@@ -75,7 +76,7 @@ export function MatchView({ agencyId, importId, filename, columns, header, sampl
           </>
         }
       />
-      {error && <div role="alert" className="mb-4 rounded-[14px] border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-4 py-3 text-[14px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="mb-4 rounded-[14px] border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-4 py-3 text-[14px] text-ember-text">{t(error)}</div>}
       {notes.length > 0 && (
         <div role="status" className="mb-4 rounded-[14px] border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-4 py-3 text-[13.5px] leading-[1.6] text-soft">
           {notes.map((n) => <div key={n}>{n}</div>)}

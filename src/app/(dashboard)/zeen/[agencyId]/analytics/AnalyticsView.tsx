@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { plural as pluralOf } from "@/lib/whatsapp-umrah/plural";
 import type { ReactNode } from "react";
 import { Avatar, Card, MonoLabel, PageHeader, ZIcon, cx } from "@/components/zeen";
 import { RANGES, type Range } from "@/lib/zeen/analytics";
@@ -91,8 +92,8 @@ export async function AnalyticsView({ base, range, data: d }: { base: string; ra
       <div className="mt-4 grid grid-cols-3 gap-4">
         <Card className="px-[22px] py-5">
           <MonoLabel>{tl("When customers message")}</MonoLabel>
-          <div className="mt-4 grid grid-cols-[repeat(24,minmax(0,1fr))] gap-[3px]" role="img" aria-label={`Messages by hour of the day. ${d.hourly.some(Boolean) ? `Busiest at ${String(d.hourly.indexOf(peak)).padStart(2, "0")}:00.` : "No messages yet."}`}>
-            {d.hourly.map((n, h) => <span key={h} title={`${String(h).padStart(2, "0")}:00 · ${n} message${n === 1 ? "" : "s"}`} className="h-[30px] rounded-[5px]" style={{ background: `rgba(92,200,255,${(0.07 + (n / peak) * 0.78).toFixed(2)})` }} />)}
+          <div className="mt-4 grid grid-cols-[repeat(24,minmax(0,1fr))] gap-[3px]" role="img" aria-label={`${tl("Messages by hour of the day.")} ${d.hourly.some(Boolean) ? tl("Busiest at {time}.", { time: `${String(d.hourly.indexOf(peak)).padStart(2, "0")}:00` }) : tl("No messages yet.")}`}>
+            {d.hourly.map((n, h) => <span key={h} title={`${String(h).padStart(2, "0")}:00 · ${pluralOf(tl, n, "message")}`} className="h-[30px] rounded-[5px]" style={{ background: `rgba(92,200,255,${(0.07 + (n / peak) * 0.78).toFixed(2)})` }} />)}
           </div>
           <div className="mt-[6px] flex justify-between font-mono text-[11px] text-dim"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
           <div className="mt-4 flex gap-2 text-[13.5px] leading-[1.5] text-soft">

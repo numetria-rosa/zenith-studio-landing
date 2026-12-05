@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { plural as pluralOf } from "@/lib/whatsapp-umrah/plural";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import { DndContext, KeyboardSensor, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -15,7 +16,7 @@ import { useT } from "@/components/wa/i18n";
 const FLAG_ICON: Record<FlagKind, ZIconName> = { expired: "clock", expires: "clock", follow_overdue: "clock", follow_today: "clock", follow: "clock", needs_you: "phone", quiet: "clock", departs: "send", qualifying: "sparkle" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const monthOf = (text: string | null) => MONTHS.find((m) => text?.toLowerCase().includes(m.toLowerCase())) ?? null;
-const people = (n: number | null) => (n ? `${n} traveller${n === 1 ? "" : "s"}` : null);
+const people = (t: (k: string, v?: Record<string, string | number>) => string, n: number | null) => (n ? pluralOf(t, n, "traveller") : null);
 
 export function LeadsBoard({ agencyId, leads: saved, team, currency, meId }: { agencyId: string; leads: LeadCard[]; team: Teammate[]; currency: Currency; meId: string }) {
   const t = useT();
@@ -49,7 +50,7 @@ export function LeadsBoard({ agencyId, leads: saved, team, currency, meId }: { a
     start(async () => {
       try {
         const r = await setLeadStageAction(agencyId, id, stage);
-        if (!r.ok) { undo(); return setToast(`${lead.name} was not moved: ${r.error}`); }
+        if (!r.ok) { undo(); return setToast(t("{name} was not moved: {reason}", { name: lead.name, reason: t(r.error) })); }
         router.refresh();
       } catch {
         undo();
@@ -100,7 +101,7 @@ export function LeadsBoard({ agencyId, leads: saved, team, currency, meId }: { a
             <div key={l.id} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_100px_170px_110px_150px] items-center gap-3 border-t border-[rgba(255,255,255,0.06)] px-5 py-3 text-[14px]">
               <Link href={`/zeen/${agencyId}/inbox?c=${l.conversationId}`} className="truncate text-frost no-underline">{l.name}</Link>
               <span className="truncate text-soft">{[l.destination, l.tripType].filter(Boolean).join(" · ") || "–"}</span>
-              <span className="truncate text-mist">{[l.travelDates, people(l.travelers)].filter(Boolean).join(" · ") || "–"}</span>
+              <span className="truncate text-mist">{[l.travelDates, people(t, l.travelers)].filter(Boolean).join(" · ") || "–"}</span>
               <span className="text-mint-text">{l.value === null ? <span className="text-dim">–</span> : formatMoney(l.value, currency)}</span>
               <Select aria-label={`Stage of ${l.name}`} className="h-9! text-[13px]!" value={l.stage} onChange={(s) => move(l.id, s)} options={STAGES.map((s) => ({ value: s, label: STAGE_META[s].label }))} />
               <span className="truncate text-mist">{team.find((m) => m.userId === l.ownerId)?.name.split(" ")[0] ?? "–"}</span>
@@ -171,7 +172,7 @@ function CardTile({ lead: l, agencyId, currency }: { lead: LeadCard; agencyId: s
         <Link href={`/zeen/${agencyId}/inbox?c=${l.conversationId}`} className="min-w-0 flex-1 truncate text-[14px] font-semibold text-frost no-underline" draggable={false}>{l.name}</Link>
       </div>
       <div className="mt-[9px] truncate text-[13.5px]">{l.destination ?? <span className="text-dim">{t("Destination not shared")}</span>}{l.tripType && <span className="text-dim"> · {l.tripType}</span>}</div>
-      <div className="mt-1 truncate font-mono text-[11.5px] text-mist">{[l.travelDates, people(l.travelers)].filter(Boolean).join(" · ") || t("Dates not shared")}</div>
+      <div className="mt-1 truncate font-mono text-[11.5px] text-mist">{[l.travelDates, people(t, l.travelers)].filter(Boolean).join(" · ") || t("Dates not shared")}</div>
       <div className="mt-2 text-[16px] font-semibold text-mint-text">
         {l.value !== null ? formatMoney(l.value, currency) : <span className="text-[13px] font-normal text-dim">{l.budget !== null ? `Budget ${formatMoney(l.budget, currency)}` : t("No value yet")}</span>}
       </div>
@@ -212,7 +213,7 @@ function AddLead({ agencyId, stage, currency, onClose, onAdded }: { agencyId: st
           <Field label={t("Value")}>{(id) => <MoneyInput id={id} symbol={symbolFor(currency)} value={f.value} onChange={(e) => upd({ value: e.target.value })} />}</Field>
           <Field label={t("Stage")}>{(id) => <Select id={id} value={f.stage} onChange={(s) => upd({ stage: s })} options={BOARD_STAGES.map((s) => ({ value: s as Stage, label: STAGE_META[s].label }))} />}</Field>
         </div>
-        {error && <div role="alert" className="text-[13px] text-ember-text">{error}</div>}
+        {error && <div role="alert" className="text-[13px] text-ember-text">{t(error)}</div>}
         <div className="flex justify-end gap-2">
           <GhostButton onClick={onClose}>{t("Cancel")}</GhostButton>
           <PrimaryButton type="submit" disabled={busy}>{busy ? t("Adding...") : t("Add lead")}</PrimaryButton>

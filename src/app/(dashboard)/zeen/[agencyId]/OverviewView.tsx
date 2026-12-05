@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { plural as pluralOf } from "@/lib/whatsapp-umrah/plural";
 import type { ComponentProps } from "react";
 import { Card, GlassButton, MonoLabel, PageHeader, Pill, PrimaryButton, ZIcon, cx } from "@/components/zeen";
 import { Modal } from "@/components/wa/ConfirmDialog";
@@ -32,11 +33,11 @@ export async function OverviewView({ agencyId, agency, email, market, overview: 
 
   const s = o.setup;
   const c = s.counts;
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const plural = (n: number, word: string) => pluralOf(tl, n, word);
   const setup: { done: boolean; title: string; detail: string; warn?: boolean; manage?: boolean; action?: { label: string; href: string } }[] = [
-    { done: s.liveDocs > 0, title: tl("Trips, packages and FAQs added"), detail: `${plural(c.TRIP, "trip")} · ${plural(c.GROUP_PACKAGE, "package")} · ${plural(c.FAQ, "FAQ")} · ${c.INFO} info`, action: s.liveDocs > 0 ? undefined : { label: tl("Add"), href: `${base}/kb` } },
+    { done: s.liveDocs > 0, title: tl("Trips, packages and FAQs added"), detail: `${plural(c.TRIP, "trip")} · ${plural(c.GROUP_PACKAGE, "package")} · ${plural(c.FAQ, "FAQ")} · ${c.INFO} ${tl("info")}`, action: s.liveDocs > 0 ? undefined : { label: tl("Add"), href: `${base}/kb` } },
     { done: connected, title: connected ? tl("WhatsApp connected") : tl("WhatsApp not connected"), detail: connected ? (agency.whatsapp?.displayPhoneNumber ?? "") : tl("Connect your number below"), warn: !connected, manage: connected },
-    { done: s.hasSettings, title: tl("Tone, languages and hours set"), detail: s.hasSettings ? `${s.tone === "FORMAL" ? tl("Formal") : tl("Warm")} · ${plural(s.languages, "language")} · ${s.open247 ? "open 24/7" : "set hours"}` : tl("Choose how Zeen talks"), action: s.hasSettings ? undefined : { label: tl("Set up"), href: `${base}/settings` } },
+    { done: s.hasSettings, title: tl("Tone, languages and hours set"), detail: s.hasSettings ? `${s.tone === "FORMAL" ? tl("Formal") : tl("Warm")} · ${plural(s.languages, "language")} · ${s.open247 ? tl("open 24/7") : tl("set hours")}` : tl("Choose how Zeen talks"), action: s.hasSettings ? undefined : { label: tl("Set up"), href: `${base}/settings` } },
     { done: s.tested, title: tl("Tested in the simulator"), detail: s.tested ? tl("Run a test any time") : tl("Ask Zeen a question before customers do"), action: s.tested ? undefined : { label: tl("Test"), href: `${base}/simulator` } },
   ];
   const done = setup.filter((r) => r.done).length;
@@ -91,7 +92,7 @@ export async function OverviewView({ agencyId, agency, email, market, overview: 
     [tl("Enquiries"), String(r.enquiries), r.outsideHours === null ? tl("Set your office hours in Settings to see how many came in after hours") : `${r.outsideHours} came in outside your office hours`],
     [tl("New leads"), String(r.newLeads), r.newLeadsValue > 0 ? `${money(r.newLeadsValue)} quoted or entered so far` : tl("No value recorded on them yet")],
     [tl("Quoted"), plural(r.quotes, "lead"), tl("Quotes sent from the inbox")],
-    [tl("Booked"), r.bookedValue > 0 ? money(r.bookedValue) : String(r.bookings), `${plural(r.bookings, "booking")} moved to Booked`],
+    [tl("Booked"), r.bookedValue > 0 ? money(r.bookedValue) : String(r.bookings), tl("{what} moved to Booked", { what: plural(r.bookings, "booking") })],
   ];
 
   return (

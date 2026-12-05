@@ -84,7 +84,7 @@ function InfoEdit({ agencyId, card, onRemoved }: { agencyId: string; card: InfoC
       <Field className="mt-[14px]" label={t("Content")}>{(id) => <Textarea id={id} rows={7} className="text-[14.5px]!" value={f.content} onChange={(e) => upd({ content: e.target.value })} />}</Field>
       <Field className="mt-[14px]" label={t("Zeen uses this")}>{(id) => <Input id={id} placeholder={INFO_META[card.type].when.replace("When customers ", "")} value={f.useWhen} onChange={(e) => upd({ useWhen: e.target.value })} />}</Field>
       <Field className="mt-[14px]" label={<>{t("Source link")} <span className="text-dim">{t("(optional)")}</span></>}>{(id) => <Input id={id} inputMode="url" placeholder={t("https://")} value={f.sourceUrl} onChange={(e) => upd({ sourceUrl: e.target.value })} />}</Field>
-      {error && <div role="alert" className="mt-3 rounded-xl border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-3 py-2 text-[13px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="mt-3 rounded-xl border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-3 py-2 text-[13px] text-ember-text">{t(error)}</div>}
       <div className="mt-4 flex gap-2">
         <GlassButton className="flex-1" disabled={busy} onClick={() => { setF({ ...card.fields, title: card.fields.title || card.defaultTitle }); setError(""); }}>{t("Cancel")}</GlassButton>
         <PrimaryButton className="flex-1" disabled={busy} onClick={save}>{busy ? t("Saving...") : t("Save")}</PrimaryButton>

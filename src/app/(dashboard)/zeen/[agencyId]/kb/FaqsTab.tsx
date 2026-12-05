@@ -89,7 +89,7 @@ function FaqEdit({ agencyId, row, onRemoved }: { agencyId: string; row: FaqRow; 
     <Card className="p-6">
       <div className="flex items-center gap-[10px]">
         <Pill color="#5CC8FF">{f.category}</Pill>
-        <span className="font-mono text-[12px] text-dim">{row.used === 0 ? t("Not used yet") : `Used ${row.used} time${row.used === 1 ? "" : "s"} this month`}</span>
+        <span className="font-mono text-[12px] text-dim">{row.used === 0 ? t("Not used yet") : (row.used === 1 ? t("Used {n} time this month", { n: row.used }) : t("Used {n} times this month", { n: row.used }))}</span>
         <span className="flex-1" />
         <ConfirmRemove title={t("Remove this FAQ?")} description={t("Zeen will stop using it straight away. This cannot be undone.")} onConfirm={async () => { await deleteFaqAction(agencyId, row.id); onRemoved(); router.refresh(); }} />
       </div>
@@ -111,7 +111,7 @@ function FaqEdit({ agencyId, row, onRemoved }: { agencyId: string; row: FaqRow; 
           <ChatPreview size="sm" question={f.question || t("Your customer's question")}>{f.answer || t("The answer will appear here.")}</ChatPreview>
         </div>
       </div>
-      {error && <div role="alert" className="mt-3 rounded-xl border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-3 py-2 text-[13px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="mt-3 rounded-xl border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-3 py-2 text-[13px] text-ember-text">{t(error)}</div>}
       <div className="mt-4 flex justify-end gap-2">
         <GlassButton disabled={busy} onClick={() => { setF(row.fields); setError(""); }}>{t("Cancel")}</GlassButton>
         <PrimaryButton disabled={busy} onClick={save}>{busy ? t("Saving...") : t("Save FAQ")}</PrimaryButton>

@@ -250,7 +250,7 @@ function ChatControls({ agencyId, thread, team, assignee, onChanged }: { agencyI
     });
   return (
     <>
-      {error && <span role="alert" className="text-[12px] text-ember-text">{error}</span>}
+      {error && <span role="alert" className="text-[12px] text-ember-text">{tl(error)}</span>}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <GlassButton className="h-9! px-3! text-[13px]!" disabled={pending}>
@@ -327,7 +327,7 @@ function Composer({ agencyId, thread, onSent, onQuote, onPayment }: { agencyId: 
         </form>
       )}
       {mode === "reply" && thread.window.open && thread.status === "AI" && <div className="mt-2 text-[12px] text-dim">{tl("Zeen is answering this chat. If you send a reply, she steps back until you hand it to her again.")}</div>}
-      {error && <div role="alert" className="mt-2 text-[13px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="mt-2 text-[13px] text-ember-text">{tl(error)}</div>}
     </div>
   );
 }
@@ -374,7 +374,7 @@ function TemplateComposer({ agencyId, thread, onSent }: { agencyId: string; thre
       </div>
       {chosen && values.map((v, i) => <Input key={i} aria-label={`Blank ${i + 1}`} placeholder={`Blank {{${i + 1}}}`} value={v} onChange={(e) => setValues(values.map((x, j) => (j === i ? e.target.value : x)))} className="h-10! text-[14px]!" />)}
       {chosen && <div className="max-h-[70px] overflow-y-auto whitespace-pre-wrap text-[12.5px] text-mist">{fillTemplate(chosen.body, values.map((v, i) => v || `{{${i + 1}}}`))}</div>}
-      {error && <div role="alert" className="text-[13px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="text-[13px] text-ember-text">{tl(error)}</div>}
     </div>
   );
 }

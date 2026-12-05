@@ -55,7 +55,7 @@ function Row({ agencyId, row, startOpen }: { agencyId: string; row: UnansweredRo
         <div className="text-[15px]">{row.question}</div>
         <div className="mt-[3px] text-[12.5px] text-dim">{t("Asked")} <b className="text-amber">{row.count}×</b> {t("· last")} {row.ago}{row.by ? ` by ${row.by}` : ""}</div>
         {open && <Textarea aria-label={`Answer to: ${row.question}`} rows={2} placeholder={t("Write the answer once. Zeen uses it from now on.")} value={answer} onChange={(e) => setAnswer(e.target.value)} className="mt-3 text-[14px]!" />}
-        {error && <div role="alert" className="mt-2 text-[13px] text-ember-text">{error}</div>}
+        {error && <div role="alert" className="mt-2 text-[13px] text-ember-text">{t(error)}</div>}
       </div>
       <div className="flex gap-[6px]">
         <PrimaryButton className="h-[34px]! text-[13px]!" disabled={busy} onClick={() => go("faq")}>{t("Save as FAQ")}</PrimaryButton>

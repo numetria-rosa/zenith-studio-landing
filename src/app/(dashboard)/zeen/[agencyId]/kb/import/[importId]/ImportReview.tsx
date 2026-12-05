@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { plural as pluralOf } from "@/lib/whatsapp-umrah/plural";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Card, Field, GlassButton, Input, MoneyInput, MonoLabel, PageHeader, Pill, PrimaryButton, Textarea, ZIcon, cx, type ZIconName } from "@/components/zeen";
@@ -16,7 +17,7 @@ const KIND: Record<ReviewRow["kind"], { label: string; icon: ZIconName; color: s
   info: { label: "Info", icon: "doc", color: "#9BDDFF" },
 };
 const SHOWN = 6;
-const waitingText = (n: number) => `${n} ${n === 1 ? "item is" : "items are"} saved as ${n === 1 ? "a draft" : "drafts"} because the search service couldn't take ${n === 1 ? "it" : "them"} just now, so Zeen doesn't use ${n === 1 ? "it" : "them"} yet. Wait a minute, then press Try again. After Done, you can still publish ${n === 1 ? "it" : "them"} from the knowledge base.`;
+const waitingText = (t: (k: string, v?: Record<string, string | number>) => string, n: number) => n === 1 ? t("1 item is saved as a draft because the search service couldn't take it just now, so Zeen doesn't use it yet. Wait a minute, then press Try again. After Done, you can still publish it from the knowledge base.") : t("{n} items are saved as drafts because the search service couldn't take them just now, so Zeen doesn't use them yet. Wait a minute, then press Try again. After Done, you can still publish them from the knowledge base.", { n });
 
 const status = (issues: string[]) => (issues.length === 0 ? { text: "Looks good", color: "#3DDC97" } : issues[0] === "Duplicate" ? { text: "Duplicate", color: "#7D8392" } : { text: issues[0]!, color: "#FFD27A" });
 
@@ -47,7 +48,7 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
     // Trips first, so a package can be linked to a trip from the same file.
     for (const r of [...chosen].sort((a, b) => Number(b.kind === "trip") - Number(a.kind === "trip"))) {
       const res = await addImportRowAction(agencyId, importId, r.id);
-      if (!res.ok) { setProgress(null); return setError(`${r.title}: ${res.error ?? "could not be added"}. The rows before it were added; fix it or untick it and try again.`); }
+      if (!res.ok) { setProgress(null); return setError(t("{title}: {reason}. The rows before it were added; fix it or untick it and try again.", { title: r.title, reason: t(res.error ?? "could not be added") })); }
       if (res.retry) busy++;
       else if (res.warning) warnings.push(res.warning);
       patchRow(r.id, { added: true, waiting: !!res.retry });
@@ -55,7 +56,7 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
     }
     if (warnings.length || busy) {
       setProgress(null);
-      return setError([warnings.length ? `${warnings.length} added as ${warnings.length === 1 ? "a draft" : "drafts"}. ${[...new Set(warnings)].join(" ")}` : "", busy ? waitingText(busy) : ""].filter(Boolean).join(" "));
+      return setError([warnings.length ? `${warnings.length === 1 ? t("1 added as a draft.") : t("{n} added as drafts.", { n: warnings.length })} ${[...new Set(warnings)].map((w) => t(w)).join(" ")}` : "", busy ? waitingText(t, busy) : ""].filter(Boolean).join(" "));
     }
     await close();
   }
@@ -69,7 +70,7 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
     const other: string[] = [];
     for (const r of list) {
       const res = await retryImportRowAction(agencyId, importId, r.id);
-      if (!res.ok) other.push(`${r.title}: ${res.error ?? "could not be published"}`);
+      if (!res.ok) other.push(`${r.title}: ${t(res.error ?? "could not be published")}`);
       else {
         if (res.retry) still++;
         else if (res.warning) other.push(res.warning);
@@ -78,7 +79,7 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
       setProgress({ done: ++done, total: list.length });
     }
     setProgress(null);
-    if (still || other.length) setError([...other, still ? waitingText(still) : ""].filter(Boolean).join(" "));
+    if (still || other.length) setError([...other, still ? waitingText(t, still) : ""].filter(Boolean).join(" "));
   }
 
   async function close() {
@@ -105,7 +106,7 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
       </nav>
       <PageHeader
         title={t("Review your import")}
-        subtitle={<>{t("We read")} <b className="font-mono text-frost">{filename}</b> {t("and found")} {rows.length} {t("item")}{rows.length === 1 ? "" : "s"}{skipped.length ? ` (${skipped.length} row${skipped.length === 1 ? "" : "s"} skipped)` : ""}{t(". Check them, then add them to your knowledge base.")}</>}
+        subtitle={<>{t("We read")} <b className="font-mono text-frost">{filename}</b> {t("and found")} {pluralOf(t, rows.length, "item")}{skipped.length ? ` (${pluralOf(t, skipped.length, "row")} ${t("skipped")})` : ""}{t(". Check them, then add them to your knowledge base.")}</>}
         actions={
           finished ? <>
             {waiting.length > 0 && <GlassButton onClick={retry}>{t("Try again (")}{waiting.length} {t("waiting)")}</GlassButton>}
@@ -119,7 +120,7 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
           </>
         }
       />
-      {error && <div role="alert" className="mb-4 rounded-[14px] border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-4 py-3 text-[14px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="mb-4 rounded-[14px] border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-4 py-3 text-[14px] text-ember-text">{t(error)}</div>}
       {(skipped.length > 0 || ignored.length > 0) && (
         <div role="status" className="mb-4 rounded-[14px] border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-4 py-3 text-[13.5px] leading-[1.6] text-soft">
           {skipped.length > 0 && <div><b className="text-frost">{t("Left out:")}</b> {skipped.slice(0, 10).map((s) => `row ${s.rowNumber} (${s.reason})`).join(", ")}{skipped.length > 10 ? ` and ${skipped.length - 10} more` : ""}.</div>}
@@ -231,7 +232,7 @@ function RowEditor({ agencyId, importId, row, symbol, filename, onSaved }: { age
         </div>
         <div className="mt-2 text-[13px] leading-[1.5] text-dim">{t("Row")} {row.rowNumber} · {filename}</div>
       </div>
-      {error && <div role="alert" className="mt-3 text-[13px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="mt-3 text-[13px] text-ember-text">{t(error)}</div>}
       <div className="mt-4 flex gap-2">
         <GlassButton className="flex-1" disabled={busy || row.added} onClick={openFull}>{t("Open full editor")}</GlassButton>
         <PrimaryButton className="flex-1" disabled={busy || row.added} onClick={save}>{busy ? t("Saving...") : t("Save")}</PrimaryButton>

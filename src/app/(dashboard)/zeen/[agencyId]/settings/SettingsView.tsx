@@ -298,7 +298,7 @@ export function SettingsView(p: SettingsProps) {
           {p.isOwner && (
             <div className="sticky bottom-4 z-20 flex items-center gap-3 rounded-full border border-[rgba(255,255,255,0.12)] bg-popover py-3 pl-[22px] pr-3 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
               <span className="size-2 shrink-0 rounded-[4px]" style={{ background: error ? "#FF9BB0" : dirty ? "#FFD27A" : "#3DDC97" }} />
-              <span role={error ? "alert" : "status"} className={cx("min-w-0 flex-1 text-[14px]", error && "text-ember-text")}>{error || (dirty ? t("You have unsaved changes") : done ? t("Settings saved") : t("No unsaved changes"))}</span>
+              <span role={error ? "alert" : "status"} className={cx("min-w-0 flex-1 text-[14px]", error && "text-ember-text")}>{t(error) || (dirty ? t("You have unsaved changes") : done ? t("Settings saved") : t("No unsaved changes"))}</span>
               <GlassButton disabled={!dirty || pending} onClick={() => { setS(saved); setError(""); }}>{t("Discard")}</GlassButton>
               <PrimaryButton disabled={!dirty || pending} onClick={save}>{pending ? t("Saving...") : t("Save settings")}</PrimaryButton>
             </div>

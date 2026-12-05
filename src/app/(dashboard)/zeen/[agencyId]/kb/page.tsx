@@ -1,4 +1,5 @@
 import { billingFor } from "@/lib/zeen/billing";
+import { plural as pluralOf } from "@/lib/whatsapp-umrah/plural";
 import { smartImportAllowed } from "@/lib/zeen/plans";
 import { requireTravelPage } from "@/lib/zeen/access";
 import { GlassButton, PageHeader, PrimaryButton, ZIcon } from "@/components/zeen";
@@ -131,16 +132,17 @@ async function UnansweredPanel({ agencyId }: { agencyId: string }) {
 }
 
 async function ImportPanel({ agencyId }: { agencyId: string }) {
+  const tl = await getT();
   const { userId } = await requireTravelPage(agencyId);
   const [sub, me, currency] = await Promise.all([db.waSubscription.findUnique({ where: { agencyId } }), db.waMembership.findFirst({ where: { agencyId, userId }, select: { role: true } }), agencyCurrency(agencyId)]);
   const smart = { allowed: smartImportAllowed(sub), upgrade: sub ? billingFor(sub, currency).upgrade : null, isOwner: me?.role === "OWNER" };
   const [votes, imports] = await Promise.all([featureVotes(agencyId), db.waImport.findMany({ where: { agencyId, status: { not: "CANCELLED" } }, orderBy: { createdAt: "desc" }, take: 20, include: { rows: { select: { kind: true, issues: true, include: true } } } })]);
   const history: ImportHistoryRow[] = imports.map((i) => {
     const n = (k: string) => i.rows.filter((r) => r.kind === k).length;
-    const parts = [["trip", "trip"], ["package", "package"], ["faq", "FAQ"], ["info", "info card"]].flatMap(([k, w]) => (n(k!) ? [`${n(k!)} ${w}${n(k!) === 1 ? "" : "s"}`] : []));
+    const parts = [["trip", "trip"], ["package", "package"], ["faq", "FAQ"], ["info", "info card"]].flatMap(([k, w]) => (n(k!) ? [pluralOf(tl, n(k!), w!)] : []));
     const need = i.rows.filter((r) => ((r.issues as string[] | null) ?? []).some((x) => x !== "Duplicate")).length;
     const matching = i.status === "MAPPING";
-    return { id: i.id, filename: i.filename, summary: matching ? "Smart import" : parts.join(" · ") || "Nothing", state: matching ? { text: "Waiting for your matches", tone: "amber" as const } : i.status === "REVIEW" ? { text: "Waiting for your review", tone: "amber" as const } : need ? { text: `${need} need checking`, tone: "amber" as const } : { text: "All checked", tone: "mint" as const }, ago: timeAgo(i.createdAt), href: matching ? `/zeen/${agencyId}/kb/import/${i.id}/match` : i.status === "REVIEW" ? `/zeen/${agencyId}/kb/import/${i.id}` : null };
+    return { id: i.id, filename: i.filename, summary: matching ? tl("Smart import") : parts.join(" · ") || tl("Nothing"), state: matching ? { text: tl("Waiting for your matches"), tone: "amber" as const } : i.status === "REVIEW" ? { text: tl("Waiting for your review"), tone: "amber" as const } : need ? { text: tl("{n} need checking", { n: need }), tone: "amber" as const } : { text: tl("All checked"), tone: "mint" as const }, ago: timeAgo(i.createdAt), href: matching ? `/zeen/${agencyId}/kb/import/${i.id}/match` : i.status === "REVIEW" ? `/zeen/${agencyId}/kb/import/${i.id}` : null };
   });
   return <ImportTab agencyId={agencyId} votes={votes} history={history} smart={smart} />;
 }

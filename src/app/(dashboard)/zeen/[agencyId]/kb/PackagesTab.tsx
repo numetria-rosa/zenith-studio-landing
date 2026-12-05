@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { plural as pluralOf } from "@/lib/whatsapp-umrah/plural";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AddChip, Card, Field, GlassButton, Hint, Input, MoneyInput, MonoLabel, ParsedInput, Pill, PrimaryButton, Select, Stepper, ZIcon, cx } from "@/components/zeen";
@@ -143,7 +144,7 @@ function QuickEdit({ agencyId, currency, pkg, trips }: { agencyId: string; curre
         )}
       </Field>
       <div className="mt-2 flex justify-between text-[13px] text-mist">
-        <span>{n} {tl("traveller")}{n === 1 ? "" : "s"}</span>
+        <span>{pluralOf(tl, n, "traveller")}</span>
         <span>≈ <b className="text-frost">{per === null ? "–" : formatMoney(per, currency)}</b> {tl("per paying person")}</span>
       </div>
       <div className="mt-[14px] text-[13.5px] text-soft">{tl("Included in this package")}</div>
@@ -174,7 +175,7 @@ function QuickEdit({ agencyId, currency, pkg, trips }: { agencyId: string; curre
         <MonoLabel className="text-[10px]!">{tl("How Zeen quotes it")}</MonoLabel>
         <div className="mt-[10px] rounded-[14px_14px_4px_14px] border border-[rgba(61,220,151,0.3)] bg-[rgba(61,220,151,0.10)] px-[13px] py-[11px] text-[13.5px] leading-[1.5]">{preview.answer}</div>
       </div>
-      {error && <div role="alert" className="mt-3 rounded-xl border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-3 py-2 text-[13px] text-ember-text">{error}</div>}
+      {error && <div role="alert" className="mt-3 rounded-xl border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-3 py-2 text-[13px] text-ember-text">{tl(error)}</div>}
       <div className="mt-4 flex gap-2">
         <GlassButton className="flex-1" disabled={busy !== null} onClick={() => save(false)}>{pkg.status === "LIVE" ? tl("Move to drafts") : tl("Save draft")}</GlassButton>
         <PrimaryButton className="flex-1" disabled={busy !== null} onClick={() => save(true)}>

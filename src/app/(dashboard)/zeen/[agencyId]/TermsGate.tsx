@@ -31,7 +31,7 @@ export function TermsGate({ agencyId }: { agencyId: string }) {
           </li>
         ))}
       </ul>
-      {error && <p role="alert" className="mt-4 text-[13px] text-ember-text">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-[13px] text-ember-text">{t(error)}</p>}
       <PrimaryButton type="submit" disabled={!all || pending} className="mt-6">
         {pending ? t("Saving...") : t("Accept and continue")}
       </PrimaryButton>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { plural as pluralOf } from "@/lib/whatsapp-umrah/plural";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AddChip, Card, Chip, Field, GlassButton, Hint, Input, MoneyInput, MonoLabel, PageHeader, ParsedInput, Pill, PrimaryButton, Segmented, Select, StepForm, StepSection, Stepper, Textarea, ToggleRow, ZIcon, cx, useStepForm, type StepDef, type ZIconName } from "@/components/zeen";
@@ -123,7 +124,7 @@ export function PackageEditor({ agencyId, currency, initial, trips }: Props) {
       )}
 
       {form.current === 1 && (
-        <StepSection title={t("Travellers")} description={t("The group this price is for.")} aside={<Pill color="#5CC8FF" dot>{travellers(p)} {t("traveller")}{travellers(p) === 1 ? "" : "s"}</Pill>}>
+        <StepSection title={t("Travellers")} description={t("The group this price is for.")} aside={<Pill color="#5CC8FF" dot>{pluralOf(t, travellers(p), "traveller")}</Pill>}>
           <div className="mt-3">{who}</div>
           <div className="mt-4 grid grid-cols-2 gap-[14px]">
             <Field label={t("Rooms")}>{(fid) => <Select id={fid} value={p.rooms} onChange={(rooms) => upd({ rooms })} options={opts(ROOMS, p.rooms)} />}</Field>
