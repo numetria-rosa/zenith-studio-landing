@@ -10,6 +10,7 @@ import { formatMoney, symbolFor, type Currency } from "@/lib/zeen/kb/money";
 import { BOARD_STAGES, STAGES, STAGE_META, sumValue, type FlagKind, type Stage } from "@/lib/zeen/leads";
 import type { LeadCard, Teammate } from "@/lib/zeen/crm";
 import { addLeadAction, setLeadStageAction, type NewLead } from "./actions";
+import { useT } from "@/components/wa/i18n";
 
 const FLAG_ICON: Record<FlagKind, ZIconName> = { expired: "clock", expires: "clock", follow_overdue: "clock", follow_today: "clock", follow: "clock", needs_you: "phone", quiet: "clock", departs: "send", qualifying: "sparkle" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -17,6 +18,7 @@ const monthOf = (text: string | null) => MONTHS.find((m) => text?.toLowerCase().
 const people = (n: number | null) => (n ? `${n} traveller${n === 1 ? "" : "s"}` : null);
 
 export function LeadsBoard({ agencyId, leads: saved, team, currency, meId }: { agencyId: string; leads: LeadCard[]; team: Teammate[]; currency: Currency; meId: string }) {
+  const t = useT();
   const router = useRouter();
   const dndId = useId();
   const [view, setView] = useState<"board" | "list">("board");
@@ -68,16 +70,16 @@ export function LeadsBoard({ agencyId, leads: saved, team, currency, meId }: { a
 
   return (
     <>
-      <PageHeader title="Leads" subtitle="Every enquiry Zeen qualified, from first message to booked. Drag a card to move it." actions={<Segmented aria-label="View" value={view} onChange={setView} options={[{ value: "board", label: "Board" }, { value: "list", label: "List" }]} />} />
+      <PageHeader title={t("Leads")} subtitle={t("Every enquiry Zeen qualified, from first message to booked. Drag a card to move it.")} actions={<Segmented aria-label={t("View")} value={view} onChange={setView} options={[{ value: "board", label: "Board" }, { value: "list", label: "List" }]} />} />
       <div className="mb-[18px] flex items-center gap-2">
-        <Select variant="pill" aria-label="Destination" className="h-[38px]!" value={dest} onChange={setDest} options={all("All destinations", uniq(leads.map((l) => l.destination)))} />
-        <Select variant="pill" aria-label="Trip type" className="h-[38px]!" value={type} onChange={setType} options={all("All trip types", uniq(leads.map((l) => l.tripType)))} />
-        <Select variant="pill" aria-label="Travel month" className="h-[38px]!" value={month} onChange={setMonth} options={all("Any month", MONTHS)} />
-        <Select variant="pill" aria-label="Owner" className="h-[38px]!" value={who} onChange={setWho} options={[{ value: "", label: "Everyone" }, { value: meId, label: "Me" }, ...team.filter((m) => m.userId !== meId).map((m) => ({ value: m.userId, label: m.name })), { value: "none", label: "No owner" }]} />
+        <Select variant="pill" aria-label={t("Destination")} className="h-[38px]!" value={dest} onChange={setDest} options={all("All destinations", uniq(leads.map((l) => l.destination)))} />
+        <Select variant="pill" aria-label={t("Trip type")} className="h-[38px]!" value={type} onChange={setType} options={all("All trip types", uniq(leads.map((l) => l.tripType)))} />
+        <Select variant="pill" aria-label={t("Travel month")} className="h-[38px]!" value={month} onChange={setMonth} options={all("Any month", MONTHS)} />
+        <Select variant="pill" aria-label={t("Owner")} className="h-[38px]!" value={who} onChange={setWho} options={[{ value: "", label: "Everyone" }, { value: meId, label: "Me" }, ...team.filter((m) => m.userId !== meId).map((m) => ({ value: m.userId, label: m.name })), { value: "none", label: "No owner" }]} />
         <span className="flex-1" />
         <div className="relative w-[240px] shrink-0">
           <span className="absolute left-[13px] top-3 text-mist"><ZIcon name="search" size={16} /></span>
-          <Input aria-label="Search leads" placeholder="Search leads" value={q} onChange={(e) => setQ(e.target.value)} className="h-10! pl-[38px]! text-[14px]!" />
+          <Input aria-label={t("Search leads")} placeholder={t("Search leads")} value={q} onChange={(e) => setQ(e.target.value)} className="h-10! pl-[38px]! text-[14px]!" />
         </div>
       </div>
 
@@ -92,7 +94,7 @@ export function LeadsBoard({ agencyId, leads: saved, team, currency, meId }: { a
       ) : (
         <Card className="overflow-hidden">
           <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_100px_170px_110px_150px] gap-3 px-5 py-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-dim">
-            <span>Customer</span><span>Trip</span><span>Dates</span><span>Value</span><span>Stage</span><span>Owner</span><span>Next</span>
+            <span>{t("Customer")}</span><span>{t("Trip")}</span><span>{t("Dates")}</span><span>{t("Value")}</span><span>{t("Stage")}</span><span>{t("Owner")}</span><span>{t("Next")}</span>
           </div>
           {shown.filter((l) => showLost || l.stage !== "LOST").map((l) => (
             <div key={l.id} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_100px_170px_110px_150px] items-center gap-3 border-t border-[rgba(255,255,255,0.06)] px-5 py-3 text-[14px]">
@@ -105,7 +107,7 @@ export function LeadsBoard({ agencyId, leads: saved, team, currency, meId }: { a
               <span className="truncate text-[12.5px]" style={{ color: l.flag?.color }}>{l.flag?.text ?? ""}</span>
             </div>
           ))}
-          {shown.length === 0 && <div className="border-t border-[rgba(255,255,255,0.06)] px-5 py-8 text-center text-[14px] text-mist">{leads.length === 0 ? "No leads yet." : "No lead matches."}</div>}
+          {shown.length === 0 && <div className="border-t border-[rgba(255,255,255,0.06)] px-5 py-8 text-center text-[14px] text-mist">{leads.length === 0 ? t("No leads yet.") : t("No lead matches.")}</div>}
         </Card>
       )}
 
@@ -113,11 +115,11 @@ export function LeadsBoard({ agencyId, leads: saved, team, currency, meId }: { a
         <span>
           {leads.some((l) => l.stage === "LOST") ? (
             <>
-              Lost ({lost.length}) {showLost ? "shown" : "hidden"} · <button type="button" onClick={() => setShowLost(!showLost)} className="cursor-pointer text-cyan-text">{showLost ? "hide" : "show"}</button>
+              {t("Lost (")}{lost.length}) {showLost ? t("shown") : t("hidden")} · <button type="button" onClick={() => setShowLost(!showLost)} className="cursor-pointer text-cyan-text">{showLost ? t("hide") : t("show")}</button>
             </>
-          ) : leads.length === 0 ? "Zeen adds a lead as soon as a customer shares trip details. You can also add one yourself." : ""}
+          ) : leads.length === 0 ? t("Zeen adds a lead as soon as a customer shares trip details. You can also add one yourself.") : ""}
         </span>
-        {view === "list" && <button type="button" onClick={() => setAdding("NEW")} className="cursor-pointer text-cyan-text">+ Add lead</button>}
+        {view === "list" && <button type="button" onClick={() => setAdding("NEW")} className="cursor-pointer text-cyan-text">{t("+ Add lead")}</button>}
       </div>
 
       {adding && <AddLead agencyId={agencyId} stage={adding} currency={currency} onClose={() => setAdding(null)} onAdded={() => { setAdding(null); router.refresh(); }} />}
@@ -125,7 +127,7 @@ export function LeadsBoard({ agencyId, leads: saved, team, currency, meId }: { a
         <div role="alert" className="fixed bottom-6 right-6 z-50 flex max-w-[420px] items-start gap-3 rounded-2xl border border-[rgba(255,155,176,0.4)] bg-popover px-4 py-3 text-[13.5px] text-soft shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
           <ZIcon name="info" size={18} className="shrink-0 text-ember-text" />
           <span>{toast}</span>
-          <button type="button" aria-label="Dismiss" onClick={() => setToast("")} className="cursor-pointer text-dim"><ZIcon name="x" size={14} /></button>
+          <button type="button" aria-label={t("Dismiss")} onClick={() => setToast("")} className="cursor-pointer text-dim"><ZIcon name="x" size={14} /></button>
         </div>
       )}
     </>
@@ -133,25 +135,27 @@ export function LeadsBoard({ agencyId, leads: saved, team, currency, meId }: { a
 }
 
 function Column({ stage, cards, agencyId, currency, onAdd }: { stage: Stage; cards: LeadCard[]; agencyId: string; currency: Currency; onAdd: () => void }) {
+  const t = useT();
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   const meta = STAGE_META[stage];
   return (
     <section ref={setNodeRef} aria-label={meta.label} className={cx("flex min-w-0 flex-col gap-[10px] rounded-[20px] border bg-[rgba(255,255,255,0.02)] p-3", isOver ? "border-[rgba(92,200,255,0.5)]" : "border-[rgba(255,255,255,0.06)]")}>
       <div className="flex items-center gap-2 px-[2px] pb-[6px] pt-[2px]">
         <span className="size-2 shrink-0 rounded-[4px]" style={{ background: meta.color, boxShadow: `0 0 8px ${meta.color}` }} />
-        <h2 className="m-0 truncate text-[14px] font-semibold">{meta.label}</h2>
+        <h2 className="m-0 truncate text-[14px] font-semibold">{t(meta.label)}</h2>
         <span className="font-mono text-[11.5px] text-dim">{cards.length}</span>
       </div>
       <div className="mx-[2px] mb-1 mt-[-6px] font-mono text-[11.5px] text-dim">{formatMoney(sumValue(cards), currency)}</div>
       {cards.map((c) => <CardTile key={c.id} lead={c} agencyId={agencyId} currency={currency} />)}
       {stage !== "LOST" && (
-        <button type="button" onClick={onAdd} className="h-9 cursor-pointer rounded-xl border border-dashed border-[rgba(255,255,255,0.14)] text-[13px] text-dim hover:text-frost focus-visible:outline-2 focus-visible:outline-cyan">+ Add lead</button>
+        <button type="button" onClick={onAdd} className="h-9 cursor-pointer rounded-xl border border-dashed border-[rgba(255,255,255,0.14)] text-[13px] text-dim hover:text-frost focus-visible:outline-2 focus-visible:outline-cyan">{t("+ Add lead")}</button>
       )}
     </section>
   );
 }
 
 function CardTile({ lead: l, agencyId, currency }: { lead: LeadCard; agencyId: string; currency: Currency }) {
+  const t = useT();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: l.id });
   return (
     <article
@@ -166,10 +170,10 @@ function CardTile({ lead: l, agencyId, currency }: { lead: LeadCard; agencyId: s
         <Avatar size={24} className="text-[9px]" style={{ background: l.color }}>{l.name.charAt(0).toUpperCase()}</Avatar>
         <Link href={`/zeen/${agencyId}/inbox?c=${l.conversationId}`} className="min-w-0 flex-1 truncate text-[14px] font-semibold text-frost no-underline" draggable={false}>{l.name}</Link>
       </div>
-      <div className="mt-[9px] truncate text-[13.5px]">{l.destination ?? <span className="text-dim">Destination not shared</span>}{l.tripType && <span className="text-dim"> · {l.tripType}</span>}</div>
-      <div className="mt-1 truncate font-mono text-[11.5px] text-mist">{[l.travelDates, people(l.travelers)].filter(Boolean).join(" · ") || "Dates not shared"}</div>
+      <div className="mt-[9px] truncate text-[13.5px]">{l.destination ?? <span className="text-dim">{t("Destination not shared")}</span>}{l.tripType && <span className="text-dim"> · {l.tripType}</span>}</div>
+      <div className="mt-1 truncate font-mono text-[11.5px] text-mist">{[l.travelDates, people(l.travelers)].filter(Boolean).join(" · ") || t("Dates not shared")}</div>
       <div className="mt-2 text-[16px] font-semibold text-mint-text">
-        {l.value !== null ? formatMoney(l.value, currency) : <span className="text-[13px] font-normal text-dim">{l.budget !== null ? `Budget ${formatMoney(l.budget, currency)}` : "No value yet"}</span>}
+        {l.value !== null ? formatMoney(l.value, currency) : <span className="text-[13px] font-normal text-dim">{l.budget !== null ? `Budget ${formatMoney(l.budget, currency)}` : t("No value yet")}</span>}
       </div>
       {l.flag && (
         <div className="mt-[10px] flex items-center gap-[6px] text-[12px]" style={{ color: l.flag.color }}>
@@ -182,6 +186,7 @@ function CardTile({ lead: l, agencyId, currency }: { lead: LeadCard; agencyId: s
 }
 
 function AddLead({ agencyId, stage, currency, onClose, onAdded }: { agencyId: string; stage: Stage; currency: Currency; onClose: () => void; onAdded: () => void }) {
+  const t = useT();
   const [f, setF] = useState<NewLead>({ name: "", phone: "", destination: "", tripType: "", travelDates: "", travelers: "", value: "", stage });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -195,22 +200,22 @@ function AddLead({ agencyId, stage, currency, onClose, onAdded }: { agencyId: st
     onAdded();
   }
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title="Add lead" description="For someone you heard from outside the chat. If they message your number, it lands on this lead." width={560}>
+    <Modal open onOpenChange={(o) => !o && onClose()} title={t("Add lead")} description={t("For someone you heard from outside the chat. If they message your number, it lands on this lead.")} width={560}>
       <form onSubmit={(e) => { e.preventDefault(); void save(); }} className="flex flex-col gap-[14px]">
         <div className="grid grid-cols-2 gap-[14px]">
-          <Field label="Name">{(id) => <Input id={id} value={f.name} onChange={(e) => upd({ name: e.target.value })} />}</Field>
-          <Field label="WhatsApp number">{(id) => <Input id={id} inputMode="tel" placeholder="+44 7700 900123" value={f.phone} onChange={(e) => upd({ phone: e.target.value })} />}</Field>
-          <Field label="Destination">{(id) => <Input id={id} value={f.destination} onChange={(e) => upd({ destination: e.target.value })} />}</Field>
-          <Field label="Trip type">{(id) => <Input id={id} placeholder="Beach, Ski, Umrah..." value={f.tripType} onChange={(e) => upd({ tripType: e.target.value })} />}</Field>
-          <Field label="Travel dates">{(id) => <Input id={id} placeholder="14 Jun 2027" value={f.travelDates} onChange={(e) => upd({ travelDates: e.target.value })} />}</Field>
-          <Field label="Travellers">{(id) => <Input id={id} inputMode="numeric" value={f.travelers} onChange={(e) => upd({ travelers: e.target.value })} />}</Field>
-          <Field label="Value">{(id) => <MoneyInput id={id} symbol={symbolFor(currency)} value={f.value} onChange={(e) => upd({ value: e.target.value })} />}</Field>
-          <Field label="Stage">{(id) => <Select id={id} value={f.stage} onChange={(s) => upd({ stage: s })} options={BOARD_STAGES.map((s) => ({ value: s as Stage, label: STAGE_META[s].label }))} />}</Field>
+          <Field label={t("Name")}>{(id) => <Input id={id} value={f.name} onChange={(e) => upd({ name: e.target.value })} />}</Field>
+          <Field label={t("WhatsApp number")}>{(id) => <Input id={id} inputMode="tel" placeholder="+44 7700 900123" value={f.phone} onChange={(e) => upd({ phone: e.target.value })} />}</Field>
+          <Field label={t("Destination")}>{(id) => <Input id={id} value={f.destination} onChange={(e) => upd({ destination: e.target.value })} />}</Field>
+          <Field label={t("Trip type")}>{(id) => <Input id={id} placeholder={t("Beach, Ski, Umrah...")} value={f.tripType} onChange={(e) => upd({ tripType: e.target.value })} />}</Field>
+          <Field label={t("Travel dates")}>{(id) => <Input id={id} placeholder={t("14 Jun 2027")} value={f.travelDates} onChange={(e) => upd({ travelDates: e.target.value })} />}</Field>
+          <Field label={t("Travellers")}>{(id) => <Input id={id} inputMode="numeric" value={f.travelers} onChange={(e) => upd({ travelers: e.target.value })} />}</Field>
+          <Field label={t("Value")}>{(id) => <MoneyInput id={id} symbol={symbolFor(currency)} value={f.value} onChange={(e) => upd({ value: e.target.value })} />}</Field>
+          <Field label={t("Stage")}>{(id) => <Select id={id} value={f.stage} onChange={(s) => upd({ stage: s })} options={BOARD_STAGES.map((s) => ({ value: s as Stage, label: STAGE_META[s].label }))} />}</Field>
         </div>
         {error && <div role="alert" className="text-[13px] text-ember-text">{error}</div>}
         <div className="flex justify-end gap-2">
-          <GhostButton onClick={onClose}>Cancel</GhostButton>
-          <PrimaryButton type="submit" disabled={busy}>{busy ? "Adding..." : "Add lead"}</PrimaryButton>
+          <GhostButton onClick={onClose}>{t("Cancel")}</GhostButton>
+          <PrimaryButton type="submit" disabled={busy}>{busy ? t("Adding...") : t("Add lead")}</PrimaryButton>
         </div>
       </form>
     </Modal>

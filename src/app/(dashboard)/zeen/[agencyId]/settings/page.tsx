@@ -17,10 +17,12 @@ import { agencyCurrency } from "@/lib/zeen/kb/store";
 import { daysFrom, type SettingsState } from "@/lib/zeen/settings";
 import { ConnectPanel } from "../../../whatsapp-umrah/[agencyId]/ConnectPanel";
 import { SettingsView } from "./SettingsView";
+import { getT } from "@/lib/whatsapp-umrah/ui-lang-server";
 
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage({ params }: { params: Promise<{ agencyId: string }> }) {
+  const t = await getT();
   const { agencyId } = await params;
   const { agency, userId } = await requireTravelPage(agencyId);
   const [settings, memberships, myAlerts, members, occasions, usage, currency] = await Promise.all([
@@ -76,12 +78,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ agenc
     <div className="flex items-center gap-[14px] rounded-2xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.02)] p-[14px]">
       <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-[rgba(61,220,151,0.45)] bg-[rgba(61,220,151,0.12)] text-mint"><ZIcon name="phoneBubble" size={19} /></span>
       <div className="min-w-0 flex-1">
-        <div className="text-[15px]">{wa.displayPhoneNumber ?? "Your number"}</div>
-        <div className="text-[12.5px] text-dim">{wa.lastError ? wa.lastError : "Connected"}</div>
+        <div className="text-[15px]">{wa.displayPhoneNumber ?? t("Your number")}</div>
+        <div className="text-[12.5px] text-dim">{wa.lastError ? wa.lastError : t("Connected")}</div>
       </div>
-      <Pill color={wa.lastError ? "#FFD27A" : "#3DDC97"} dot>{wa.lastError ? "Check this" : "Connected"}</Pill>
+      <Pill color={wa.lastError ? "#FFD27A" : "#3DDC97"} dot>{wa.lastError ? t("Check this") : t("Connected")}</Pill>
       {meOwner && (
-        <Modal title="Manage your WhatsApp number" description="Reconnect your number, or connect a different one." trigger={<button type="button" className="inline-flex h-9 cursor-pointer items-center rounded-full border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.035)] px-4 text-[14px] text-soft">Manage</button>}>
+        <Modal title={t("Manage your WhatsApp number")} description={t("Reconnect your number, or connect a different one.")} trigger={<button type="button" className="inline-flex h-9 cursor-pointer items-center rounded-full border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.035)] px-4 text-[14px] text-soft">{t("Manage")}</button>}>
           <ConnectPanel agency={agency} email={email} />
         </Modal>
       )}
@@ -89,7 +91,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ agenc
   ) : meOwner ? (
     <ConnectPanel agency={agency} email={email} />
   ) : (
-    <div className="text-[13.5px] text-mist">No number is connected yet. The owner can connect it here.</div>
+    <div className="text-[13.5px] text-mist">{t("No number is connected yet. The owner can connect it here.")}</div>
   );
 
   const sub = agency.subscription;

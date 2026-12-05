@@ -14,6 +14,7 @@ import { fillTemplate, type TemplateOption } from "@/lib/zeen/templates";
 import { addNoteAction, assignChatAction, backToZeenAction, loadTemplatesAction, sendTemplateAction, sendText, takeOverAction } from "./actions";
 import { PaymentDialog, QuoteDialog, type QuoteOption } from "./Dialogs";
 import { LeadPanel, type PanelLead } from "./LeadPanel";
+import { useT } from "@/components/wa/i18n";
 
 export type ChatItem = { id: string; name: string; color: string; preview: string; time: string; status: "AI" | "HUMAN" | "CLOSED"; waiting: boolean; assigneeId: string | null; hot: boolean; stageLabel: string | null; stageColor: string | null; search: string };
 
@@ -64,6 +65,7 @@ const EMPTY: Record<InboxTab, string> = { needs: "Nobody is waiting for a person
 
 /** One pill after "Hot", as in the design: who has the chat, or Zeen, or where the quote stands. */
 function ChatPill({ chat, who }: { chat: ChatItem; who: string | undefined }) {
+  const tl = useT();
   const [label, color] =
     chat.status === "CLOSED" ? ["Closed", "#7D8392"]
     : who ? [who.split(" ")[0]!, "#9BDDFF"]
@@ -71,10 +73,11 @@ function ChatPill({ chat, who }: { chat: ChatItem; who: string | undefined }) {
     : chat.stageLabel ? [chat.stageLabel, chat.stageColor!]
     : chat.waiting ? ["Needs you", "#FFD27A"]
     : ["With your team", "#7D8392"];
-  return <Pill color={color} dot>{label}</Pill>;
+  return <Pill color={color} dot>{tl(label)}</Pill>;
 }
 
 export function InboxView(p: Props) {
+  const tl = useT();
   const router = useRouter();
   const { thread } = p;
   const [tab, setTab] = useState<InboxTab>(() => startingTab(p.chats, p.meId, thread?.id ?? null));
@@ -105,18 +108,18 @@ export function InboxView(p: Props) {
         <div className="p-[14px]">
           <div className="relative">
             <span className="pointer-events-none absolute left-[13px] top-[13px] text-mist"><ZIcon name="search" size={16} /></span>
-            <Input aria-label="Search chats" placeholder="Search name, trip or message" value={query} onChange={(e) => setQuery(e.target.value)} className="h-[42px]! pl-[38px]! text-[14px]!" />
+            <Input aria-label={tl("Search chats")} placeholder={tl("Search name, trip or message")} value={query} onChange={(e) => setQuery(e.target.value)} className="h-[42px]! pl-[38px]! text-[14px]!" />
           </div>
-          <div role="tablist" aria-label="Chats" className="mt-[10px] flex gap-[3px] rounded-[11px] border border-[rgba(255,255,255,0.07)] bg-[rgba(255,255,255,0.03)] p-[3px]">
+          <div role="tablist" aria-label={tl("Chats")} className="mt-[10px] flex gap-[3px] rounded-[11px] border border-[rgba(255,255,255,0.07)] bg-[rgba(255,255,255,0.03)] p-[3px]">
             {INBOX_TABS.map((t) => (
               <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cx("h-[30px] flex-1 cursor-pointer whitespace-nowrap rounded-lg px-1 text-[12px] focus-visible:outline-2 focus-visible:outline-cyan", tab === t ? "bg-[rgba(255,255,255,0.08)] text-frost" : "text-mist")}>
-                {TAB_LABEL[t]} <span className={cx("font-mono", t === "needs" && counts.needs > 0 ? "text-amber" : "text-dim")}>{counts[t]}</span>
+                {tl(TAB_LABEL[t])} <span className={cx("font-mono", t === "needs" && counts.needs > 0 ? "text-amber" : "text-dim")}>{counts[t]}</span>
               </button>
             ))}
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
-          {shown.length === 0 && <p className="m-0 px-5 py-6 text-center text-[13.5px] text-dim">{p.chats.length === 0 ? "No chats yet. They appear here as customers message your number." : needle ? "No chat matches." : EMPTY[tab]}</p>}
+          {shown.length === 0 && <p className="m-0 px-5 py-6 text-center text-[13.5px] text-dim">{p.chats.length === 0 ? tl("No chats yet. They appear here as customers message your number.") : needle ? tl("No chat matches.") : tl(EMPTY[tab])}</p>}
           {shown.map((c) => {
             const on = c.id === thread?.id;
             const who = p.team.find((m) => m.userId === c.assigneeId);
@@ -130,7 +133,7 @@ export function InboxView(p: Props) {
                   </span>
                   <span dir={isRtl(c.preview) ? "rtl" : "ltr"} className="mt-[2px] block truncate text-left text-[13px] text-mist">{c.preview}</span>
                   <span className="mt-[7px] flex flex-wrap gap-[5px]">
-                    {c.hot && <Pill color="#FF9BB0" dot>Hot</Pill>}
+                    {c.hot && <Pill color="#FF9BB0" dot>{tl("Hot")}</Pill>}
                     <ChatPill chat={c} who={who?.name} />
                   </span>
                 </span>
@@ -148,7 +151,7 @@ export function InboxView(p: Props) {
               <div className="min-w-[166px] flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-[16px] font-semibold">{thread.name}</span>
-                  {thread.hot && <Pill color="#FF9BB0" dot>Hot</Pill>}
+                  {thread.hot && <Pill color="#FF9BB0" dot>{tl("Hot")}</Pill>}
                 </div>
                 <div className="mt-[3px] truncate font-mono text-[11.5px] text-dim">{thread.source}</div>
               </div>
@@ -158,9 +161,9 @@ export function InboxView(p: Props) {
             <div className="mx-5 mt-[14px] rounded-2xl border border-[rgba(127,240,189,0.25)] bg-[linear-gradient(135deg,rgba(61,220,151,0.07),rgba(92,200,255,0.05))] px-4 py-[14px]">
               <div className="flex items-center gap-2">
                 <ZIcon name="sparkle" size={14} className="text-mint-text" />
-                <MonoLabel className="text-[10.5px]! text-mint-text!">Zeen&apos;s trip summary</MonoLabel>
+                <MonoLabel className="text-[10.5px]! text-mint-text!">{tl("Zeen’s trip summary")}</MonoLabel>
                 <span className="flex-1" />
-                <span className="font-mono text-[11px] text-dim">auto-updated</span>
+                <span className="font-mono text-[11px] text-dim">{tl("auto-updated")}</span>
               </div>
               <div className="mt-3 grid grid-cols-4 gap-[10px]">
                 {thread.summary.map(([label, value]) => (
@@ -177,7 +180,7 @@ export function InboxView(p: Props) {
                 e.kind === "note" ? (
                   <div key={e.id} className="flex max-w-[80%] gap-[10px] self-center rounded-xl border border-dashed border-[rgba(255,210,122,0.45)] bg-[rgba(255,210,122,0.08)] px-[14px] py-[10px] text-[13.5px] text-[#E9DDBF]">
                     <ZIcon name="note" size={15} className="mt-[2px] shrink-0 text-amber" />
-                    <span className="whitespace-pre-wrap"><b>{e.author}</b> (internal note, {e.time}): {e.body}</span>
+                    <span className="whitespace-pre-wrap"><b>{e.author}</b> {tl("(internal note,")} {e.time}): {e.body}</span>
                   </div>
                 ) : (
                   <div key={e.id} className={cx("flex", e.who !== "customer" && "justify-end")}>
@@ -192,7 +195,7 @@ export function InboxView(p: Props) {
                     >
                       {e.who === "ai" ? <WithPrices text={e.body} /> : e.body}
                       <div dir="ltr" className={cx("mt-[5px] font-mono text-[10.5px]", e.who === "customer" ? "text-dim" : e.who === "ai" ? "text-mint-text" : "text-cyan-text")}>
-                        {e.who === "customer" ? thread.firstName : e.who === "ai" ? "Zeen · AI" : "Your team"}{e.template ? " · template" : ""} · {e.time}
+                        {e.who === "customer" ? thread.firstName : e.who === "ai" ? tl("Zeen · AI") : tl("Your team")}{e.template ? tl(" · template") : ""} · {e.time}
                       </div>
                     </div>
                   </div>
@@ -226,7 +229,7 @@ export function InboxView(p: Props) {
           {paying && <PaymentDialog agencyId={p.agencyId} conversationId={thread.id} firstName={thread.firstName} agencyName={p.agencyName} currency={p.currency} windowOpen={thread.window.open} open={paying} onOpenChange={setPaying} onSent={refresh} defaultUrl={p.paymentUrl} suggestedAmount={null} canSaveDefault={p.isOwner} />}
         </>
       ) : (
-        <div className="flex min-w-0 flex-1 items-center justify-center px-8 text-center text-[14px] text-dim">{p.chats.length === 0 ? "Chats appear here as customers message your number." : "Pick a chat on the left."}</div>
+        <div className="flex min-w-0 flex-1 items-center justify-center px-8 text-center text-[14px] text-dim">{p.chats.length === 0 ? tl("Chats appear here as customers message your number.") : tl("Pick a chat on the left.")}</div>
       )}
     </Card>
   );
@@ -234,6 +237,7 @@ export function InboxView(p: Props) {
 
 /** Assign to a teammate, and hand the chat back to Zeen or take it over. */
 function ChatControls({ agencyId, thread, team, assignee, onChanged }: { agencyId: string; thread: Thread; team: Teammate[]; assignee: Teammate | undefined; onChanged: () => void }) {
+  const tl = useT();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -251,7 +255,7 @@ function ChatControls({ agencyId, thread, team, assignee, onChanged }: { agencyI
         <PopoverTrigger asChild>
           <GlassButton className="h-9! px-3! text-[13px]!" disabled={pending}>
             {assignee && <Avatar size={20} className="text-[8px]" style={{ background: assignee.color }}>{assignee.initial}</Avatar>}
-            {assignee ? assignee.name.split(" ")[0] : "Assign"}
+            {assignee ? assignee.name.split(" ")[0] : tl("Assign")}
             <ZIcon name="chevronDown" size={14} />
           </GlassButton>
         </PopoverTrigger>
@@ -262,13 +266,13 @@ function ChatControls({ agencyId, thread, team, assignee, onChanged }: { agencyI
               {m.userId === assignee?.userId && <ZIcon name="check" size={14} className="text-mint-text" />}
             </PopoverItem>
           ))}
-          {assignee && <PopoverItem onClick={() => { setOpen(false); run(() => assignChatAction(agencyId, thread.id, null)); }}>Nobody in particular</PopoverItem>}
+          {assignee && <PopoverItem onClick={() => { setOpen(false); run(() => assignChatAction(agencyId, thread.id, null)); }}>{tl("Nobody in particular")}</PopoverItem>}
         </PopoverContent>
       </Popover>
       {thread.status === "HUMAN" ? (
-        <GlassButton className="h-9! px-3! text-[13px]!" disabled={pending} onClick={() => run(() => backToZeenAction(agencyId, thread.id))}><ZIcon name="sparkle" size={15} className="text-mint-text" />Back to Zeen</GlassButton>
+        <GlassButton className="h-9! px-3! text-[13px]!" disabled={pending} onClick={() => run(() => backToZeenAction(agencyId, thread.id))}><ZIcon name="sparkle" size={15} className="text-mint-text" />{tl("Back to Zeen")}</GlassButton>
       ) : thread.status === "AI" ? (
-        <GlassButton className="h-9! px-3! text-[13px]!" disabled={pending} onClick={() => run(() => takeOverAction(agencyId, thread.id))}><ZIcon name="userCheck" size={15} />Take over</GlassButton>
+        <GlassButton className="h-9! px-3! text-[13px]!" disabled={pending} onClick={() => run(() => takeOverAction(agencyId, thread.id))}><ZIcon name="userCheck" size={15} />{tl("Take over")}</GlassButton>
       ) : null}
     </>
   );
@@ -276,6 +280,7 @@ function ChatControls({ agencyId, thread, team, assignee, onChanged }: { agencyI
 
 /** Reply or internal note. Inside the 24-hour window a reply is free text; outside it only an approved template can go. */
 function Composer({ agencyId, thread, onSent, onQuote, onPayment }: { agencyId: string; thread: Thread; onSent: () => void; onQuote: () => void; onPayment: () => void }) {
+  const tl = useT();
   const [mode, setMode] = useState<"reply" | "note">("reply");
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -296,38 +301,39 @@ function Composer({ agencyId, thread, onSent, onQuote, onPayment }: { agencyId: 
       <div className="mb-[10px] flex items-center gap-2">
         {(["reply", "note"] as const).map((m) => (
           <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setError(""); }} className={cx("h-[30px] cursor-pointer rounded-lg px-3 text-[13px] focus-visible:outline-2 focus-visible:outline-cyan", mode === m ? "bg-[rgba(255,255,255,0.08)] text-frost" : "text-mist")}>
-            {m === "reply" ? "Reply" : "Internal note"}
+            {m === "reply" ? tl("Reply") : tl("Internal note")}
           </button>
         ))}
         <span className="flex-1" />
         <span className={cx("inline-flex items-center gap-[6px] font-mono text-[12px] uppercase", thread.window.open ? "text-mint-text" : "text-amber")}><ZIcon name="clock" size={13} />{thread.window.label}</span>
       </div>
       {mode === "reply" && thread.optedOut ? (
-        <div className="py-3 text-[13.5px] text-ember-text">This customer sent STOP. Nothing can be sent unless they message START.</div>
+        <div className="py-3 text-[13.5px] text-ember-text">{tl("This customer sent STOP. Nothing can be sent unless they message START.")}</div>
       ) : templatesNeeded ? (
         <TemplateComposer agencyId={agencyId} thread={thread} onSent={onSent} />
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-center gap-2">
-          <Input aria-label={mode === "note" ? "Internal note" : "Your reply"} autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === "note" ? "Note for your team. The customer never sees it." : `Reply to ${thread.firstName}…`} className={cx("rounded-full! px-[18px]!", mode === "note" && "border-dashed! border-[rgba(255,210,122,0.45)]!")} />
+          <Input aria-label={mode === "note" ? tl("Internal note") : tl("Your reply")} autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === "note" ? tl("Note for your team. The customer never sees it.") : `Reply to ${thread.firstName}…`} className={cx("rounded-full! px-[18px]!", mode === "note" && "border-dashed! border-[rgba(255,210,122,0.45)]!")} />
           {mode === "reply" && (
             <>
-              <IconButton size="lg" aria-label="Send quote" title="Send quote" onClick={onQuote}><ZIcon name="quote" size={18} /></IconButton>
-              <IconButton size="lg" aria-label="Payment link" title="Payment link" onClick={onPayment}><ZIcon name="link" size={18} /></IconButton>
+              <IconButton size="lg" aria-label={tl("Send quote")} title={tl("Send quote")} onClick={onQuote}><ZIcon name="quote" size={18} /></IconButton>
+              <IconButton size="lg" aria-label={tl("Payment link")} title={tl("Payment link")} onClick={onPayment}><ZIcon name="link" size={18} /></IconButton>
             </>
           )}
           <PrimaryButton type="submit" disabled={pending || !text.trim()} className="h-[46px]!">
-            {pending ? "Saving..." : mode === "note" ? "Add note" : "Send"}
+            {pending ? tl("Saving...") : mode === "note" ? tl("Add note") : tl("Send")}
             <ZIcon name="send" size={16} strokeWidth={2} />
           </PrimaryButton>
         </form>
       )}
-      {mode === "reply" && thread.window.open && thread.status === "AI" && <div className="mt-2 text-[12px] text-dim">Zeen is answering this chat. If you send a reply, she steps back until you hand it to her again.</div>}
+      {mode === "reply" && thread.window.open && thread.status === "AI" && <div className="mt-2 text-[12px] text-dim">{tl("Zeen is answering this chat. If you send a reply, she steps back until you hand it to her again.")}</div>}
       {error && <div role="alert" className="mt-2 text-[13px] text-ember-text">{error}</div>}
     </div>
   );
 }
 
 function TemplateComposer({ agencyId, thread, onSent }: { agencyId: string; thread: Thread; onSent: () => void }) {
+  const tl = useT();
   const [list, setList] = useState<TemplateOption[] | null>(null);
   const [loadError, setLoadError] = useState("");
   const [pick, setPick] = useState("");
@@ -348,22 +354,22 @@ function TemplateComposer({ agencyId, thread, onSent }: { agencyId: string; thre
   const key = (t: TemplateOption) => `${t.name}|${t.language}`;
   const chosen = list?.find((t) => key(t) === pick) ?? null;
 
-  if (loadError) return <div className="py-2 text-[13.5px] text-mist">{loadError} Only approved templates can be sent now.</div>;
-  if (!list) return <div className="py-3 text-[13.5px] text-dim">Loading your approved templates…</div>;
-  if (list.length === 0) return <div className="py-2 text-[13.5px] leading-[1.5] text-mist">You have no approved templates this app can send. Create one in WhatsApp Manager; once Meta approves it, it appears here.</div>;
+  if (loadError) return <div className="py-2 text-[13.5px] text-mist">{loadError} {tl("Only approved templates can be sent now.")}</div>;
+  if (!list) return <div className="py-3 text-[13.5px] text-dim">{tl("Loading your approved templates…")}</div>;
+  if (list.length === 0) return <div className="py-2 text-[13.5px] leading-[1.5] text-mist">{tl("You have no approved templates this app can send. Create one in WhatsApp Manager; once Meta approves it, it appears here.")}</div>;
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <Select aria-label="Approved template" placeholder="Choose an approved template" value={pick || null} onChange={(v) => { setPick(v); const t = list.find((x) => key(x) === v); setValues(Array.from({ length: t?.params ?? 0 }, (_, i) => (i === 0 ? thread.firstName : ""))); setError(""); }} options={list.map((t) => ({ value: key(t), label: `${t.name} · ${t.language} · ${t.category.toLowerCase()}` }))} />
+          <Select aria-label={tl("Approved template")} placeholder={tl("Choose an approved template")} value={pick || null} onChange={(v) => { setPick(v); const t = list.find((x) => key(x) === v); setValues(Array.from({ length: t?.params ?? 0 }, (_, i) => (i === 0 ? thread.firstName : ""))); setError(""); }} options={list.map((t) => ({ value: key(t), label: `${t.name} · ${t.language} · ${t.category.toLowerCase()}` }))} />
         </div>
         <PrimaryButton
           className="h-[46px]!"
           disabled={pending || !chosen || values.some((v) => !v.trim())}
           onClick={() => start(async () => { const r = await sendTemplateAction(agencyId, thread.id, chosen!.name, chosen!.language, values); if (!r.ok) setError(r.error); else onSent(); })}
         >
-          {pending ? "Sending..." : "Send template"}
+          {pending ? tl("Sending...") : tl("Send template")}
         </PrimaryButton>
       </div>
       {chosen && values.map((v, i) => <Input key={i} aria-label={`Blank ${i + 1}`} placeholder={`Blank {{${i + 1}}}`} value={v} onChange={(e) => setValues(values.map((x, j) => (j === i ? e.target.value : x)))} className="h-10! text-[14px]!" />)}

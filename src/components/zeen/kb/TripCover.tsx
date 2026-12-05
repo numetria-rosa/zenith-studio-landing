@@ -3,6 +3,7 @@ import { COVER_DOTS, tripGradient } from "@/lib/zeen/kb/look";
 import type { Availability } from "@/lib/zeen/kb/trip";
 import { ZIcon } from "../icons";
 import { Pill } from "../surfaces";
+import { useT } from "@/components/wa/i18n";
 
 /** The status pill on a trip: Available, Few left, Sold out, On request, or Draft. */
 export function StatusPill({ status, text: override }: { status: Availability | "draft"; text?: string }) {
@@ -16,6 +17,7 @@ export function StatusPill({ status, text: override }: { status: Availability | 
 
 /** The 96px cover at the top of a trip card: gradient (or the picture), a dot texture, type and status pills, and the destination. */
 export function TripCover({ types, label, status, statusText, destination, cover }: { types: string[]; label?: string; status: Availability | "draft"; /** Replaces the status word, e.g. "Live" for a package. */ statusText?: string; destination: ReactNode; cover?: string | null }) {
+  const t = useT();
   return (
     <div className="relative box-border h-24 px-4 py-[14px]" style={{ background: tripGradient(types) }}>
       {cover && (
@@ -24,7 +26,7 @@ export function TripCover({ types, label, status, statusText, destination, cover
       )}
       <div className="absolute inset-0" style={{ backgroundImage: COVER_DOTS, backgroundSize: "14px 14px" }} />
       <div className="relative flex justify-between">
-        <Pill variant="onImage">{label ?? types[0] ?? "Trip"}</Pill>
+        <Pill variant="onImage">{label ?? types[0] ?? t("Trip")}</Pill>
         <StatusPill status={status} text={statusText} />
       </div>
       <div className="relative mt-5 flex items-center gap-[6px] text-[13px] text-[rgba(245,246,248,0.85)]">

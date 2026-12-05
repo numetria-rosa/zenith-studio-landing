@@ -4,6 +4,7 @@ import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { FOCUS } from "./buttons";
 import { Hint, Label } from "./surfaces";
 import { cx, roveIndex, stepValue } from "./logic";
+import { useTr } from "@/components/wa/i18n";
 
 /** `.in`: 46px field, 14px radius, cyan focus border and glow. Shared by the input, textarea and select trigger. */
 export const INPUT_CLASS =
@@ -79,6 +80,7 @@ export function ToggleRow({ title, description, checked, onChange, box, side = "
 
 /** A small group of choices in one pill (for example "Any date in the window" or "Specific dates"). One is always selected. */
 export function Segmented<T extends string>({ options, value, onChange, "aria-label": ariaLabel, className }: { options: { value: T; label: ReactNode }[]; value: T; onChange: (next: T) => void; "aria-label": string; className?: string }) {
+  const tr = useTr();
   const index = Math.max(0, options.findIndex((o) => o.value === value));
   return (
     <div role="radiogroup" aria-label={ariaLabel} className={cx("flex w-fit gap-[6px] rounded-[12px] border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.03)] p-1", className)}>
@@ -102,7 +104,7 @@ export function Segmented<T extends string>({ options, value, onChange, "aria-la
             className={cx("cursor-pointer rounded-[9px] px-[14px] py-2 text-[13.5px]", on ? "bg-[rgba(255,255,255,0.09)] text-frost" : "text-mist", FOCUS)}
             data-index={i}
           >
-            {o.label}
+            {tr(o.label)}
           </button>
         );
       })}

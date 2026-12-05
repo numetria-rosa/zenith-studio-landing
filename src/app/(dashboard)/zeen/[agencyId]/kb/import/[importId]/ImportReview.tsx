@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Card, Field, GlassButton, Input, MoneyInput, MonoLabel, PageHeader, Pill, PrimaryButton, Textarea, ZIcon, cx, type ZIconName } from "@/components/zeen";
 import { addImportRowAction, discardImportAction, finishImportAction, fixImportRowAction, openImportRowInEditorAction, retryImportRowAction, toggleImportRowAction } from "../../importActions";
+import { useT } from "@/components/wa/i18n";
 
 export type ReviewRow = { id: string; rowNumber: number; kind: "trip" | "package" | "faq" | "info"; title: string; summary: string; issues: string[]; include: boolean; added: boolean; /** Added as a draft only because it couldn't be indexed yet. */ waiting: boolean; raw: Record<string, string>; edit: { name: string; nights: string; price: string; answer: string } };
 
@@ -20,6 +21,7 @@ const waitingText = (n: number) => `${n} ${n === 1 ? "item is" : "items are"} sa
 const status = (issues: string[]) => (issues.length === 0 ? { text: "Looks good", color: "#3DDC97" } : issues[0] === "Duplicate" ? { text: "Duplicate", color: "#7D8392" } : { text: issues[0]!, color: "#FFD27A" });
 
 export function ImportReview({ agencyId, importId, filename, rows: initial, symbol, skipped, ignored }: { agencyId: string; importId: string; filename: string; rows: ReviewRow[]; symbol: string; skipped: { rowNumber: number; reason: string }[]; ignored: string[] }) {
+  const t = useT();
   const router = useRouter();
   const [rows, setRows] = useState(initial);
   const [selId, setSelId] = useState(rows.find((r) => r.issues.length && r.issues[0] !== "Duplicate")?.id ?? rows[0]?.id ?? null);
@@ -94,22 +96,22 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
   const shown = all ? rows : rows.slice(0, SHOWN);
   return (
     <div>
-      <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-2 text-[13.5px] text-dim">
-        <Link href={`/zeen/${agencyId}/kb`} className="text-mist no-underline">Knowledge base</Link>
+      <nav aria-label={t("Breadcrumb")} className="mb-3 flex items-center gap-2 text-[13.5px] text-dim">
+        <Link href={`/zeen/${agencyId}/kb`} className="text-mist no-underline">{t("Knowledge base")}</Link>
         <span>/</span>
-        <Link href={`/zeen/${agencyId}/kb?tab=import`} className="text-mist no-underline">Import</Link>
+        <Link href={`/zeen/${agencyId}/kb?tab=import`} className="text-mist no-underline">{t("Import")}</Link>
         <span>/</span>
-        <span className="text-frost">Review</span>
+        <span className="text-frost">{t("Review")}</span>
       </nav>
       <PageHeader
-        title="Review your import"
-        subtitle={<>We read <b className="font-mono text-frost">{filename}</b> and found {rows.length} item{rows.length === 1 ? "" : "s"}{skipped.length ? ` (${skipped.length} row${skipped.length === 1 ? "" : "s"} skipped)` : ""}. Check them, then add them to your knowledge base.</>}
+        title={t("Review your import")}
+        subtitle={<>{t("We read")} <b className="font-mono text-frost">{filename}</b> {t("and found")} {rows.length} {t("item")}{rows.length === 1 ? "" : "s"}{skipped.length ? ` (${skipped.length} row${skipped.length === 1 ? "" : "s"} skipped)` : ""}{t(". Check them, then add them to your knowledge base.")}</>}
         actions={
           finished ? <>
-            {waiting.length > 0 && <GlassButton onClick={retry}>Try again ({waiting.length} waiting)</GlassButton>}
-            <PrimaryButton onClick={close}>Done</PrimaryButton>
-          </> : progress && rows.some((r) => r.waiting) && chosen.length === 0 ? <GlassButton disabled onClick={retry}>Publishing {progress.done} of {progress.total}...</GlassButton> : <>
-            <GlassButton disabled={progress !== null} onClick={discard}>Discard import</GlassButton>
+            {waiting.length > 0 && <GlassButton onClick={retry}>{t("Try again (")}{waiting.length} {t("waiting)")}</GlassButton>}
+            <PrimaryButton onClick={close}>{t("Done")}</PrimaryButton>
+          </> : progress && rows.some((r) => r.waiting) && chosen.length === 0 ? <GlassButton disabled onClick={retry}>{t("Publishing")} {progress.done} of {progress.total}...</GlassButton> : <>
+            <GlassButton disabled={progress !== null} onClick={discard}>{t("Discard import")}</GlassButton>
             <PrimaryButton disabled={progress !== null || chosen.length === 0} onClick={addAll}>
               <ZIcon name="check" size={16} strokeWidth={2.4} />
               {progress ? `Adding ${progress.done} of ${progress.total}...` : `Add ${chosen.length} selected`}
@@ -120,14 +122,14 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
       {error && <div role="alert" className="mb-4 rounded-[14px] border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-4 py-3 text-[14px] text-ember-text">{error}</div>}
       {(skipped.length > 0 || ignored.length > 0) && (
         <div role="status" className="mb-4 rounded-[14px] border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-4 py-3 text-[13.5px] leading-[1.6] text-soft">
-          {skipped.length > 0 && <div><b className="text-frost">Left out:</b> {skipped.slice(0, 10).map((s) => `row ${s.rowNumber} (${s.reason})`).join(", ")}{skipped.length > 10 ? ` and ${skipped.length - 10} more` : ""}.</div>}
-          {ignored.length > 0 && <div><b className="text-frost">Columns not read:</b> {ignored.slice(0, 12).join(", ")}. The template has the column names Zeen reads.</div>}
+          {skipped.length > 0 && <div><b className="text-frost">{t("Left out:")}</b> {skipped.slice(0, 10).map((s) => `row ${s.rowNumber} (${s.reason})`).join(", ")}{skipped.length > 10 ? ` and ${skipped.length - 10} more` : ""}.</div>}
+          {ignored.length > 0 && <div><b className="text-frost">{t("Columns not read:")}</b> {ignored.slice(0, 12).join(", ")}{t(". The template has the column names Zeen reads.")}</div>}
         </div>
       )}
       <div className="mb-[18px] grid grid-cols-4 gap-3">
         {([["Trips", count("trip"), "text-frost"], ["Packages", count("package"), "text-frost"], ["FAQs", count("faq"), "text-frost"], ["Need checking", needCheck, "text-amber"]] as const).map(([label, n, tone]) => (
           <Card key={label} className="rounded-[18px] px-[18px] py-4">
-            <div className="text-[13px] text-mist">{label}</div>
+            <div className="text-[13px] text-mist">{t(label)}</div>
             <div className={cx("mt-[6px] text-[26px] font-semibold", tone)}>{n}</div>
           </Card>
         ))}
@@ -135,9 +137,9 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
       <div className="grid grid-cols-[minmax(0,1fr)_400px] items-start gap-[18px]">
         <Card className="overflow-hidden">
           <div className="flex items-center gap-[10px] px-[18px] py-4">
-            <MonoLabel>Found in {filename}</MonoLabel>
+            <MonoLabel>{t("Found in")} {filename}</MonoLabel>
             <span className="flex-1" />
-            <span className="text-[13px] text-mist">{chosen.length} selected</span>
+            <span className="text-[13px] text-mist">{chosen.length} {t("selected")}</span>
           </div>
           {shown.map((r) => {
             const k = KIND[r.kind];
@@ -150,17 +152,17 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
                 <button type="button" onClick={() => setSelId(r.id)} aria-label={`Look at ${r.title}`} className="flex min-w-0 flex-1 cursor-pointer items-center gap-[14px] text-left text-frost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan">
                   <span className="inline-flex size-[34px] shrink-0 items-center justify-center rounded-xl border" style={{ background: `${k.color}1A`, borderColor: `${k.color}40`, color: k.color }}><ZIcon name={k.icon} size={16} /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2"><span className="truncate text-[15px]">{r.title}</span><Pill color="#C9CCD4">{k.label}</Pill></span>
-                    <span className="mt-[3px] block text-[12.5px] text-dim">{r.added ? "Added" : r.issues[0] === "Duplicate" ? `Already in your knowledge base · Row ${r.rowNumber}` : r.summary}</span>
+                    <span className="flex items-center gap-2"><span className="truncate text-[15px]">{r.title}</span><Pill color="#C9CCD4">{t(k.label)}</Pill></span>
+                    <span className="mt-[3px] block text-[12.5px] text-dim">{r.added ? t("Added") : r.issues[0] === "Duplicate" ? `Already in your knowledge base · Row ${r.rowNumber}` : r.summary}</span>
                   </span>
-                  <Pill color={st.color} dot>{r.added ? "Added" : st.text}</Pill>
+                  <Pill color={st.color} dot>{r.added ? t("Added") : t(st.text)}</Pill>
                 </button>
               </div>
             );
           })}
           {rows.length > SHOWN && (
             <div className="border-t border-[rgba(255,255,255,0.06)] px-[18px] py-[14px] text-[13px] text-dim">
-              Showing {shown.length} of {rows.length} · <button type="button" onClick={() => setAll(!all)} className="cursor-pointer text-cyan-text">{all ? "Show fewer" : "Show all"}</button>
+              {t("Showing")} {shown.length} of {rows.length} · <button type="button" onClick={() => setAll(!all)} className="cursor-pointer text-cyan-text">{all ? t("Show fewer") : t("Show all")}</button>
             </div>
           )}
         </Card>
@@ -171,6 +173,7 @@ export function ImportReview({ agencyId, importId, filename, rows: initial, symb
 }
 
 function RowEditor({ agencyId, importId, row, symbol, filename, onSaved }: { agencyId: string; importId: string; row: ReviewRow; symbol: string; filename: string; onSaved: (issues: string[], edit: ReviewRow["edit"]) => void }) {
+  const t = useT();
   const router = useRouter();
   const [e, setE] = useState(row.edit);
   const [busy, setBusy] = useState(false);
@@ -198,23 +201,23 @@ function RowEditor({ agencyId, importId, row, symbol, filename, onSaved }: { age
   return (
     <Card as="aside" className="sticky top-5 p-[22px]">
       <div className="flex items-center gap-[10px]">
-        <Pill color={st.color} dot>{row.added ? "Added" : st.text}</Pill>
-        <span className="text-[13px] text-dim">Draft {k.label.toLowerCase()}</span>
+        <Pill color={st.color} dot>{row.added ? t("Added") : t(st.text)}</Pill>
+        <span className="text-[13px] text-dim">{t("Draft")} {k.label.toLowerCase()}</span>
       </div>
       {row.issues.some((x) => x.startsWith("Check") || x === "Trip not found") && (
-        <div className="mt-3 rounded-xl border border-[rgba(255,210,122,0.35)] px-3 py-2 text-[13px] leading-[1.5] text-amber">{row.issues.join(" · ")}. This row will be added as a draft: fix it in the full editor, then publish it.</div>
+        <div className="mt-3 rounded-xl border border-[rgba(255,210,122,0.35)] px-3 py-2 text-[13px] leading-[1.5] text-amber">{row.issues.join(" · ")}{t(". This row will be added as a draft: fix it in the full editor, then publish it.")}</div>
       )}
-      <Field className="mt-[14px]" label={row.kind === "faq" ? "Question" : row.kind === "info" ? "Title" : `${k.label} name`}>{(id) => <Input id={id} value={e.name} onChange={(x) => setE({ ...e, name: x.target.value })} />}</Field>
+      <Field className="mt-[14px]" label={row.kind === "faq" ? t("Question") : row.kind === "info" ? t("Title") : `${t(k.label)} ${t("name")}`}>{(id) => <Input id={id} value={e.name} onChange={(x) => setE({ ...e, name: x.target.value })} />}</Field>
       {row.kind === "trip" && (
         <div className="mt-4 grid grid-cols-2 gap-[14px]">
-          <Field label="Nights">{(id) => <Input id={id} inputMode="numeric" value={e.nights} onChange={(x) => setE({ ...e, nights: x.target.value })} />}</Field>
-          <Field label="Price from pp">{(id) => <MoneyInput id={id} symbol={symbol} placeholder="Add a price" value={e.price} onChange={(x) => setE({ ...e, price: x.target.value })} />}</Field>
+          <Field label={t("Nights")}>{(id) => <Input id={id} inputMode="numeric" value={e.nights} onChange={(x) => setE({ ...e, nights: x.target.value })} />}</Field>
+          <Field label={t("Price from pp")}>{(id) => <MoneyInput id={id} symbol={symbol} placeholder={t("Add a price")} value={e.price} onChange={(x) => setE({ ...e, price: x.target.value })} />}</Field>
         </div>
       )}
-      {row.kind === "package" && <Field className="mt-4" label="Price for the whole group">{(id) => <MoneyInput id={id} symbol={symbol} placeholder="Add a price" value={e.price} onChange={(x) => setE({ ...e, price: x.target.value })} />}</Field>}
-      {textKind && <Field className="mt-4" label={row.kind === "faq" ? "Answer" : "Content"}>{(id) => <Textarea id={id} rows={4} value={e.answer} onChange={(x) => setE({ ...e, answer: x.target.value })} />}</Field>}
+      {row.kind === "package" && <Field className="mt-4" label={t("Price for the whole group")}>{(id) => <MoneyInput id={id} symbol={symbol} placeholder={t("Add a price")} value={e.price} onChange={(x) => setE({ ...e, price: x.target.value })} />}</Field>}
+      {textKind && <Field className="mt-4" label={row.kind === "faq" ? t("Answer") : t("Content")}>{(id) => <Textarea id={id} rows={4} value={e.answer} onChange={(x) => setE({ ...e, answer: x.target.value })} />}</Field>}
       <div className="mt-[14px]">
-        <div className="mb-2 text-[13.5px] text-soft">From your spreadsheet</div>
+        <div className="mb-2 text-[13.5px] text-soft">{t("From your spreadsheet")}</div>
         <div className="mt-[-1px] overflow-hidden rounded-[14px] border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.025)]">
           {Object.entries(row.raw).map(([c, v]) => (
             <div key={c} className="flex justify-between gap-[10px] border-t border-[rgba(255,255,255,0.06)] px-3 py-2 text-[13px] first:border-t-0">
@@ -223,15 +226,15 @@ function RowEditor({ agencyId, importId, row, symbol, filename, onSaved }: { age
             </div>
           ))}
           {row.issues.includes("Needs a price") && (
-            <div className="flex justify-between gap-[10px] border-t border-[rgba(255,255,255,0.06)] px-3 py-2 text-[13px]"><span className="font-mono text-dim">price</span><span className="text-amber">empty</span></div>
+            <div className="flex justify-between gap-[10px] border-t border-[rgba(255,255,255,0.06)] px-3 py-2 text-[13px]"><span className="font-mono text-dim">{t("price")}</span><span className="text-amber">{t("empty")}</span></div>
           )}
         </div>
-        <div className="mt-2 text-[13px] leading-[1.5] text-dim">Row {row.rowNumber} · {filename}</div>
+        <div className="mt-2 text-[13px] leading-[1.5] text-dim">{t("Row")} {row.rowNumber} · {filename}</div>
       </div>
       {error && <div role="alert" className="mt-3 text-[13px] text-ember-text">{error}</div>}
       <div className="mt-4 flex gap-2">
-        <GlassButton className="flex-1" disabled={busy || row.added} onClick={openFull}>Open full editor</GlassButton>
-        <PrimaryButton className="flex-1" disabled={busy || row.added} onClick={save}>{busy ? "Saving..." : "Save"}</PrimaryButton>
+        <GlassButton className="flex-1" disabled={busy || row.added} onClick={openFull}>{t("Open full editor")}</GlassButton>
+        <PrimaryButton className="flex-1" disabled={busy || row.added} onClick={save}>{busy ? t("Saving...") : t("Save")}</PrimaryButton>
       </div>
     </Card>
   );

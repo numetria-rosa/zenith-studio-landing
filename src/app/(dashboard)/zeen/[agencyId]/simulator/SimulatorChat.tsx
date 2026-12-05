@@ -7,6 +7,7 @@ import { WithPrices } from "@/components/zeen/WithPrices";
 import type { LeadFields } from "@/lib/whatsapp-umrah/agent/types";
 import { MAX_SIM_MESSAGE } from "@/lib/zeen/simulator";
 import { simulateAction, type SimReply } from "./actions";
+import { useT } from "@/components/wa/i18n";
 
 type Answer = Extract<SimReply, { ok: true }>;
 export type SimEntry = { who: "customer"; text: string } | ({ who: "ai" } & Pick<Answer, "text" | "seconds" | "sources" | "teamReason" | "handedOver" | "addedToUnanswered">);
@@ -15,6 +16,7 @@ const LINE = "mt-[6px] flex items-start justify-end gap-[6px] text-right font-mo
 
 /** What the reply was built from, and whether a person would be brought in. */
 function Footnote({ e }: { e: Extract<SimEntry, { who: "ai" }> }) {
+  const t = useT();
   return (
     <>
       <div className={LINE}>
@@ -23,18 +25,18 @@ function Footnote({ e }: { e: Extract<SimEntry, { who: "ai" }> }) {
           {e.sources.length > 0 ? (
             `Answered from Knowledge base › ${e.sources.map((s) => s.title).join(" · ")}`
           ) : e.addedToUnanswered ? (
-            <>Answered from <span className="text-amber">nothing yet · added to Unanswered</span></>
+            <>{t("Answered from")} <span className="text-amber">{t("nothing yet · added to Unanswered")}</span></>
           ) : e.handedOver ? (
-            "Not answered from the knowledge base"
+            t("Not answered from the knowledge base")
           ) : (
-            "No knowledge base item was used for this reply"
+            t("No knowledge base item was used for this reply")
           )}
         </span>
       </div>
       {e.teamReason && (
         <div className={LINE}>
           <ZIcon name="userCheck" size={12} className="mt-[2px] shrink-0 text-amber" />
-          <span><span className="text-amber">Your team would be brought in:</span> {e.teamReason}</span>
+          <span><span className="text-amber">{t("Your team would be brought in:")}</span> {e.teamReason}</span>
         </div>
       )}
     </>
@@ -42,6 +44,7 @@ function Footnote({ e }: { e: Extract<SimEntry, { who: "ai" }> }) {
 }
 
 export function SimulatorChat({ agencyId, agencyName, questions, rail, initial = [] }: { agencyId: string; agencyName: string; questions: string[]; rail: ReactNode; initial?: SimEntry[] }) {
+  const t = useT();
   const [entries, setEntries] = useState<SimEntry[]>(initial);
   const [known, setKnown] = useState<LeadFields>({});
   const [text, setText] = useState("");
@@ -83,26 +86,26 @@ export function SimulatorChat({ agencyId, agencyName, questions, rail, initial =
 
   return (
     <div>
-      <PageHeader title="Simulator" subtitle="Chat with Zeen like a customer would. Nothing here reaches WhatsApp or counts toward your replies." actions={<GlassButton onClick={reset}><ZIcon name="reset" size={16} />Reset chat</GlassButton>} />
+      <PageHeader title={t("Simulator")} subtitle={t("Chat with Zeen like a customer would. Nothing here reaches WhatsApp or counts toward your replies.")} actions={<GlassButton onClick={reset}><ZIcon name="reset" size={16} />{t("Reset chat")}</GlassButton>} />
       <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-[18px]">
         <Card className="flex h-[760px] flex-col overflow-hidden">
           <div className="flex items-center gap-3 border-b border-[rgba(255,255,255,0.07)] px-5 py-[15px]">
             <Avatar size={38} className="bg-mint text-[15px]">Z</Avatar>
             <div className="min-w-0 flex-1">
-              <div className="text-[15px] font-semibold">Zeen</div>
-              <div className="truncate text-[12.5px] text-dim">{agencyName} · test mode</div>
+              <div className="text-[15px] font-semibold">{t("Zeen")}</div>
+              <div className="truncate text-[12.5px] text-dim">{agencyName} {t("· test mode")}</div>
             </div>
-            <Pill color="#C7B0FF" dot>Not sent to WhatsApp</Pill>
+            <Pill color="#C7B0FF" dot>{t("Not sent to WhatsApp")}</Pill>
           </div>
 
           <div ref={scroller} aria-live="polite" className="flex min-h-0 flex-1 flex-col gap-[14px] overflow-y-auto p-[22px]">
-            {entries.length === 0 && !pending && <div className="m-auto text-center text-[14px] text-dim">Type a message below, or pick a test question.</div>}
+            {entries.length === 0 && !pending && <div className="m-auto text-center text-[14px] text-dim">{t("Type a message below, or pick a test question.")}</div>}
             {entries.map((e, i) =>
               e.who === "customer" ? (
                 <div key={i} className="flex">
                   <div dir={isRtl(e.text) ? "rtl" : "ltr"} className="max-w-[70%] whitespace-pre-wrap break-words rounded-[18px_18px_18px_6px] border border-[rgba(255,255,255,0.07)] bg-[#161821] px-4 py-3 text-[15px] leading-[1.5]">
                     {e.text}
-                    <div dir="ltr" className="mt-[6px] font-mono text-[11px] text-dim">You, as a customer</div>
+                    <div dir="ltr" className="mt-[6px] font-mono text-[11px] text-dim">{t("You, as a customer")}</div>
                   </div>
                 </div>
               ) : (
@@ -110,28 +113,28 @@ export function SimulatorChat({ agencyId, agencyName, questions, rail, initial =
                   <div className="max-w-[70%]">
                     <div dir={isRtl(e.text) ? "rtl" : "ltr"} className="whitespace-pre-wrap break-words rounded-[18px_18px_6px_18px] border border-[rgba(61,220,151,0.30)] bg-[rgba(61,220,151,0.10)] px-4 py-3 text-[15px] leading-[1.5]">
                       <WithPrices text={e.text} />
-                      <div dir="ltr" className="mt-[6px] font-mono text-[11px] text-mint-text">Zeen · AI · {e.seconds.toFixed(1)}s</div>
+                      <div dir="ltr" className="mt-[6px] font-mono text-[11px] text-mint-text">{t("Zeen · AI ·")} {e.seconds.toFixed(1)}s</div>
                     </div>
                     <Footnote e={e} />
                   </div>
                 </div>
               ),
             )}
-            {pending && <div className="flex justify-end"><div className="rounded-[18px_18px_6px_18px] border border-[rgba(61,220,151,0.30)] bg-[rgba(61,220,151,0.10)] px-4 py-3 text-[15px] text-dim">Zeen is typing…</div></div>}
+            {pending && <div className="flex justify-end"><div className="rounded-[18px_18px_6px_18px] border border-[rgba(61,220,151,0.30)] bg-[rgba(61,220,151,0.10)] px-4 py-3 text-[15px] text-dim">{t("Zeen is typing…")}</div></div>}
             {error && <div role="alert" className="text-center text-[13.5px] text-ember-text">{error}</div>}
           </div>
 
           {questions.length > 0 && (
             <div className="px-5">
-              <MonoLabel className="mb-2 text-[10.5px]!">Try a test question</MonoLabel>
+              <MonoLabel className="mb-2 text-[10.5px]!">{t("Try a test question")}</MonoLabel>
               <div className="flex flex-wrap gap-2">
                 {questions.map((q) => <GlassButton key={q} disabled={pending} onClick={() => send(q)} className="h-[34px]! max-w-full text-[13px]!"><span className="truncate">{q}</span></GlassButton>)}
               </div>
             </div>
           )}
           <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-[10px] px-5 pb-[18px] pt-[14px]">
-            <Input aria-label="Test message" autoComplete="off" maxLength={MAX_SIM_MESSAGE} placeholder="Ask about any trip…" value={text} onChange={(e) => setText(e.target.value)} className="h-[50px]! rounded-full! px-5!" />
-            <PrimaryButton type="submit" aria-label="Send" disabled={pending} className="size-[50px]! shrink-0 p-0!"><ZIcon name="send" size={19} strokeWidth={2} /></PrimaryButton>
+            <Input aria-label={t("Test message")} autoComplete="off" maxLength={MAX_SIM_MESSAGE} placeholder={t("Ask about any trip…")} value={text} onChange={(e) => setText(e.target.value)} className="h-[50px]! rounded-full! px-5!" />
+            <PrimaryButton type="submit" aria-label={t("Send")} disabled={pending} className="size-[50px]! shrink-0 p-0!"><ZIcon name="send" size={19} strokeWidth={2} /></PrimaryButton>
           </form>
         </Card>
         <div className="flex min-w-0 flex-col gap-4">{rail}</div>

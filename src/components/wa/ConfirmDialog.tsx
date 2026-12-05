@@ -44,6 +44,7 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, onCon
 
 /** Confirm dialog wired to a server action: runs it on confirm and closes when it finishes. */
 export function ConfirmAction({ action, trigger, title, description, confirmLabel }: { action: () => Promise<void>; trigger: ReactNode; title: string; description: string; confirmLabel: string }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   return (
@@ -53,7 +54,7 @@ export function ConfirmAction({ action, trigger, title, description, confirmLabe
       trigger={trigger}
       title={title}
       description={description}
-      confirmLabel={pending ? "Working..." : confirmLabel}
+      confirmLabel={pending ? t("Working...") : confirmLabel}
       pending={pending}
       onConfirm={() =>
         start(async () => {

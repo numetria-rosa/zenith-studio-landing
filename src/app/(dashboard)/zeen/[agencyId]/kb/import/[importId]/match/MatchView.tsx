@@ -7,12 +7,14 @@ import { Card, GlassButton, MonoLabel, PageHeader, PrimaryButton, Select, ZIcon,
 import { FIELDS, KIND_LABELS, mappingProblem, matchByName, type Mapping, type Suggestion } from "@/lib/zeen/kb/smart-import";
 import type { ImportKind } from "@/lib/zeen/kb/import";
 import { confirmSmartImportAction, discardImportAction } from "../../../importActions";
+import { useT } from "@/components/wa/i18n";
 
 const SKIP = "skip";
 const GRID = "grid grid-cols-[minmax(0,1fr)_20px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 px-[18px]";
 
 /** Smart import's one extra step: the owner approves which column fills which field, before any value is read. */
 export function MatchView({ agencyId, importId, filename, columns, header, samples, dayColumns, rowsAbove, mixed, rowCount, suggestion, ai }: { agencyId: string; importId: string; filename: string; columns: string[]; header: string[]; samples: string[]; dayColumns: boolean[]; rowsAbove: number; mixed: boolean; rowCount: number; suggestion: Suggestion; ai: boolean }) {
+  const t = useT();
   const router = useRouter();
   const [kind, setKind] = useState<ImportKind>(suggestion.kind);
   const [mapping, setMapping] = useState<Mapping>(suggestion.mapping);
@@ -56,20 +58,20 @@ export function MatchView({ agencyId, importId, filename, columns, header, sampl
 
   return (
     <div>
-      <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-2 text-[13.5px] text-dim">
-        <Link href={`/zeen/${agencyId}/kb`} className="text-mist no-underline">Knowledge base</Link>
+      <nav aria-label={t("Breadcrumb")} className="mb-3 flex items-center gap-2 text-[13.5px] text-dim">
+        <Link href={`/zeen/${agencyId}/kb`} className="text-mist no-underline">{t("Knowledge base")}</Link>
         <span>/</span>
-        <Link href={`/zeen/${agencyId}/kb?tab=import`} className="text-mist no-underline">Import</Link>
+        <Link href={`/zeen/${agencyId}/kb?tab=import`} className="text-mist no-underline">{t("Import")}</Link>
         <span>/</span>
-        <span className="text-frost">Check the matches</span>
+        <span className="text-frost">{t("Check the matches")}</span>
       </nav>
       <PageHeader
-        title="Check the matches"
-        subtitle={<><b className="font-mono text-frost">{filename}</b> has {rowCount} row{rowCount === 1 ? "" : "s"}. {ai ? "AI suggested these matches. Check each one, especially prices." : "AI couldn't suggest matches this time. Columns with the template's names are matched; choose the rest."}</>}
+        title={t("Check the matches")}
+        subtitle={<><b className="font-mono text-frost">{filename}</b> {t("has")} {rowCount} {t("row")}{rowCount === 1 ? "" : "s"}. {ai ? t("AI suggested these matches. Check each one, especially prices.") : t("AI couldn't suggest matches this time. Columns with the template's names are matched; choose the rest.")}</>}
         actions={
           <>
-            <GlassButton disabled={busy} onClick={cancel}>Cancel</GlassButton>
-            <PrimaryButton disabled={busy} onClick={next}>{busy ? "Reading your file..." : "Continue to review"}</PrimaryButton>
+            <GlassButton disabled={busy} onClick={cancel}>{t("Cancel")}</GlassButton>
+            <PrimaryButton disabled={busy} onClick={next}>{busy ? t("Reading your file...") : t("Continue to review")}</PrimaryButton>
           </>
         }
       />
@@ -80,27 +82,27 @@ export function MatchView({ agencyId, importId, filename, columns, header, sampl
         </div>
       )}
       <div className="mb-4 flex items-center gap-3">
-        <span className="text-[13.5px] text-soft">This file lists</span>
-        <Select aria-label="What this file lists" className="w-[220px]!" value={kind} onChange={changeKind} options={(Object.keys(KIND_LABELS) as ImportKind[]).map((k) => ({ value: k, label: KIND_LABELS[k] }))} />
-        <span className="text-[13px] text-dim">{matched} of {columns.length} columns matched</span>
+        <span className="text-[13.5px] text-soft">{t("This file lists")}</span>
+        <Select aria-label={t("What this file lists")} className="w-[220px]!" value={kind} onChange={changeKind} options={(Object.keys(KIND_LABELS) as ImportKind[]).map((k) => ({ value: k, label: KIND_LABELS[k] }))} />
+        <span className="text-[13px] text-dim">{matched} of {columns.length} {t("columns matched")}</span>
       </div>
       <Card className="overflow-hidden">
         <div className={cx(GRID, "py-3")}>
-          <MonoLabel>Your column</MonoLabel>
+          <MonoLabel>{t("Your column")}</MonoLabel>
           <span />
-          <MonoLabel>Zeen field</MonoLabel>
-          <MonoLabel>From row {rowsAbove + 2}</MonoLabel>
+          <MonoLabel>{t("Zeen field")}</MonoLabel>
+          <MonoLabel>{t("From row")} {rowsAbove + 2}</MonoLabel>
         </div>
         {columns.map((name, i) => (
           <div key={i} className={cx(GRID, "border-t border-[rgba(255,255,255,0.06)] py-[10px] text-[14px]")}>
             <span className="truncate" title={name}>{name}</span>
             <ZIcon name="arrow" size={14} className="text-dim" />
             <Select aria-label={`Zeen field for ${name}`} className={cx(!mapping[i] && "border-[rgba(255,210,122,0.4)]! text-amber")} value={mapping[i] ?? SKIP} onChange={(v) => choose(i, v)} options={[{ value: SKIP, label: "Not imported" }, ...FIELDS[kind].map((f) => ({ value: f.key, label: f.label }))]} />
-            <span className="truncate text-soft" title={samples[i]}>{samples[i] || "(empty)"}</span>
+            <span className="truncate text-soft" title={samples[i]}>{samples[i] || t("(empty)")}</span>
           </div>
         ))}
       </Card>
-      <p className="mt-3 text-[13px] text-dim">Next you check every row, as with the template. Nothing is used by Zeen until you add it.</p>
+      <p className="mt-3 text-[13px] text-dim">{t("Next you check every row, as with the template. Nothing is used by Zeen until you add it.")}</p>
     </div>
   );
 }

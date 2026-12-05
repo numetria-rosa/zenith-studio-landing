@@ -4,9 +4,11 @@ import { useRouter } from "next/navigation";
 import { TabPanel, Tabs, ZIcon, useTabsId, type TabDef } from "@/components/zeen";
 import type { ReactNode } from "react";
 import type { KbTab } from "@/lib/zeen/kb/tabs";
+import { useT } from "@/components/wa/i18n";
 
 /** The six Knowledge base tabs. The chosen tab is in the address (?tab=), so a link or a refresh lands on the same tab. */
 export function KbTabs({ agencyId, tab, counts, children }: { agencyId: string; tab: KbTab; counts: { trips: number; packages: number; faqs: number; info: number; unanswered: number }; children: ReactNode }) {
+  const t = useT();
   const router = useRouter();
   const idBase = useTabsId();
   const icon = (n: Parameters<typeof ZIcon>[0]["name"]) => <ZIcon name={n} size={15} />;
@@ -20,7 +22,7 @@ export function KbTabs({ agencyId, tab, counts, children }: { agencyId: string; 
   ];
   return (
     <>
-      <Tabs idBase={idBase} aria-label="Knowledge base" tabs={tabs} value={tab} onChange={(id) => router.replace(`/zeen/${agencyId}/kb?tab=${id}`, { scroll: false })} className="mb-5" />
+      <Tabs idBase={idBase} aria-label={t("Knowledge base")} tabs={tabs} value={tab} onChange={(id) => router.replace(`/zeen/${agencyId}/kb?tab=${id}`, { scroll: false })} className="mb-5" />
       <TabPanel idBase={idBase} id={tab}>
         {children}
       </TabPanel>

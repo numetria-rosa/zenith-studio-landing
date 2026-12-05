@@ -18,6 +18,7 @@ import { ImportTab, type ImportHistoryRow } from "./ImportTab";
 import { InfoTab, type InfoCard } from "./InfoTab";
 import { UnansweredTab, type UnansweredRow } from "./UnansweredTab";
 import { TripsTab, type TripCardData } from "./TripsTab";
+import { getT } from "@/lib/whatsapp-umrah/ui-lang-server";
 
 export const metadata = { title: "Knowledge base" };
 
@@ -32,6 +33,7 @@ const ADD: Record<KbTab, { label: string; path: string }> = {
 };
 
 export default async function KnowledgeBasePage({ params, searchParams }: { params: Promise<{ agencyId: string }>; searchParams: Promise<{ tab?: string }> }) {
+  const tl = await getT();
   const { agencyId } = await params;
   await requireTravelPage(agencyId);
   const { tab: raw } = await searchParams;
@@ -42,13 +44,13 @@ export default async function KnowledgeBasePage({ params, searchParams }: { para
   return (
     <>
       <PageHeader
-        title="Knowledge base"
-        subtitle="Everything Zeen knows. She only answers from what's here, so keep it up to date."
+        title={tl("Knowledge base")}
+        subtitle={tl("Everything Zeen knows. She only answers from what's here, so keep it up to date.")}
         actions={
           <>
             <GlassButton href={`/zeen/${agencyId}/kb?tab=import`}>
               <ZIcon name="upload" size={16} className="text-soft" />
-              Import
+              {tl("Import")}
             </GlassButton>
             <PrimaryButton href={`/zeen/${agencyId}/${add.path}`}>
               <ZIcon name="plus" size={16} strokeWidth={2} />

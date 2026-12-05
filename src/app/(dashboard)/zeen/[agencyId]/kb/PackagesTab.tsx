@@ -9,6 +9,7 @@ import { formatMoney, parseMoney, symbolFor, type Currency } from "@/lib/zeen/kb
 import { GROUPS, GROUP_COLOR, includedLabels, packagePreview, perPayingPerson, travellers, whoShort, type Group, type PackageFields } from "@/lib/zeen/kb/package";
 import { nightsLabel, type TripFields } from "@/lib/zeen/kb/trip";
 import { savePackageAction } from "./actions";
+import { useT } from "@/components/wa/i18n";
 
 export type PackageCardData = { id: string; status: "DRAFT" | "LIVE"; fields: PackageFields; trip: { id: string; title: string; fields: TripFields } | null };
 export type TripChoice = { id: string; title: string; fields: TripFields };
@@ -17,6 +18,7 @@ const GROUP_FALLBACK_TYPE: Record<Group, string> = { Couple: "Honeymoon", Family
 
 /** The Packages tab: the package cards, and on the right a quick editor for the one you pick (the full six-step form is "New package" / opening a card's Full form). */
 export function PackagesTab({ agencyId, currency, packages, trips }: { agencyId: string; currency: Currency; packages: PackageCardData[]; trips: TripChoice[] }) {
+  const tl = useT();
   const [selId, setSelId] = useState(packages[0]?.id ?? null);
   const sel = packages.find((x) => x.id === selId) ?? null;
   const money = (n: number | null) => (n === null ? "" : formatMoney(n, currency));
@@ -26,7 +28,7 @@ export function PackagesTab({ agencyId, currency, packages, trips }: { agencyId:
       <div className="mb-4 flex items-center gap-3 rounded-2xl border border-[rgba(92,200,255,0.22)] bg-[rgba(92,200,255,0.06)] px-[18px] py-[14px] text-[14px] text-soft">
         <ZIcon name="info" size={18} className="shrink-0 text-cyan" />
         <span>
-          <b className="text-frost">Packages</b> are ready-made bundles with <b className="text-frost">one price for the whole group</b>. When a customer says &ldquo;2 adults and 2 kids&rdquo;, Zeen quotes the matching package first.
+          <b className="text-frost">{tl("Packages")}</b> {tl("are ready-made bundles with")} <b className="text-frost">{tl("one price for the whole group")}</b>{tl(". When a customer says “2 adults and 2 kids”, Zeen quotes the matching package first.")}
         </span>
       </div>
       <div className={cx("grid items-start gap-[18px]", sel ? "grid-cols-[minmax(0,1fr)_380px]" : "grid-cols-1")}>
@@ -42,26 +44,26 @@ export function PackagesTab({ agencyId, currency, packages, trips }: { agencyId:
                   <div className="absolute inset-0" style={{ backgroundImage: COVER_DOTS, backgroundSize: "14px 14px" }} />
                   <div className="relative flex items-center justify-between">
                     <Pill color={GROUP_COLOR[f.group]}>{f.group}</Pill>
-                    {pk.status === "LIVE" ? <Pill color="#3DDC97" dot>Live</Pill> : <Pill color="#7D8392" dot>Draft</Pill>}
+                    {pk.status === "LIVE" ? <Pill color="#3DDC97" dot>{tl("Live")}</Pill> : <Pill color="#7D8392" dot>{tl("Draft")}</Pill>}
                   </div>
                 </div>
                 <div className="px-4 pb-4 pt-[14px]">
                   <div className="text-[16px] font-semibold">{f.name}</div>
-                  <div className="mt-[3px] text-[12.5px] text-dim">{pk.trip ? `${pk.trip.title}${pk.trip.fields.nights ? ` · ${nightsLabel(pk.trip.fields.nights)}` : ""}` : "Custom package"}</div>
+                  <div className="mt-[3px] text-[12.5px] text-dim">{pk.trip ? `${pk.trip.title}${pk.trip.fields.nights ? ` · ${nightsLabel(pk.trip.fields.nights)}` : ""}` : tl("Custom package")}</div>
                   <div className="mt-[10px] flex items-baseline gap-2">
-                    <span className="text-[24px] font-semibold tracking-[-0.02em] text-mint-text">{f.total === null ? "No price yet" : money(f.total)}</span>
-                    {f.total !== null && <span className="text-[12.5px] text-mist">total</span>}
+                    <span className="text-[24px] font-semibold tracking-[-0.02em] text-mint-text">{f.total === null ? tl("No price yet") : money(f.total)}</span>
+                    {f.total !== null && <span className="text-[12.5px] text-mist">{tl("total")}</span>}
                   </div>
                   <div className="mt-[2px] font-mono text-[11.5px] text-dim">{whoShort(f)}{per !== null ? ` · ≈ ${money(per)} per person` : ""}</div>
-                  <div className="mt-[10px] border-t border-[rgba(255,255,255,0.06)] pt-[10px] text-[12.5px] text-soft">{includedLabels(f).join(" · ") || "Nothing included yet"}</div>
+                  <div className="mt-[10px] border-t border-[rgba(255,255,255,0.06)] pt-[10px] text-[12.5px] text-soft">{includedLabels(f).join(" · ") || tl("Nothing included yet")}</div>
                 </div>
               </button>
             );
           })}
           <Link href={`/zeen/${agencyId}/kb/packages/new`} className="flex min-h-[250px] flex-col items-center justify-center gap-[10px] rounded-[22px] border border-dashed border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.015)] text-[15px] text-soft no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan">
             <span className="inline-flex size-11 items-center justify-center rounded-[22px] border border-[rgba(61,220,151,0.4)] bg-[rgba(61,220,151,0.10)] text-mint-text"><ZIcon name="plus" size={20} /></span>
-            New package
-            <span className="text-[12.5px] text-dim">Couples, families, friends, groups</span>
+            {tl("New package")}
+            <span className="text-[12.5px] text-dim">{tl("Couples, families, friends, groups")}</span>
           </Link>
         </div>
         {sel && <QuickEdit key={sel.id} agencyId={agencyId} currency={currency} pkg={sel} trips={trips} />}
@@ -72,6 +74,7 @@ export function PackagesTab({ agencyId, currency, packages, trips }: { agencyId:
 
 /** The right-hand editor for the picked package: the things that change most often. Everything else stays as saved. */
 function QuickEdit({ agencyId, currency, pkg, trips }: { agencyId: string; currency: Currency; pkg: PackageCardData; trips: TripChoice[] }) {
+  const tl = useT();
   const router = useRouter();
   const [f, setF] = useState<PackageFields>(pkg.fields);
   const [busy, setBusy] = useState<"draft" | "publish" | null>(null);
@@ -103,14 +106,14 @@ function QuickEdit({ agencyId, currency, pkg, trips }: { agencyId: string; curre
   return (
     <Card as="aside" className="sticky top-5 p-[22px]">
       <div className="flex items-center justify-between">
-        <MonoLabel>Edit package</MonoLabel>
-        <Pill color="#3DDC97">Group price</Pill>
+        <MonoLabel>{tl("Edit package")}</MonoLabel>
+        <Pill color="#3DDC97">{tl("Group price")}</Pill>
       </div>
-      <Field className="mt-4" label="Package name">{(id) => <Input id={id} value={f.name} onChange={(e) => upd({ name: e.target.value })} />}</Field>
-      <Field className="mt-[14px]" label="Based on trip">
+      <Field className="mt-4" label={tl("Package name")}>{(id) => <Input id={id} value={f.name} onChange={(e) => upd({ name: e.target.value })} />}</Field>
+      <Field className="mt-[14px]" label={tl("Based on trip")}>
         {(id) => <Select id={id} value={f.tripRef ?? ""} onChange={(v) => upd({ tripRef: v || null })} options={[{ value: "", label: "Custom package (no trip)" }, ...trips.map((t) => ({ value: t.id, label: `${t.title}${t.fields.nights ? ` · ${nightsLabel(t.fields.nights)}` : ""}` }))]} />}
       </Field>
-      <div className="mt-[14px] text-[13.5px] text-soft" id={`qe-group-${pkg.id}`}>Who it&apos;s for</div>
+      <div className="mt-[14px] text-[13.5px] text-soft" id={`qe-group-${pkg.id}`}>{tl("Who it’s for")}</div>
       <div role="radiogroup" aria-labelledby={`qe-group-${pkg.id}`} className="mt-2 flex gap-[6px]">
         {GROUPS.map((g) => {
           const on = f.group === g;
@@ -132,7 +135,7 @@ function QuickEdit({ agencyId, currency, pkg, trips }: { agencyId: string; curre
           </div>
         ))}
       </div>
-      <Field className="mt-[14px]" label="Price for the whole group">
+      <Field className="mt-[14px]" label={tl("Price for the whole group")}>
         {(id) => (
           <ParsedInput value={f.total} format={(v) => (v === null ? "" : String(v))} parse={parseMoney} onValue={(total) => upd({ total })}>
             {(x) => <MoneyInput id={id} symbol={symbolFor(currency)} size="lg" className="h-[54px]! text-[22px]!" {...x} />}
@@ -140,10 +143,10 @@ function QuickEdit({ agencyId, currency, pkg, trips }: { agencyId: string; curre
         )}
       </Field>
       <div className="mt-2 flex justify-between text-[13px] text-mist">
-        <span>{n} traveller{n === 1 ? "" : "s"}</span>
-        <span>≈ <b className="text-frost">{per === null ? "–" : formatMoney(per, currency)}</b> per paying person</span>
+        <span>{n} {tl("traveller")}{n === 1 ? "" : "s"}</span>
+        <span>≈ <b className="text-frost">{per === null ? "–" : formatMoney(per, currency)}</b> {tl("per paying person")}</span>
       </div>
-      <div className="mt-[14px] text-[13.5px] text-soft">Included in this package</div>
+      <div className="mt-[14px] text-[13.5px] text-soft">{tl("Included in this package")}</div>
       <div className="mt-2 flex flex-wrap gap-[6px]">
         {f.included.filter((x) => x.on).map((x) => (
           <button key={x.label} type="button" aria-label={`Remove ${x.label}`} onClick={() => upd({ included: f.included.map((y) => (y.label === x.label ? { ...y, on: false } : y)) })} className="box-content inline-flex h-[30px] cursor-pointer items-center gap-[6px] rounded-full border border-[rgba(61,220,151,0.4)] bg-[rgba(61,220,151,0.10)] px-[10px] text-[13px] text-mint-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan">
@@ -152,9 +155,9 @@ function QuickEdit({ agencyId, currency, pkg, trips }: { agencyId: string; curre
           </button>
         ))}
         {adding ? (
-          <Input autoFocus aria-label="Add an item" value={custom} onChange={(e) => setCustom(e.target.value)} onBlur={addCustom} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } if (e.key === "Escape") { setCustom(""); setAdding(false); } }} className="h-[30px]! w-[150px] rounded-full! px-[10px]! text-[13px]!" />
+          <Input autoFocus aria-label={tl("Add an item")} value={custom} onChange={(e) => setCustom(e.target.value)} onBlur={addCustom} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } if (e.key === "Escape") { setCustom(""); setAdding(false); } }} className="h-[30px]! w-[150px] rounded-full! px-[10px]! text-[13px]!" />
         ) : (
-          <AddChip size="sm" onClick={() => setAdding(true)}>+ Add</AddChip>
+          <AddChip size="sm" onClick={() => setAdding(true)}>{tl("+ Add")}</AddChip>
         )}
       </div>
       {f.included.some((x) => !x.on) && (
@@ -166,21 +169,21 @@ function QuickEdit({ agencyId, currency, pkg, trips }: { agencyId: string; curre
           ))}
         </div>
       )}
-      <Field className="mt-[14px]" label="Available">{(id) => <Input id={id} placeholder="Apr – Oct 2027" value={f.travelWindow} onChange={(e) => upd({ travelWindow: e.target.value })} />}</Field>
+      <Field className="mt-[14px]" label={tl("Available")}>{(id) => <Input id={id} placeholder={tl("Apr – Oct 2027")} value={f.travelWindow} onChange={(e) => upd({ travelWindow: e.target.value })} />}</Field>
       <div className="mt-4 rounded-2xl border border-[rgba(255,255,255,0.07)] bg-[rgba(255,255,255,0.02)] p-[14px]">
-        <MonoLabel className="text-[10px]!">How Zeen quotes it</MonoLabel>
+        <MonoLabel className="text-[10px]!">{tl("How Zeen quotes it")}</MonoLabel>
         <div className="mt-[10px] rounded-[14px_14px_4px_14px] border border-[rgba(61,220,151,0.3)] bg-[rgba(61,220,151,0.10)] px-[13px] py-[11px] text-[13.5px] leading-[1.5]">{preview.answer}</div>
       </div>
       {error && <div role="alert" className="mt-3 rounded-xl border border-[rgba(255,155,176,0.4)] bg-[rgba(255,92,122,0.08)] px-3 py-2 text-[13px] text-ember-text">{error}</div>}
       <div className="mt-4 flex gap-2">
-        <GlassButton className="flex-1" disabled={busy !== null} onClick={() => save(false)}>{pkg.status === "LIVE" ? "Move to drafts" : "Save draft"}</GlassButton>
+        <GlassButton className="flex-1" disabled={busy !== null} onClick={() => save(false)}>{pkg.status === "LIVE" ? tl("Move to drafts") : tl("Save draft")}</GlassButton>
         <PrimaryButton className="flex-1" disabled={busy !== null} onClick={() => save(true)}>
           <ZIcon name="check" size={16} strokeWidth={2.4} />
-          {busy === "publish" ? "Saving..." : "Publish"}
+          {busy === "publish" ? tl("Saving...") : tl("Publish")}
         </PrimaryButton>
       </div>
       <Hint className="text-center">
-        <Link href={`/zeen/${agencyId}/kb/packages/${pkg.id}/edit`} className="text-cyan-text no-underline">Open the full form</Link> for dates, deposit and more.
+        <Link href={`/zeen/${agencyId}/kb/packages/${pkg.id}/edit`} className="text-cyan-text no-underline">{tl("Open the full form")}</Link> {tl("for dates, deposit and more.")}
       </Hint>
     </Card>
   );

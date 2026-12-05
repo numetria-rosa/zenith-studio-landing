@@ -19,3 +19,9 @@ export function useT(): (text: string, values?: Record<string, string | number>)
 }
 
 export const useLocale = (): string => uiLocale(useContext(LangContext));
+
+/** Translates a label that reaches a shared component as a prop: text is looked up, anything else (an icon, a number) passes through. */
+export function useTr(): <T>(x: T) => T | string {
+  const t = useT();
+  return <T,>(x: T) => (typeof x === "string" ? t(x) : x);
+}

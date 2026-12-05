@@ -26,7 +26,7 @@ export function ShellNav({ base, needsYou, unanswered }: { base: string; needsYo
   const pathname = usePathname();
   return (
     <>
-      <nav aria-label="Zeen" className="flex flex-col gap-[3px]">
+      <nav aria-label={t("Zeen")} className="flex flex-col gap-[3px]">
         {NAV.map((item) => {
           const href = `${base}${item.href}`;
           const active = item.href === "" ? pathname === base : pathname === href || pathname.startsWith(`${href}/`);

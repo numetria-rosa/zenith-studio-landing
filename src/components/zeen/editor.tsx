@@ -6,16 +6,19 @@ import { ZIcon } from "./icons";
 import { Input } from "./inputs";
 import { cx } from "./logic";
 import { MonoLabel } from "./surfaces";
+import { useT } from "@/components/wa/i18n";
+import { useTr } from "@/components/wa/i18n";
 
 /* Building blocks for the knowledge-base editors: pick chips, the editable table rows, an input that keeps what you are typing,
    and the cover-image drop zone. Sizes and colours are copied from the Add trip source. */
 
 /** A multi-choice pill (trip type, departure airport): cyan with a tick when chosen. A span with a fixed height plus a border in the design, so content-box (38px). */
 export function PickChip({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
+  const tr = useTr();
   return (
     <button type="button" aria-pressed={on} onClick={onClick} className={cx("box-content inline-flex h-9 cursor-pointer items-center gap-[7px] rounded-full border px-[14px] text-[13.5px]", on ? "border-[#5CC8FF88] bg-[#5CC8FF1A] text-frost" : "border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.03)] text-mist", FOCUS)}>
       {on && <ZIcon name="check" size={14} strokeWidth={2.4} className="text-cyan" />}
-      {label}
+      {tr(label)}
     </button>
   );
 }
@@ -33,19 +36,20 @@ export function AddChip({ children, onClick, size = "md" }: { children: ReactNod
 
 /** The header and rows of an editable table. `cols` is a full Tailwind grid-cols class (so it is in the source for the compiler). */
 export function RowTable({ cols, heads, children, addLabel, onAdd, className }: { cols: string; heads: string[]; children: ReactNode; addLabel: string; onAdd: () => void; className?: string }) {
+  const tr = useTr();
   return (
     <div className={className}>
       <div className={cx("grid items-center gap-[10px] pb-2", cols)}>
         {heads.map((h, i) => (
           <MonoLabel key={i} className="text-[10px]!">
-            {h}
+            {tr(h)}
           </MonoLabel>
         ))}
       </div>
       {children}
       <GhostButton onClick={onAdd} className="ml-[-10px] mt-2">
         <ZIcon name="plus" size={15} />
-        {addLabel}
+        {tr(addLabel)}
       </GhostButton>
     </div>
   );
@@ -96,6 +100,7 @@ async function shrink(file: File): Promise<string | null> {
 
 /** The dashed "Drop a photo or browse" zone. Shows the picture once chosen, with a way to remove it. */
 export function UploadZone({ value, onChange, label = "Cover image" }: { value: string | null; onChange: (dataUrl: string | null) => void; label?: string }) {
+  const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [over, setOver] = useState(false);
@@ -125,16 +130,16 @@ export function UploadZone({ value, onChange, label = "Cover image" }: { value: 
           <ZIcon name="upload" size={20} className="shrink-0 text-mist" />
         )}
         <span className="flex-1 text-[13.5px] text-mist">
-          Drop a photo or{" "}
+          {t("Drop a photo or")}{" "}
           <button type="button" onClick={() => input.current?.click()} className={cx("cursor-pointer text-cyan-text", FOCUS)}>
-            browse
+            {t("browse")}
           </button>
-          . Used in the dashboard only.
+          {t(". Used in the dashboard only.")}
         </span>
         {value && (
           <GhostButton onClick={() => onChange(null)}>
             <ZIcon name="x" size={14} />
-            Remove
+            {t("Remove")}
           </GhostButton>
         )}
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" aria-label={label} className="sr-only" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ""; }} />

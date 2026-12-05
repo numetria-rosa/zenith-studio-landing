@@ -15,10 +15,12 @@ import { cleanTrip } from "@/lib/zeen/kb/trip";
 import { STAGE_META, clockTime, dayKey, dayMonth } from "@/lib/zeen/leads";
 import { InboxView, type ChatItem, type Entry, type Thread } from "./InboxView";
 import type { QuoteOption } from "./Dialogs";
+import { getT } from "@/lib/whatsapp-umrah/ui-lang-server";
 
 export const metadata = { title: "Inbox" };
 
 export default async function InboxPage({ params, searchParams }: { params: Promise<{ agencyId: string }>; searchParams: Promise<{ c?: string; quote?: string }> }) {
+  const t = await getT();
   const session = await auth();
   if (!session?.user?.id) notFound();
   const meId = session.user.id;
@@ -126,7 +128,7 @@ export default async function InboxPage({ params, searchParams }: { params: Prom
 
   return (
     <div>
-      <PageHeader title="Inbox" subtitle="Every WhatsApp conversation, shared with your team. Zeen answers, you step in when it matters." />
+      <PageHeader title={t("Inbox")} subtitle={t("Every WhatsApp conversation, shared with your team. Zeen answers, you step in when it matters.")} />
       <InboxView agencyId={agencyId} agencyName={agency.name} meId={meId} isOwner={me?.role === "OWNER"} chats={list} thread={thread} team={team} currency={currency} quoteOptions={quoteOptions} paymentUrl={agency.agentSettings?.paymentLinkUrl ?? ""} openQuote={query.quote === "1" && !!thread} />
     </div>
   );

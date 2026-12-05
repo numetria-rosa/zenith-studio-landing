@@ -11,7 +11,7 @@ import { UI_TR } from "./ui-tr";
 import { UI_LANGS, UI_LANG_META, fill, langFromAcceptLanguage, translate, uiLocale } from "./ui-lang";
 
 // Every t("English text") in the dashboard code must have an entry in every dashboard language, and an entry must keep its {placeholders}.
-const DICTS = { fr: UI_FR, es: UI_ES, de: UI_DE, it: UI_IT, pt: UI_PT, ar: UI_AR, tr: UI_TR };
+const DICTS = { fr: UI_FR, es: UI_ES, de: UI_DE, it: UI_IT, pt: UI_PT, tr: UI_TR };
 const ROOTS = ["src/app/(dashboard)/whatsapp-umrah", "src/components/wa", "src/app/(dashboard)/zeen", "src/components/zeen"];
 const files: string[] = [];
 const walk = (dir: string) => {
@@ -25,7 +25,7 @@ ROOTS.forEach(walk);
 const keys = new Map<string, string>();
 for (const f of files) {
   const src = readFileSync(f, "utf8");
-  for (const m of src.matchAll(/(?<![\w.$])t\(\s*"((?:[^"\\\n]|\\.)*)"/g)) keys.set(JSON.parse(`"${m[1]}"`), f);
+  for (const m of src.matchAll(/(?<![\w.$])tl?\(\s*"((?:[^"\\\n]|\\.)*)"/g)) keys.set(JSON.parse(`"${m[1]}"`), f);
 }
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
 
@@ -41,6 +41,12 @@ describe.each(Object.entries(DICTS))("dashboard %s", (_lang, dict) => {
   it("has the same texts as the French dictionary", () => {
     expect(Object.keys(dict)).toEqual(Object.keys(UI_FR));
   });
+});
+
+// Arabic is hidden from the picker (see ui-lang.ts), so it is only held to keeping its placeholders, not to covering every new text.
+it("keeps the {placeholders} of every Arabic entry", () => {
+  const wrong = Object.entries(UI_AR).filter(([en, text]) => placeholders(en) !== placeholders(text)).map(([en]) => en);
+  expect(wrong).toEqual([]);
 });
 
 describe("dashboard language", () => {

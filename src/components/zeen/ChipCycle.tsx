@@ -3,6 +3,7 @@
 import { FOCUS } from "./buttons";
 import { ZIcon } from "./icons";
 import { cx, nextChipState, toggleChipState, type ChipState } from "./logic";
+import { useTr } from "@/components/wa/i18n";
 
 export type ChipItem = { id: string; label: string; state: ChipState };
 
@@ -23,6 +24,7 @@ const PACKAGE: Record<ChipState, string> = {
 };
 
 export function Chip({ label, state, size = "trip", onClick }: { label: string; state: ChipState; size?: "trip" | "package"; onClick?: () => void }) {
+  const tr = useTr();
   const trip = size === "trip";
   return (
     <button
@@ -34,7 +36,7 @@ export function Chip({ label, state, size = "trip", onClick }: { label: string; 
     >
       {trip && (state === "included" ? <ZIcon name="check" size={14} strokeWidth={2.4} /> : state === "excluded" ? <ZIcon name="x" size={14} strokeWidth={2.4} /> : <ZIcon name="plus" size={14} strokeWidth={2.4} />)}
       {!trip && state === "included" && <ZIcon name="check" size={13} strokeWidth={2.6} className="text-mint" />}
-      {label}
+      {tr(label)}
     </button>
   );
 }

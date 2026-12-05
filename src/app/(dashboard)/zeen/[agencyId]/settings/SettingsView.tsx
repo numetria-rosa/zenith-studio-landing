@@ -15,6 +15,7 @@ import type { ZeenBilling } from "@/lib/zeen/billing";
 import { buyRepliesAction, cancelPlanAction, saveSettingsAction, upgradePlanAction, type CheckoutResult } from "./actions";
 import { SECTIONS, Section, type SectionId } from "./parts";
 import { OccasionsSection, TeamSection, type OccasionRow, type Person } from "./TeamSections";
+import { useT } from "@/components/wa/i18n";
 
 export type SettingsProps = {
   agencyId: string;
@@ -51,6 +52,7 @@ function SwitchRow({ label, title, note, checked, onChange, locked, children }: 
 }
 
 export function SettingsView(p: SettingsProps) {
+  const t = useT();
   const router = useRouter();
   const [saved, setSaved] = useState(p.initial);
   const [s, setS] = useState(p.initial);
@@ -108,28 +110,28 @@ export function SettingsView(p: SettingsProps) {
 
   return (
     <div>
-      <PageHeader title="Settings" subtitle="How Zeen sounds, when she hands over, and who on your team gets each chat." />
+      <PageHeader title={t("Settings")} subtitle={t("How Zeen sounds, when she hands over, and who on your team gets each chat.")} />
       <div className="grid grid-cols-[190px_minmax(0,1fr)] items-start gap-[26px]">
-        <nav aria-label="Settings sections" className="sticky top-6 flex flex-col gap-[2px]">
+        <nav aria-label={t("Settings sections")} className="sticky top-6 flex flex-col gap-[2px]">
           {SECTIONS.map((x) => (
             <a key={x.id} href={`#${x.id}`} aria-current={active === x.id ? "true" : undefined} onClick={() => setActive(x.id)} className={cx("flex h-[38px] items-center gap-3 rounded-xl px-3 text-[14px] no-underline focus-visible:outline-2 focus-visible:outline-cyan", active === x.id ? "bg-[rgba(92,200,255,0.07)] text-frost shadow-[inset_0_0_0_1px_rgba(92,200,255,0.30)]" : "text-mist hover:text-frost")}>
               <ZIcon name={x.icon} size={16} />
-              {x.label}
+              {t(x.label)}
             </a>
           ))}
         </nav>
 
         <div className="flex min-w-0 flex-col gap-4">
-          {!p.isOwner && <div className="rounded-[18px] border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-[18px] py-3 text-[13.5px] text-soft">Only the owner can change these settings. You can still switch on your own alerts and keep the occasions calendar.</div>}
+          {!p.isOwner && <div className="rounded-[18px] border border-[rgba(255,210,122,0.35)] bg-[rgba(255,210,122,0.07)] px-[18px] py-3 text-[13.5px] text-soft">{t("Only the owner can change these settings. You can still switch on your own alerts and keep the occasions calendar.")}</div>}
 
           <fieldset {...owned}>
             <Section id="agency" intro="The business Zeen speaks for.">
-              <Field className="max-w-[420px]" label="Agency name" hint="Used in Zeen's introduction and sign-off, quotes, payment messages, team alerts and invite emails. It doesn't change the name WhatsApp shows for your number: that is set in Meta.">
+              <Field className="max-w-[420px]" label={t("Agency name")} hint={t("Used in Zeen's introduction and sign-off, quotes, payment messages, team alerts and invite emails. It doesn't change the name WhatsApp shows for your number: that is set in Meta.")}>
                 {(id) => <Input id={id} maxLength={80} autoComplete="organization" value={s.agencyName} onChange={(e) => set({ agencyName: e.target.value })} />}
               </Field>
               <Hint>
-                Zeen answers questions about your agency from your knowledge base: about us, opening hours and contact, payment methods and financial protection.{" "}
-                <Link href={`/zeen/${p.agencyId}/kb?tab=info`} className="text-cyan-text">Edit those cards</Link>
+                {t("Zeen answers questions about your agency from your knowledge base: about us, opening hours and contact, payment methods and financial protection.")}{" "}
+                <Link href={`/zeen/${p.agencyId}/kb?tab=info`} className="text-cyan-text">{t("Edit those cards")}</Link>
               </Hint>
             </Section>
           </fieldset>
@@ -137,16 +139,16 @@ export function SettingsView(p: SettingsProps) {
           <fieldset {...owned}>
             <Section id="agent" intro="Who customers talk to.">
               <div className="grid grid-cols-3 gap-[14px]">
-                <Field label="Agent name">{(id) => <Input id={id} value="Zeen" readOnly title="Your customers always meet Zeen" />}</Field>
+                <Field label={t("Agent name")}>{(id) => <Input id={id} value="Zeen" readOnly title={t("Your customers always meet Zeen")} />}</Field>
                 <div>
-                  <div className="mb-2 text-[13.5px] text-soft">Tone</div>
-                  <Segmented aria-label="Tone" className="w-full! rounded-[14px]! [&>button]:flex-1" value={s.tone} onChange={(tone) => set({ tone })} options={[{ value: "WARM", label: "Warm" }, { value: "FORMAL", label: "Formal" }]} />
+                  <div className="mb-2 text-[13.5px] text-soft">{t("Tone")}</div>
+                  <Segmented aria-label={t("Tone")} className="w-full! rounded-[14px]! [&>button]:flex-1" value={s.tone} onChange={(tone) => set({ tone })} options={[{ value: "WARM", label: "Warm" }, { value: "FORMAL", label: "Formal" }]} />
                 </div>
                 <div>
-                  <div className="mb-2 text-[13.5px] text-soft">Sign-off</div>
+                  <div className="mb-2 text-[13.5px] text-soft">{t("Sign-off")}</div>
                   <div className="flex h-[46px] items-center gap-3 rounded-[14px] border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.04)] px-[14px]">
-                    <span className={cx("min-w-0 flex-1 truncate text-[15px]", !s.signOff && "text-dim line-through")}>Zeen, {s.agencyName}</span>
-                    <Toggle aria-label="Add the sign-off to replies" checked={s.signOff} onChange={(signOff) => set({ signOff })} />
+                    <span className={cx("min-w-0 flex-1 truncate text-[15px]", !s.signOff && "text-dim line-through")}>{t("Zeen,")} {s.agencyName}</span>
+                    <Toggle aria-label={t("Add the sign-off to replies")} checked={s.signOff} onChange={(signOff) => set({ signOff })} />
                   </div>
                 </div>
               </div>
@@ -171,19 +173,19 @@ export function SettingsView(p: SettingsProps) {
 
           <fieldset {...owned}>
             <Section id="hours" intro="When Zeen answers, and what happens to handoffs at night.">
-              <SwitchRow label="Open 24/7" title="Open 24/7" checked={s.open247} onChange={(open247) => set({ open247 })} note={s.open247 ? "Zeen answers any time. Handoffs outside office hours wait for your team." : "Outside office hours Zeen stays quiet and only your message below is sent."} />
+              <SwitchRow label={t("Open 24/7")} title={t("Open 24/7")} checked={s.open247} onChange={(open247) => set({ open247 })} note={s.open247 ? "Zeen answers any time. Handoffs outside office hours wait for your team." : "Outside office hours Zeen stays quiet and only your message below is sent."} />
               <div className="mt-2 grid grid-cols-2 gap-[14px]">
                 <div>
-                  <div className="mb-2 text-[13.5px] text-soft">Team office hours (for handoffs)</div>
+                  <div className="mb-2 text-[13.5px] text-soft">{t("Team office hours (for handoffs)")}</div>
                   <button type="button" onClick={() => setEditingHours(true)} className="flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.04)] px-[14px] py-2 text-left text-[15px] focus-visible:outline-2 focus-visible:outline-cyan">
                     <span>{hoursSummary(s.days)}</span>
-                    <span className="shrink-0 text-[13px] text-cyan-text">Edit</span>
+                    <span className="shrink-0 text-[13px] text-cyan-text">{t("Edit")}</span>
                   </button>
                 </div>
-                <Field label="Time zone">{(id) => <Select id={id} value={s.timezone} onChange={(timezone) => set({ timezone })} options={p.timezones.map((z) => ({ value: z.id, label: z.label }))} />}</Field>
+                <Field label={t("Time zone")}>{(id) => <Select id={id} value={s.timezone} onChange={(timezone) => set({ timezone })} options={p.timezones.map((z) => ({ value: z.id, label: z.label }))} />}</Field>
               </div>
-              <Field className="mt-[14px]" label={s.open247 ? "Out-of-hours handoff message" : "Message sent outside office hours"} hint={s.open247 ? "Added under Zeen's reply when she hands a chat over while your team is away. Leave empty to add nothing." : "Leave empty to send a short standard message."}>
-                {(id) => <Input id={id} maxLength={300} placeholder="Our team will reply from 9am." value={s.awayMessage} onChange={(e) => set({ awayMessage: e.target.value })} />}
+              <Field className="mt-[14px]" label={s.open247 ? t("Out-of-hours handoff message") : t("Message sent outside office hours")} hint={s.open247 ? t("Added under Zeen's reply when she hands a chat over while your team is away. Leave empty to add nothing.") : t("Leave empty to send a short standard message.")}>
+                {(id) => <Input id={id} maxLength={300} placeholder={t("Our team will reply from 9am.")} value={s.awayMessage} onChange={(e) => set({ awayMessage: e.target.value })} />}
               </Field>
               {editingHours && <HoursDialog days={s.days} onClose={() => setEditingHours(false)} onDone={(days) => { set({ days }); setEditingHours(false); }} />}
             </Section>
@@ -191,20 +193,20 @@ export function SettingsView(p: SettingsProps) {
 
           <fieldset {...owned}>
             <Section id="handoff" intro="When Zeen passes a chat to a person.">
-              <SwitchRow label="Customer asks for a person" title="Customer asks for a person" note="Always on" checked locked />
-              <SwitchRow label="Complaint or problem with a booking" title="Complaint or problem with a booking" note="Always on. This includes payment disputes and emergencies." checked locked />
-              <SwitchRow label="Zeen can't answer" title="Zeen can't answer from your knowledge base" note="Always on. She says the team will check, and the question goes to Unanswered." checked locked />
-              <SwitchRow label="Trip value rule" title={<>Trip value is over <b className="text-mint-text">{formatMoney(s.rules.tripValue.over, p.currency)}</b></>} note="Big trips always get a human touch. Based on the customer's budget or the price Zeen quotes for their group." checked={s.rules.tripValue.on} onChange={(on) => set({ rules: { ...s.rules, tripValue: { ...s.rules.tripValue, on } } })}>
+              <SwitchRow label={t("Customer asks for a person")} title={t("Customer asks for a person")} note="Always on" checked locked />
+              <SwitchRow label={t("Complaint or problem with a booking")} title={t("Complaint or problem with a booking")} note="Always on. This includes payment disputes and emergencies." checked locked />
+              <SwitchRow label={t("Zeen can't answer")} title={t("Zeen can't answer from your knowledge base")} note="Always on. She says the team will check, and the question goes to Unanswered." checked locked />
+              <SwitchRow label={t("Trip value rule")} title={<>{t("Trip value is over")} <b className="text-mint-text">{formatMoney(s.rules.tripValue.over, p.currency)}</b></>} note="Big trips always get a human touch. Based on the customer's budget or the price Zeen quotes for their group." checked={s.rules.tripValue.on} onChange={(on) => set({ rules: { ...s.rules, tripValue: { ...s.rules.tripValue, on } } })}>
                 <div className="flex items-center gap-1 text-[13px] text-mist">
                   {symbol}
-                  <Input aria-label="Trip value limit" inputMode="numeric" className="h-9! w-[100px]! text-[14px]!" value={s.rules.tripValue.over || ""} onChange={(e) => set({ rules: { ...s.rules, tripValue: { ...s.rules.tripValue, over: number(e.target.value) } } })} />
+                  <Input aria-label={t("Trip value limit")} inputMode="numeric" className="h-9! w-[100px]! text-[14px]!" value={s.rules.tripValue.over || ""} onChange={(e) => set({ rules: { ...s.rules, tripValue: { ...s.rules.tripValue, over: number(e.target.value) } } })} />
                 </div>
               </SwitchRow>
-              <SwitchRow label="Group size rule" title={`Group of ${s.rules.groupSize.min} or more travellers`} checked={s.rules.groupSize.on} onChange={(on) => set({ rules: { ...s.rules, groupSize: { ...s.rules.groupSize, on } } })}>
-                <Input aria-label="Group size limit" inputMode="numeric" className="h-9! w-[100px]! text-[14px]!" value={s.rules.groupSize.min || ""} onChange={(e) => set({ rules: { ...s.rules, groupSize: { ...s.rules.groupSize, min: number(e.target.value) } } })} />
+              <SwitchRow label={t("Group size rule")} title={`Group of ${s.rules.groupSize.min} or more travellers`} checked={s.rules.groupSize.on} onChange={(on) => set({ rules: { ...s.rules, groupSize: { ...s.rules.groupSize, on } } })}>
+                <Input aria-label={t("Group size limit")} inputMode="numeric" className="h-9! w-[100px]! text-[14px]!" value={s.rules.groupSize.min || ""} onChange={(e) => set({ rules: { ...s.rules, groupSize: { ...s.rules.groupSize, min: number(e.target.value) } } })} />
               </SwitchRow>
               <div className="mt-3">
-                <div className="mb-2 text-[13.5px] text-soft">Send handoffs to</div>
+                <div className="mb-2 text-[13.5px] text-soft">{t("Send handoffs to")}</div>
                 <div className="flex flex-wrap gap-2">
                   {p.team.map((m) => {
                     const on = s.recipients.includes(m.userId);
@@ -217,11 +219,11 @@ export function SettingsView(p: SettingsProps) {
                     );
                   })}
                   <button type="button" aria-pressed={s.roundRobin} onClick={() => set({ roundRobin: !s.roundRobin })} className={cx("inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-[14px] text-[13.5px] focus-visible:outline-2 focus-visible:outline-cyan", s.roundRobin ? "border-[rgba(61,220,151,0.55)] bg-[rgba(61,220,151,0.10)]" : "border-dashed border-[rgba(255,255,255,0.16)] text-mist")}>
-                    Round robin
+                    {t("Round robin")}
                     {s.roundRobin && <ZIcon name="check" size={13} className="text-mint-text" />}
                   </button>
                 </div>
-                <Hint>{s.recipients.length === 0 ? "Nobody is picked, so everyone on the team is included. " : ""}{s.roundRobin ? "Each handoff goes to one of them in turn." : "Everyone included is told, and anyone can take the chat."}</Hint>
+                <Hint>{s.recipients.length === 0 ? t("Nobody is picked, so everyone on the team is included. ") : ""}{s.roundRobin ? t("Each handoff goes to one of them in turn.") : t("Everyone included is told, and anyone can take the chat.")}</Hint>
               </div>
             </Section>
           </fieldset>
@@ -232,23 +234,23 @@ export function SettingsView(p: SettingsProps) {
           <Section id="whatsapp" intro="The number customers message."><div>{p.whatsapp}</div></Section>
 
           <fieldset {...owned}>
-            <Section id="limit" title="Monthly reply limit" intro="A safety cap on what Zeen sends.">
+            <Section id="limit" title={t("Monthly reply limit")} intro="A safety cap on what Zeen sends.">
               <div className="flex items-baseline gap-2">
                 <span className="text-[26px] font-semibold">{p.usage.used.toLocaleString("en-GB")}</span>
-                <span className="text-dim">of {p.usage.cap.toLocaleString("en-GB")} replies this month</span>
-                {percent >= 80 && <Pill color="#FFD27A" className="ml-auto">{percent >= 100 ? "Limit reached" : "Over 80%"}</Pill>}
+                <span className="text-dim">of {p.usage.cap.toLocaleString("en-GB")} {t("replies this month")}</span>
+                {percent >= 80 && <Pill color="#FFD27A" className="ml-auto">{percent >= 100 ? t("Limit reached") : t("Over 80%")}</Pill>}
               </div>
-              <div role="progressbar" aria-label="Replies used this month" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-2 rounded-[4px] bg-[rgba(255,255,255,0.07)]">
+              <div role="progressbar" aria-label={t("Replies used this month")} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-2 rounded-[4px] bg-[rgba(255,255,255,0.07)]">
                 <div className={cx("h-2 rounded-[4px]", percent >= 80 ? "bg-amber" : "bg-mint")} style={{ width: `${percent}%` }} />
               </div>
-              <Hint>Zeen pauses at 100%. New messages are still saved, and we email you.</Hint>
+              <Hint>{t("Zeen pauses at 100%. New messages are still saved, and we email you.")}</Hint>
               {p.isOwner && p.billing?.packPrice && (
                 <div className="mt-3 flex items-center gap-3">
-                  <GlassButton disabled={leaving} onClick={() => checkout(buyRepliesAction)}>Buy 500 more replies · {p.billing.packPrice}</GlassButton>
-                  <span className="text-[12.5px] text-dim">One payment. They don&apos;t expire, and are used after your plan&apos;s replies.</span>
+                  <GlassButton disabled={leaving} onClick={() => checkout(buyRepliesAction)}>{t("Buy 500 more replies ·")} {p.billing.packPrice}</GlassButton>
+                  <span className="text-[12.5px] text-dim">{t("One payment. They don’t expire, and are used after your plan’s replies.")}</span>
                 </div>
               )}
-              <Field className="mt-[14px] max-w-[320px]" label="Your own lower limit (optional)" hint={`Meta bills each reply to your WhatsApp account. Leave empty to use your plan's ${p.usage.planCap.toLocaleString("en-GB")}.`}>
+              <Field className="mt-[14px] max-w-[320px]" label={t("Your own lower limit (optional)")} hint={`Meta bills each reply to your WhatsApp account. Leave empty to use your plan's ${p.usage.planCap.toLocaleString("en-GB")}.`}>
                 {(id) => <Input id={id} inputMode="numeric" placeholder={p.usage.planCap.toLocaleString("en-GB")} value={s.replyLimit} onChange={(e) => set({ replyLimit: e.target.value })} />}
               </Field>
             </Section>
@@ -257,12 +259,12 @@ export function SettingsView(p: SettingsProps) {
           <fieldset {...owned}>
             <Section id="privacy" intro="Retention and paperwork.">
               <div className="grid grid-cols-2 gap-[14px]">
-                <Field label="Delete inactive customers after">
+                <Field label={t("Delete inactive customers after")}>
                   {(id) => <Select id={id} value={String(s.retentionMonths)} onChange={(v) => set({ retentionMonths: Number(v) })} options={[...new Set([...RETENTION_CHOICES, saved.retentionMonths])].sort((a, b) => a - b).map((m) => ({ value: String(m), label: `${m} months` }))} />}
                 </Field>
                 <div>
-                  <div className="mb-2 text-[13.5px] text-soft">Data Processing Agreement</div>
-                  <Link href="/whatsapp-umrah/dpa" target="_blank" className="flex h-[46px] items-center justify-center gap-2 rounded-full border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.035)] text-[14px] text-soft no-underline focus-visible:outline-2 focus-visible:outline-cyan"><ZIcon name="doc" size={15} />View DPA</Link>
+                  <div className="mb-2 text-[13.5px] text-soft">{t("Data Processing Agreement")}</div>
+                  <Link href="/whatsapp-umrah/dpa" target="_blank" className="flex h-[46px] items-center justify-center gap-2 rounded-full border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.035)] text-[14px] text-soft no-underline focus-visible:outline-2 focus-visible:outline-cyan"><ZIcon name="doc" size={15} />{t("View DPA")}</Link>
                 </div>
               </div>
             </Section>
@@ -276,29 +278,29 @@ export function SettingsView(p: SettingsProps) {
                     <span className="text-[16px] font-semibold">{p.billing.planName}</span>
                     <Pill color={p.billing.active ? "#3DDC97" : "#FFD27A"} dot>{p.billing.statusLabel}</Pill>
                   </div>
-                  <div className="mt-1 text-[13px] text-dim">{p.billing.replies.toLocaleString("en-GB")} AI replies a month · {p.seats} {p.seats === 1 ? "seat" : "seats"} · {p.billing.catalogue} live trips and packages · {p.billing.price} a month, billed through Whop</div>
+                  <div className="mt-1 text-[13px] text-dim">{p.billing.replies.toLocaleString("en-GB")} {t("AI replies a month ·")} {p.seats} {p.seats === 1 ? t("seat") : t("seats")} · {p.billing.catalogue} {t("live trips and packages ·")} {p.billing.price} {t("a month, billed through Whop")}</div>
                   {p.billing.trialNote && <div className="mt-1 text-[13px] text-amber">{p.billing.trialNote}</div>}
                   {p.billing.upgrade && <div className="mt-3 flex items-center gap-2 text-[13px] text-[#C7B0FF]"><ZIcon name="sparkle" size={14} className="shrink-0" />{PRO_ADDS}</div>}
                   {p.isOwner && p.billing.upgrade && (
                     <div className="mt-3 flex items-center gap-3">
-                      <PrimaryButton disabled={leaving} onClick={() => checkout(upgradePlanAction)}>Upgrade to Agency Pro · {p.billing.upgrade}</PrimaryButton>
-                      <span className="text-[12.5px] text-dim">Charged now, with no new free trial. Your current subscription is cancelled.</span>
+                      <PrimaryButton disabled={leaving} onClick={() => checkout(upgradePlanAction)}>{t("Upgrade to Agency Pro ·")} {p.billing.upgrade}</PrimaryButton>
+                      <span className="text-[12.5px] text-dim">{t("Charged now, with no new free trial. Your current subscription is cancelled.")}</span>
                     </div>
                   )}
                 </div>
-                {p.isOwner && p.billing.canCancel && <ConfirmRemove label="Cancel plan" title="Cancel your plan?" description="Zeen keeps working until the end of the period you have paid for, then stops." onConfirm={async () => { const r = await cancelPlanAction(p.agencyId); if (!r.ok) setError(r.error); else router.refresh(); }} />}
+                {p.isOwner && p.billing.canCancel && <ConfirmRemove label={t("Cancel plan")} title={t("Cancel your plan?")} description={t("Zeen keeps working until the end of the period you have paid for, then stops.")} onConfirm={async () => { const r = await cancelPlanAction(p.agencyId); if (!r.ok) setError(r.error); else router.refresh(); }} />}
               </div>
             ) : (
-              <div className="text-[13.5px] text-mist">There is no subscription on this account.</div>
+              <div className="text-[13.5px] text-mist">{t("There is no subscription on this account.")}</div>
             )}
           </Section>
 
           {p.isOwner && (
             <div className="sticky bottom-4 z-20 flex items-center gap-3 rounded-full border border-[rgba(255,255,255,0.12)] bg-popover py-3 pl-[22px] pr-3 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
               <span className="size-2 shrink-0 rounded-[4px]" style={{ background: error ? "#FF9BB0" : dirty ? "#FFD27A" : "#3DDC97" }} />
-              <span role={error ? "alert" : "status"} className={cx("min-w-0 flex-1 text-[14px]", error && "text-ember-text")}>{error || (dirty ? "You have unsaved changes" : done ? "Settings saved" : "No unsaved changes")}</span>
-              <GlassButton disabled={!dirty || pending} onClick={() => { setS(saved); setError(""); }}>Discard</GlassButton>
-              <PrimaryButton disabled={!dirty || pending} onClick={save}>{pending ? "Saving..." : "Save settings"}</PrimaryButton>
+              <span role={error ? "alert" : "status"} className={cx("min-w-0 flex-1 text-[14px]", error && "text-ember-text")}>{error || (dirty ? t("You have unsaved changes") : done ? t("Settings saved") : t("No unsaved changes"))}</span>
+              <GlassButton disabled={!dirty || pending} onClick={() => { setS(saved); setError(""); }}>{t("Discard")}</GlassButton>
+              <PrimaryButton disabled={!dirty || pending} onClick={save}>{pending ? t("Saving...") : t("Save settings")}</PrimaryButton>
             </div>
           )}
         </div>
@@ -308,11 +310,12 @@ export function SettingsView(p: SettingsProps) {
 }
 
 function HoursDialog({ days, onClose, onDone }: { days: Days; onClose: () => void; onDone: (days: Days) => void }) {
+  const t = useT();
   const [draft, setDraft] = useState(days);
   const upd = (k: keyof Days, patch: Partial<Days[keyof Days]>) => setDraft((d) => ({ ...d, [k]: { ...d[k], ...patch } }));
   const time = "h-10! w-[120px]! text-[14px]!";
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title="Team office hours" description="When your team can answer. Choose Done, then save the page." width={460}>
+    <Modal open onOpenChange={(o) => !o && onClose()} title={t("Team office hours")} description={t("When your team can answer. Choose Done, then save the page.")} width={460}>
       <div className="flex flex-col gap-2">
         {DAYS.map(([k, label]) => (
           <div key={k} className="flex h-10 items-center gap-3">
@@ -325,13 +328,13 @@ function HoursDialog({ days, onClose, onDone }: { days: Days; onClose: () => voi
                 <Input type="time" aria-label={`${label} closes`} style={{ colorScheme: "dark" }} className={time} value={draft[k].close} onChange={(e) => upd(k, { close: e.target.value })} />
               </>
             ) : (
-              <span className="text-[13.5px] text-dim">Closed</span>
+              <span className="text-[13.5px] text-dim">{t("Closed")}</span>
             )}
           </div>
         ))}
         <div className="mt-3 flex justify-end gap-2">
-          <GhostButton onClick={onClose}>Cancel</GhostButton>
-          <PrimaryButton onClick={() => onDone(draft)}>Done</PrimaryButton>
+          <GhostButton onClick={onClose}>{t("Cancel")}</GhostButton>
+          <PrimaryButton onClick={() => onDone(draft)}>{t("Done")}</PrimaryButton>
         </div>
       </div>
     </Modal>
