@@ -11,6 +11,7 @@ import { createServiceProjectWithDefaults } from "@/lib/service-projects";
 import { resolveProposalByWhopPlanId, classifyProposalPaymentLeg } from "@/lib/proposal-payments";
 import { sendMetaPurchaseEvent } from "@/lib/meta-capi";
 import { sendAdminAlert } from "@/lib/outreach-mail";
+import { withLegacyFields } from "@/lib/whop-payload";
 import { waPlanForWhopPlanId, moneyTaken, whopAmount,provisionWaAgency, pauseWaAgencyByMembership } from "@/lib/whatsapp-umrah/whop-plans";
 import { isExtraRepliesPayment, recordExtraRepliesPayment } from "@/lib/whatsapp-umrah/extra-replies";
 import { afterZeenPurchase, upgradeAgencyIdFrom, type ZeenPurchase } from "@/lib/zeen/purchase";
@@ -54,13 +55,13 @@ export async function POST(request: NextRequest) {
       });
 
       if (event.type === "payment.succeeded") {
-        return await handlePaymentSucceeded(tx, event.data);
+        return await handlePaymentSucceeded(tx, withLegacyFields(event.data));
       } else if (event.type === "payment.failed") {
-        await handlePaymentFailed(tx, event.data);
+        await handlePaymentFailed(tx, withLegacyFields(event.data));
       } else if (event.type === "membership.activated") {
-        return await handleMembershipActivated(tx, event.data);
+        return await handleMembershipActivated(tx, withLegacyFields(event.data));
       } else if (event.type === "membership.deactivated") {
-        await handleMembershipDeactivated(tx, event.data);
+        await handleMembershipDeactivated(tx, withLegacyFields(event.data));
       }
       // Every other subscribed-or-not event type is accepted and ignored -
       // the WebhookEvent row is still recorded for audit/debug visibility.
@@ -519,6 +520,10 @@ async function handleMembershipActivated(tx: Tx, membership: Membership): Promis
       console.error(`[whop webhook] WA membership.activated ${membership.id} has no user id or email`);
       return null;
     }
+    if (!email && !(await tx.user.findUnique({ where: { whopUserId: whopUserId! }, select: { id: true } }))) {
+      console.error(`[whop webhook] membership.activated ${membership.id}: no email and an unknown Whop user, the payment event will provision it`);
+      return null;
+    }
     const user = await findOrCreateUser(tx, whopUserId, email, name);
     const { isNew, agencyId, replacedMembershipId } = await provisionWaAgency(tx, {
       userId: user.id,
@@ -544,6 +549,10 @@ async function handleMembershipActivated(tx: Tx, membership: Membership): Promis
   const name = membership.user?.name ?? null;
   if (!email && !whopUserId) {
     console.error(`[whop webhook] membership.activated ${membership.id} has no user id or email - cannot resolve an account`);
+    return null;
+  }
+  if (!email && !(await tx.user.findUnique({ where: { whopUserId: whopUserId! }, select: { id: true } }))) {
+    console.error(`[whop webhook] membership.activated ${membership.id}: no email and an unknown Whop user, the payment event will provision it`);
     return null;
   }
 
