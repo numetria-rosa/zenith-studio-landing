@@ -17,8 +17,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: prospect ? `AI Receptionist demo for ${prospect.businessName}` : "AI Receptionist demo" };
 }
 
-const DEMO_PHONE_NUMBER = "+1 (213) 451 4165";
-
 export default async function DemoPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const prospect = await db.prospect.findUnique({
@@ -50,7 +48,7 @@ export default async function DemoPage({ params }: { params: Promise<{ slug: str
           </h1>
           <p className="mt-3 text-sm leading-6 text-white/60">
             Leave your name and email and you&apos;re straight in, no password, no obligation. You&apos;ll get the
-            demo phone number and a live view of the booking calendar.
+            live demo and a view of the booking calendar.
           </p>
           <form action={signUp} className="mt-6 flex flex-col gap-3 text-left">
             <input
@@ -97,17 +95,10 @@ export default async function DemoPage({ params }: { params: Promise<{ slug: str
           {prospect.businessName}&apos;s AI receptionist
         </h1>
         <p className="mt-3 text-sm leading-6 text-white/60">
-          Try it two ways, then watch the booking land on the real calendar below.
+          Talk to it, then watch the booking land on the real calendar below.
         </p>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <a
-            href="tel:+12134514165"
-            className="inline-flex flex-col items-center justify-center gap-1 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-4 transition hover:bg-white/10"
-          >
-            <span className="text-sm font-semibold text-white">Call it</span>
-            <span className="font-mono text-xs text-white/50">{DEMO_PHONE_NUMBER}</span>
-          </a>
+        <div className="mt-8">
           <DemoCallButton assistant={assistant} />
         </div>
 
