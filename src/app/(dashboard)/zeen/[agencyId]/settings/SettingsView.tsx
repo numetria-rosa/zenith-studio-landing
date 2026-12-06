@@ -205,6 +205,7 @@ export function SettingsView(p: SettingsProps) {
               <SwitchRow label={t("Group size rule")} title={`Group of ${s.rules.groupSize.min} or more travellers`} checked={s.rules.groupSize.on} onChange={(on) => set({ rules: { ...s.rules, groupSize: { ...s.rules.groupSize, on } } })}>
                 <Input aria-label={t("Group size limit")} inputMode="numeric" className="h-9! w-[100px]! text-[14px]!" value={s.rules.groupSize.min || ""} onChange={(e) => set({ rules: { ...s.rules, groupSize: { ...s.rules.groupSize, min: number(e.target.value) } } })} />
               </SwitchRow>
+              <SwitchRow label={t("Few seats left rule")} title="A trip Zeen offers is nearly full" note="Zeen still answers, then the team is told so they can close it while seats last. Uses the seats you enter on each departure." checked={s.rules.fewSeats.on} onChange={(on) => set({ rules: { ...s.rules, fewSeats: { on } } })} />
               <div className="mt-3">
                 <div className="mb-2 text-[13.5px] text-soft">{t("Send handoffs to")}</div>
                 <div className="flex flex-wrap gap-2">

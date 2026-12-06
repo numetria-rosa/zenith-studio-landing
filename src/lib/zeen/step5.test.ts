@@ -60,8 +60,8 @@ describe("the simulator", () => {
   it("offers questions from the agency's own content, and sums up the hand-off rules", () => {
     expect(testQuestions({ trips: [{ ...emptyTrip(), name: "Bali Escape", seasons: [{ name: "Low", dates: "1 Jun – 30 Jun", adult: 900, child: null, single: null }] }], packages: ["Ski for 6"], faqs: ["How do I book?"], currency: "GBP" })).toEqual(["Any Bali deals in June for 2?", "What is included in Ski for 6?", "How do I book?"]);
     expect(testQuestions({ trips: [], packages: [], faqs: [], currency: "GBP" })).toEqual([]);
-    expect(handoffSummary(DEFAULT_RULES, "GBP")).toBe("Asked, or trip > £5,000, or group 8+");
-    expect(handoffSummary({ tripValue: { on: false, over: 1 }, groupSize: { on: false, min: 8 } }, "GBP")).toBe("Asked");
+    expect(handoffSummary(DEFAULT_RULES, "GBP")).toBe("Asked, or trip > £5,000, or group 8+, or nearly full");
+    expect(handoffSummary({ tripValue: { on: false, over: 1 }, groupSize: { on: false, min: 8 }, fewSeats: { on: false } }, "GBP")).toBe("Asked");
   });
 });
 

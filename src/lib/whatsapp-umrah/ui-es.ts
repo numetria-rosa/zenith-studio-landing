@@ -1032,6 +1032,7 @@ export const UI_ES: Record<string, string> = {
   "Trip value is over": "El valor del viaje supera",
   "Trip value limit": "Límite de valor del viaje",
   "Group size rule": "Regla de tamaño del grupo",
+  "Few seats left rule": "Regla de pocas plazas",
   "Group size limit": "Límite de tamaño del grupo",
   "Send handoffs to": "Enviar los traspasos a",
   "Round robin": "Turno rotativo",

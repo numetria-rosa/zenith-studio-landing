@@ -1032,6 +1032,7 @@ export const UI_TR: Record<string, string> = {
   "Trip value is over": "Gezi değeri şunu aşıyor:",
   "Trip value limit": "Gezi değeri sınırı",
   "Group size rule": "Grup büyüklüğü kuralı",
+  "Few seats left rule": "Az yer kaldı kuralı",
   "Group size limit": "Grup büyüklüğü sınırı",
   "Send handoffs to": "Devirleri şuraya gönder:",
   "Round robin": "Sırayla",

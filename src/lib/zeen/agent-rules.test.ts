@@ -16,14 +16,21 @@ const PACKAGES = [
 describe("hand-off rules", () => {
   it("start from the defaults and refuse nonsense", () => {
     expect(cleanRules(null)).toEqual(DEFAULT_RULES);
-    expect(cleanRules({ tripValue: { on: false, over: -5 }, groupSize: { on: "yes", min: 1 } })).toEqual({ tripValue: { on: false, over: 5000 }, groupSize: { on: true, min: 8 } });
+    expect(cleanRules({ tripValue: { on: false, over: -5 }, groupSize: { on: "yes", min: 1 } })).toEqual({ tripValue: { on: false, over: 5000 }, groupSize: { on: true, min: 8 }, fewSeats: { on: true } });
     expect(cleanRules({ tripValue: { on: true, over: "7,500" }, groupSize: { on: true, min: 12 } }).groupSize.min).toBe(12);
   });
   it("send big groups and big trips to the team, and respect a switched-off rule", () => {
     expect(ruleHit(DEFAULT_RULES, { travellers: 8, value: null }, "GBP")).toMatch(/group of 8/);
     expect(ruleHit(DEFAULT_RULES, { travellers: 2, value: 5001 }, "GBP")).toMatch(/over £5,000/);
     expect(ruleHit(DEFAULT_RULES, { travellers: 2, value: 5000 }, "GBP")).toBeNull();
-    expect(ruleHit({ tripValue: { on: false, over: 5000 }, groupSize: { on: false, min: 8 } }, { travellers: 40, value: 90000 }, "GBP")).toBeNull();
+    expect(ruleHit({ tripValue: { on: false, over: 5000 }, groupSize: { on: false, min: 8 }, fewSeats: { on: false } }, { travellers: 40, value: 90000, fewLeft: { name: "Bali", seats: 2, date: "12 Jul 2027" } }, "GBP")).toBeNull();
+  });
+  it("tell the team about a nearly full trip, unless that rule is off", () => {
+    const few = { name: "Bali Escape", seats: 2, date: "12 Jul 2027" };
+    expect(ruleHit(DEFAULT_RULES, { travellers: 2, value: 900, fewLeft: few }, "GBP")).toBe("Bali Escape has only 2 seats left on 12 Jul 2027 (your rule: tell the team about nearly full departures)");
+    expect(ruleHit(DEFAULT_RULES, { travellers: 2, value: 900, fewLeft: { ...few, seats: 1 } }, "GBP")).toMatch(/only 1 seat left/);
+    expect(ruleHit({ ...DEFAULT_RULES, fewSeats: { on: false } }, { travellers: 2, value: 900, fewLeft: few }, "GBP")).toBeNull();
+    expect(cleanRules({}).fewSeats.on).toBe(true);
   });
   it("only values a trip from something solid", () => {
     expect(tripValue({ budget: 7000, travellers: 2, reply: "Lovely.", matches: [] })).toBe(7000);
@@ -82,7 +89,7 @@ describe("questions Zeen could not answer", () => {
 });
 
 describe("why a reply brings the team in", () => {
-  const context: TravelContext = { rules: DEFAULT_RULES, currency: "GBP", group: null, matches: [], promptLine: "", matchLine: "", trips: [], packages: [] };
+  const context: TravelContext = { rules: DEFAULT_RULES, currency: "GBP", group: null, matches: [], fewLeft: [{ name: "Bali Escape", seats: 2, date: "12 Jul 2027" }], promptLine: "", matchLine: "", trips: [], packages: [] };
   it("an answer marked 'then hand over'", async () => {
     store.faqs = [{ title: "Refunds", fields: { question: "Refunds", answer: "See our policy", handoffAfter: true } }];
     expect(await teamReasonFor("a1", context, "See our policy", null, [{ id: "f1", kind: "FAQ", title: "Refunds" }])).toMatch(/Refunds/);
@@ -91,5 +98,10 @@ describe("why a reply brings the team in", () => {
     store.faqs = [];
     expect(await teamReasonFor("a1", context, "Yes, we go to Bali.", { travelers: 9 }, [])).toMatch(/group of 9/);
     expect(await teamReasonFor("a1", context, "Yes, we go to Bali.", { travelers: 2 }, [])).toBeNull();
+  });
+  it("a nearly full trip the reply offers, but not one it does not mention", async () => {
+    store.faqs = [];
+    expect(await teamReasonFor("a1", context, "I'd suggest the Bali Escape, from £899 per person.", { travelers: 2 }, [])).toMatch(/Bali Escape has only 2 seats left/);
+    expect(await teamReasonFor("a1", context, "I'd suggest Dubai Break, from £799 per person.", { travelers: 2 }, [])).toBeNull();
   });
 });

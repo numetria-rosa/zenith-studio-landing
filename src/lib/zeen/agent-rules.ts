@@ -9,9 +9,9 @@ import { whoText, type PackageFields } from "./kb/package";
 
 /** The two rules an owner can change. A customer asking for a person, a complaint and a question Zeen can't answer always
     go to the team, so they are not settings. */
-export type HandoffRules = { tripValue: { on: boolean; over: number }; groupSize: { on: boolean; min: number } };
+export type HandoffRules = { tripValue: { on: boolean; over: number }; groupSize: { on: boolean; min: number }; fewSeats: { on: boolean } };
 
-export const DEFAULT_RULES: HandoffRules = { tripValue: { on: true, over: 5000 }, groupSize: { on: true, min: 8 } };
+export const DEFAULT_RULES: HandoffRules = { tripValue: { on: true, over: 5000 }, groupSize: { on: true, min: 8 }, fewSeats: { on: true } };
 
 const whole = (v: unknown, fallback: number, min: number, max: number) => {
   const n = Math.round(Number(v));
@@ -22,9 +22,11 @@ export function cleanRules(input: unknown): HandoffRules {
   const r = isRecord(input) ? input : {};
   const value = isRecord(r.tripValue) ? r.tripValue : {};
   const group = isRecord(r.groupSize) ? r.groupSize : {};
+  const few = isRecord(r.fewSeats) ? r.fewSeats : {};
   return {
     tripValue: { on: typeof value.on === "boolean" ? value.on : DEFAULT_RULES.tripValue.on, over: whole(value.over, DEFAULT_RULES.tripValue.over, 1, 10_000_000) },
     groupSize: { on: typeof group.on === "boolean" ? group.on : DEFAULT_RULES.groupSize.on, min: whole(group.min, DEFAULT_RULES.groupSize.min, 2, 500) },
+    fewSeats: { on: typeof few.on === "boolean" ? few.on : DEFAULT_RULES.fewSeats.on },
   };
 }
 
@@ -81,9 +83,10 @@ export function tripValue(input: { budget?: number; travellers: number | null; r
 }
 
 /** Why one of the owner's rules sends this chat to the team, in words the team reads; null when none does. */
-export function ruleHit(rules: HandoffRules, facts: { travellers: number | null; value: number | null }, currency: Currency): string | null {
+export function ruleHit(rules: HandoffRules, facts: { travellers: number | null; value: number | null; fewLeft?: { name: string; seats: number; date: string } | null }, currency: Currency): string | null {
   if (rules.groupSize.on && facts.travellers !== null && facts.travellers >= rules.groupSize.min) return `a group of ${facts.travellers} (your rule: hand over groups of ${rules.groupSize.min} or more)`;
   if (rules.tripValue.on && facts.value !== null && facts.value > rules.tripValue.over) return `a trip worth about ${formatMoney(facts.value, currency)} (your rule: hand over trips over ${formatMoney(rules.tripValue.over, currency)})`;
+  if (rules.fewSeats.on && facts.fewLeft) return `${facts.fewLeft.name} has only ${facts.fewLeft.seats} seat${facts.fewLeft.seats === 1 ? "" : "s"} left on ${facts.fewLeft.date} (your rule: tell the team about nearly full departures)`;
   return null;
 }
 

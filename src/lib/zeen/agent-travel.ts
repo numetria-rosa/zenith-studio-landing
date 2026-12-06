@@ -13,7 +13,7 @@ import { budgetIn, matchPrompt, matchTrips, wantsMatches } from "./trip-match";
 import type { PricedPackage, PricedTrip } from "./trip-quote";
 import { agencyCurrency } from "./kb/store";
 
-export type TravelContext = { rules: HandoffRules; currency: Currency; group: Group | null; matches: GroupPackage[]; promptLine: string; matchLine: string; trips: PricedTrip[]; packages: PricedPackage[] };
+export type TravelContext = { rules: HandoffRules; currency: Currency; group: Group | null; matches: GroupPackage[]; /** Trips offered for this budget that are nearly full. */ fewLeft: { name: string; seats: number; date: string }[]; promptLine: string; matchLine: string; trips: PricedTrip[]; packages: PricedPackage[] };
 
 export async function loadTravelContext(agencyId: string, message: string, known?: LeadFields): Promise<TravelContext> {
   const [settings, currency, docs] = await Promise.all([
@@ -27,15 +27,17 @@ export async function loadTravelContext(agencyId: string, message: string, known
   const matches = packagesFor(group, packages.map((p) => ({ ...p.fields, id: p.id })));
   // Smart package matching: only when the customer gives a budget (or asks for options and gave one earlier).
   let matchLine = "";
+  let fewLeft: TravelContext["fewLeft"] = [];
   if (trips.length && wantsMatches(message, known?.budgetGbp)) {
     const outcome = matchTrips(trips, { message, budget: budgetIn(message) ?? known?.budgetGbp ?? null, adults: group?.adults ?? null, mixedParty: !!group && group.children + group.infants > 0, travelDates: known?.travelDates, occasions: await loadOccasions(agencyId) });
     matchLine = matchPrompt(outcome, currency);
+    fewLeft = outcome.matches.flatMap((m) => (m.fewLeft ? [{ name: m.name, ...m.fewLeft }] : []));
   }
-  return { rules: cleanRules(settings?.handoffRules), currency, group, matches, promptLine: groupPackageLine(matches, currency), matchLine, trips, packages };
+  return { rules: cleanRules(settings?.handoffRules), currency, group, matches, fewLeft, promptLine: groupPackageLine(matches, currency), matchLine, trips, packages };
 }
 
 /** Why a reply Zeen is about to send should also bring a person in: an answer marked "then hand over", or an owner rule. */
-export async function teamReasonFor(agencyId: string, context: Pick<TravelContext, "rules" | "currency" | "group" | "matches">, reply: string, fields: LeadFields | null, sources: KbSource[], quoted?: { total: number; travellers: number }): Promise<string | null> {
+export async function teamReasonFor(agencyId: string, context: Pick<TravelContext, "rules" | "currency" | "group" | "matches" | "fewLeft">, reply: string, fields: LeadFields | null, sources: KbSource[], quoted?: { total: number; travellers: number }): Promise<string | null> {
   const faqIds = sources.filter((s) => s.kind === "FAQ").map((s) => s.id);
   if (faqIds.length) {
     const faqs = await db.waKbDocument.findMany({ where: { agencyId, id: { in: faqIds } }, select: { title: true, fields: true } });
@@ -45,7 +47,10 @@ export async function teamReasonFor(agencyId: string, context: Pick<TravelContex
   // A calculated quote is the exact head count and value; otherwise they are read from the chat.
   const travellers = quoted?.travellers ?? travellersIn(context.group, fields);
   const value = quoted ? Math.max(quoted.total, fields?.budgetGbp ?? 0) : tripValue({ budget: fields?.budgetGbp, travellers, reply, matches: context.matches });
-  return ruleHit(context.rules, { travellers, value }, context.currency);
+  // Only a nearly full trip the reply actually offers counts, not every one that was matched.
+  const lower = reply.toLowerCase();
+  const fewLeft = context.fewLeft.find((t) => lower.includes(t.name.toLowerCase())) ?? null;
+  return ruleHit(context.rules, { travellers, value, fewLeft }, context.currency);
 }
 
 /** Adds a question to Unanswered, or counts it again. One that was dealt with before and is still unanswered re-opens. */

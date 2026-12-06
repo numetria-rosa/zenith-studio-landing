@@ -19,7 +19,7 @@ vi.mock("@/lib/whatsapp-umrah/kb/retrieve", () => ({ loadKbChunks: async () => (
 vi.mock("@/lib/db", () => ({ db: { waAgency: { findUnique: async () => ({ name: "Bluewave", vertical: "travel", agentSettings: null }) }, waKbChunk: { findMany: async () => [] }, waOccasion: { findMany: async () => [] }, waKbDocument: { findMany: async () => [] } } }));
 vi.mock("./agent-travel", async (original) => ({
   ...(await original<typeof import("./agent-travel")>()),
-  loadTravelContext: async () => ({ rules: model.rules ?? DEFAULT_RULES, currency: "GBP", group: null, matches: [], promptLine: "", packages: [], trips: [{ id: "t1", fields: { ...emptyTrip(), name: "Bali Escape", deposit: 200, seasons: [{ name: "Shoulder", dates: "1 Apr – 30 Jun", adult: 1190, child: 830, single: 320 }] } }] }),
+  loadTravelContext: async () => ({ rules: model.rules ?? DEFAULT_RULES, currency: "GBP", group: null, matches: [], fewLeft: [], promptLine: "", packages: [], trips: [{ id: "t1", fields: { ...emptyTrip(), name: "Bali Escape", deposit: 200, seasons: [{ name: "Shoulder", dates: "1 Apr – 30 Jun", adult: 1190, child: 830, single: 320 }] } }] }),
 }));
 
 import { runAgentPipeline } from "@/lib/whatsapp-umrah/agent/pipeline";

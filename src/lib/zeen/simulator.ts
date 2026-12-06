@@ -41,5 +41,5 @@ export function testQuestions(a: { trips: TripFields[]; packages: string[]; faqs
 
 /** "Asked, or trip > £5k, or group 8+" for the setup card. */
 export function handoffSummary(rules: HandoffRules, currency: Currency): string {
-  return ["Asked", rules.tripValue.on ? `trip > ${shortMoney(rules.tripValue.over, symbolFor(currency))}` : "", rules.groupSize.on ? `group ${rules.groupSize.min}+` : ""].filter(Boolean).join(", or ");
+  return ["Asked", rules.tripValue.on ? `trip > ${shortMoney(rules.tripValue.over, symbolFor(currency))}` : "", rules.groupSize.on ? `group ${rules.groupSize.min}+` : "", rules.fewSeats.on ? "nearly full" : ""].filter(Boolean).join(", or ");
 }
