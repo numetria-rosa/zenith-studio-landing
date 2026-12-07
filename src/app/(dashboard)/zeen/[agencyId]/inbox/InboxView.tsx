@@ -326,7 +326,7 @@ function Composer({ agencyId, thread, onSent, onQuote, onPayment }: { agencyId: 
           </PrimaryButton>
         </form>
       )}
-      {mode === "reply" && thread.window.open && thread.status === "AI" && <div className="mt-2 text-[12px] text-dim">{tl("Zeen is answering this chat. If you send a reply, she steps back until you hand it to her again.")}</div>}
+      {mode === "reply" && thread.window.open && thread.status === "AI" && <div className="mt-2 text-[12px] text-dim">{tl("Zeen is answering this chat. If you send a reply, Zeen steps back until you hand the chat back.")}</div>}
       {error && <div role="alert" className="mt-2 text-[13px] text-ember-text">{tl(error)}</div>}
     </div>
   );

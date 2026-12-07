@@ -510,7 +510,7 @@ export const UI_AR: Record<string, string> = {
   "will answer": "سيجيب",
   "Tell me about the": "حدّثني عن باقة",
   "An example.": "مثال.",
-  "writes each reply herself, using only what you enter here.": "يكتب كل رد بنفسه، مستخدمًا فقط ما تدخله هنا.",
+  "writes each reply itself, using only what you enter here.": "يكتب كل رد بنفسه، مستخدمًا فقط ما تدخله هنا.",
   "can answer": "يستطيع الإجابة",
   "Package type": "نوع الباقة",
   "Basics": "الأساسيات",

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const store = vi.hoisted(() => ({ upserts: [] as { where: unknown; create: { question: string; key: string } }[], faqs: [] as { title: string; fields: object }[] }));
 vi.mock("@/lib/db", () => ({ db: { waUnansweredQuestion: { upsert: async (a: never) => void store.upserts.push(a) }, waKbDocument: { findMany: async () => store.faqs } } }));
 
-import { DEFAULT_RULES, cleanRules, groupFrom, groupPackageLine, isKnowledgeGap, packagesFor, questionKey, ruleHit, tripValue, withNamedPackages } from "./agent-rules";
+import { DEFAULT_RULES, cleanRules, groupFrom, groupPackageLine, isKnowledgeGap, packagesFor, questionKey, ruleHit, tripValue, withNamedPackages, withoutEmojis } from "./agent-rules";
 import { recordUnanswered, teamReasonFor, type TravelContext } from "./agent-travel";
 
 const PACKAGES = [
@@ -99,9 +99,22 @@ describe("why a reply brings the team in", () => {
     expect(await teamReasonFor("a1", context, "Yes, we go to Bali.", { travelers: 9 }, [])).toMatch(/group of 9/);
     expect(await teamReasonFor("a1", context, "Yes, we go to Bali.", { travelers: 2 }, [])).toBeNull();
   });
+  it("a promise to check, so the customer is not left waiting", async () => {
+    store.faqs = [];
+    expect(await teamReasonFor("a1", context, "Lunch: I’ll check with the team and get back to you.", null, [])).toMatch(/will check/);
+    expect(await teamReasonFor("a1", context, "We’ll check your arrival and get back to you.", null, [])).toMatch(/will check/);
+    expect(await teamReasonFor("a1", context, "Our team will confirm the final amount.", null, [])).toBeNull();
+  });
   it("a nearly full trip the reply offers, but not one it does not mention", async () => {
     store.faqs = [];
     expect(await teamReasonFor("a1", context, "I'd suggest the Bali Escape, from £899 per person.", { travelers: 2 }, [])).toMatch(/Bali Escape has only 2 seats left/);
     expect(await teamReasonFor("a1", context, "I'd suggest Dubai Break, from £799 per person.", { travelers: 2 }, [])).toBeNull();
+  });
+});
+
+describe("withoutEmojis", () => {
+  it("takes emojis out and leaves prices, lists and trade marks alone", () => {
+    expect(withoutEmojis("- Return flights ✈️\n- Yoga \u{1F9D8}‍♂️\nTotal £2,750 \u{1F60A}.")).toBe("- Return flights\n- Yoga\nTotal £2,750.");
+    expect(withoutEmojis("Zeen™ quotes £899")).toBe("Zeen™ quotes £899");
   });
 });

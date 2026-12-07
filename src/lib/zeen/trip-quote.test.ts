@@ -125,6 +125,7 @@ describe("names", () => {
     expect(quote({ trip: "Paris" }).kind).toBe("none");
     expect(quote({ trip: null }).kind).toBe("none");
     expect(byName("ski", [{ n: "Alpine ski week" }, { n: "Ski chalet" }], (x) => x.n)).toBeNull();
+    expect(byName("Dubai and Maldives getaway", [{ n: "Dubai & Maldives Getaway" }], (x) => x.n)).not.toBeNull();
     expect(childRange("2 to 11 years")).toEqual({ from: 2, to: 11 });
     expect(childRange("under 12")).toBeNull();
   });

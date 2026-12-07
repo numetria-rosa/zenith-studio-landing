@@ -1,7 +1,7 @@
 import { languagesFor, loadVertical, offTopicRepliesFor, systemPromptFor } from "../vertical";
 import { loadKbChunks, type RetrievedChunk } from "../kb/retrieve";
 import { loadOccasions, occasionsPrompt } from "../occasions";
-import { isKnowledgeGap, withNamedPackages } from "@/lib/zeen/agent-rules";
+import { isKnowledgeGap, withNamedPackages, withoutEmojis } from "@/lib/zeen/agent-rules";
 import { loadTravelContext, teamReasonFor, type TravelContext } from "@/lib/zeen/agent-travel";
 import { asksGroupPrice, exactQuoteCheck, quotePrompt, quoteTrip, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
 import { loadQuotes } from "../kb/quotes";
@@ -218,10 +218,10 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   // knowledge base does not cover. It still goes to the team, but the customer gets that reply (it names what they asked)
   // instead of the generic holding line, and no costlier model is asked to redraft it.
   if (travel && firstFailures.length > 0 && firstFailures.every((f) => f.guard === "hedge" || f.guard === "confidence") && !HARD_HANDOFF_INTENTS.includes(first.draft.intent)) {
-    return withGap(travel, first.draft, handoffResult(plainHandoffReason(first.draft, firstFailures), lang, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns, withoutClosingQuestion(first.draft.reply)));
+    return withGap(travel, first.draft, handoffResult(plainHandoffReason(first.draft, firstFailures), lang, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns, withoutEmojis(withoutClosingQuestion(first.draft.reply))));
   }
   const reply = async (draft: AgentDraft, model: string, triggered: string[]) => {
-    const sent = travel ? { ...draft, reply: withoutRepeatedQuestion(draft.reply, input.conversationHistory ?? "") } : draft;
+    const sent = travel ? { ...draft, reply: withoutEmojis(withoutRepeatedQuestion(draft.reply, input.conversationHistory ?? "")) } : draft;
     return withTeamReason(input.agencyId, travel, sent, replyResult(sent, model, triggered, promptRuns, persona, await resolveSources(input.agencyId, draft.kbIdsUsed)), quote);
   };
   // With a detail missing, even a clean first draft goes round again: it was written before anyone knew what to ask for.

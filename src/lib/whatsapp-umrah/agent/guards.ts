@@ -16,7 +16,7 @@ import { detectParty, matchPackage, quoteFor, type QuotePackage } from "../kb/qu
     hotel" isn't a fact that needs grounding on its own) for the safety
     this buys. */
 const CURRENCY_TOKEN = /£\s?\d[\d,]*(?:\.\d+)?/g; // a digit first: in "600 £, due" the comma after the sign is not a price
-const BARE_NUMBER_TOKEN = /\b\d[\d,]*\d\b/g; // "1,295" is one number, not "1" and "295"
+const BARE_NUMBER_TOKEN = /\b\d[\d,]*\d(?!\d)/g; // "1,295" is one number, not "1" and "295"; "20kg" is 20, the same as "20 kg"
 
 function extractNumericClaims(raw: string): string[] {
   const text = toAsciiDigits(raw);
@@ -110,7 +110,7 @@ export function confidenceCheck(draft: AgentDraft): GuardFailure | null {
 // hedged reply in Arabic/Turkish/Urdu. Add per-language phrases here if
 // real traffic shows the model hedging in those languages without also
 // reporting low confidence.
-const HEDGE_PHRASES = [/i'm not sure/i, /i don't have that/i, /let me check/i, /i'll check/i, /i will check/i, /i can check/i, /check with (?:the|our) team/i, /not certain/i, /je ne suis pas s[uû]r/i, /je vais v[ée]rifier/i, /laissez-moi v[ée]rifier/i, /je v[ée]rifie/i,
+const HEDGE_PHRASES = [/i'm not sure/i, /i don't have that/i, /let me check/i, /i'll check/i, /i will check/i, /we(?:'ll| will) check/i, /i can check/i, /check with (?:the|our) team/i, /not certain/i, /je ne suis pas s[uû]r/i, /je vais v[ée]rifier/i, /laissez-moi v[ée]rifier/i, /je v[ée]rifie/i,
   /no estoy segur/i, /voy a (?:comprobar|verificar|consultar)/i, /d[ée]jeme (?:comprobar|verificar|consultar)/i,
   /ich bin (?:mir )?nicht sicher/i, /ich (?:werde (?:das )?(?:prüfen|nachsehen|klären)|prüfe das|frage nach)/i,
   /non sono sicur/i, /(?:devo|vado a|lasci(?:a|ami|i che)) (?:verificare|controllare)/i, /(?<!\p{L})(?:verifico|controllo) e /iu,
@@ -268,6 +268,38 @@ export function unsupportedPromiseCheck(draft: AgentDraft, kbContextText: string
   return hit ? { guard: "unsupported_promise", detail: `reply ${hit[2]}, which the knowledge base does not say` } : null;
 }
 
+/** Services a model adds on its own to be helpful. Asked "do you pick us up?" about a "door-to-door" tour, it replied
+    "we pick you up at the airport" (test of 2026-12-06): no number, so no other check saw it. A reply may only state one of
+    these if the knowledge base mentions it. Saying it is NOT offered is a claim too (the same day it said insurance and
+    lunch were not included, and that there was no airport pick up). A question, a check with the team or not knowing is not.
+    [what it is, what the reply says, what the knowledge base must contain] */
+// ponytail: a fixed list, English only. It does not catch every invented detail; add services as real replies show them,
+// or have a second model call check each claim if the list stops being enough.
+const BOARD = "all[ -]inclusive|full[ -]board";
+const SERVICE_CLAIMS: [string, RegExp, RegExp][] = [
+  ["an airport pick up or transfer", /\b(?:pick(?:ed)?[ -]?(?:you |them |us )?up|collect(?:ed)?|meet you|transfers?)\b[^.\n]{0,40}\bairport|\bairport[^.\n]{0,25}\b(?:pick[ -]?up|collection|transfers?)/i, /(?:pick[ -]?up|collect|transfer|meet)[^.\n]{0,40}airport|airport[^.\n]{0,25}(?:pick[ -]?up|collect|transfer)/i],
+  ["a pick up", /\bpick(?:ed|ing)?[ -]?(?:you |them |us )?up\b|\bcollect(?:ed)? (?:you|from your)\b/i, /pick[ -]?(?:you )?up|collect|door[ -]to[ -]door|transfer/i],
+  ["transfers", /(?<!bank )\btransfers?\b/i, /(?<!bank )transfer|pick[ -]?up|door[ -]to[ -]door/i],
+  ["insurance", /\binsurance\b/i, /insurance/i],
+  ["parking", /\bparking\b/i, /parking/i],
+  ["Wi-Fi", /\bwi-?fi\b/i, /wi-?fi/i],
+  ["breakfast", /\bbreakfast\b/i, new RegExp(`breakfast|b&b|half[ -]board|${BOARD}`, "i")],
+  ["lunch", /\blunch\b/i, new RegExp(`lunch|${BOARD}`, "i")],
+  ["dinner", /\bdinner\b/i, new RegExp(`dinner|half[ -]board|${BOARD}`, "i")],
+  ["free cancellation or a refund", /\bfree cancellation\b|\brefundable\b/i, /free cancellation|\brefundable\b/i],
+];
+const NOT_A_CLAIM = /\?\s*$|\b(?:check|whether|not sure|(?:don't|do not) have (?:any )?(?:details|information|that))\b/i;
+export function unsupportedServiceCheck(draft: AgentDraft, kbContextText: string): GuardFailure | null {
+  const tidy = (s: string) => s.replace(/[\u2018\u2019]/g, "'").replace(/[\u2010\u2011]/g, "-");
+  const kb = tidy(kbContextText);
+  for (const sentence of tidy(draft.reply).split(/(?<=[.!?])\s+|\n+/)) {
+    if (NOT_A_CLAIM.test(sentence)) continue;
+    const hit = SERVICE_CLAIMS.find(([, said, needed]) => said.test(sentence) && !needed.test(kb));
+    if (hit) return { guard: "unsupported_service", detail: `reply states ${hit[0]}, which the knowledge base does not say. Say only what it says, or that the team will check` };
+  }
+  return null;
+}
+
 /** Prompt injection that works shows up as the model reciting its own instructions or context. A customer-facing
     reply never contains these markers, so one that does is rejected (and retried, then handed off). */
 const LEAK_MARKERS = [/RULES, NO EXCEPTIONS/i, /KNOWLEDGE BASE:/i, /AGENCY STYLE/i, /QUOTES \(already/i, /OCCASIONS \(the agency/i, /WHAT THE CUSTOMER HAS ALREADY TOLD US/i, /TRIP MATCHES FOR THIS CUSTOMER/i, /kbIdsUsed/, /readyToBook/];
@@ -280,7 +312,7 @@ export function runGuards(draft: AgentDraft, kbContextText: string, customerMess
   // The figure checks read the reply (and the customer's own figures) with thousands written one way.
   const figures = { ...draft, reply: plainThousands(draft.reply, draft.language) };
   const asked = plainThousands(customerMessage, draft.language);
-  return [scopeGuard(draft), groundingCheck(figures, kbContextText, asked, extraText), lengthCheck(draft), confidenceCheck(draft), hedgeCheck(draft), noKbSourceCheck(draft), promptLeakCheck(draft), unsupportedPromiseCheck(draft, kbContextText), falseBookingClaimCheck(draft), perPersonFigureCheck(figures, perPerson), perPersonClaimCheck(figures, kbContextText, asked), quoteConsistencyCheck(figures, packages, asked)].filter(
+  return [scopeGuard(draft), groundingCheck(figures, kbContextText, asked, extraText), lengthCheck(draft), confidenceCheck(draft), hedgeCheck(draft), noKbSourceCheck(draft), promptLeakCheck(draft), unsupportedPromiseCheck(draft, kbContextText), unsupportedServiceCheck(draft, `${kbContextText}\n${extraText}`), falseBookingClaimCheck(draft), perPersonFigureCheck(figures, perPerson), perPersonClaimCheck(figures, kbContextText, asked), quoteConsistencyCheck(figures, packages, asked)].filter(
     (f): f is GuardFailure => f !== null
   );
 }

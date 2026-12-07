@@ -45,7 +45,7 @@ export function PackageRail({ d, agentName, agencyName }: { d: PackageDraft; age
       <div className="rounded-[18px] border border-[rgba(255,255,255,.07)] bg-[rgba(255,255,255,.02)] p-4">
         <div className="max-w-[calc(80%+28px)] rounded-[16px_16px_16px_6px] bg-bubble px-[14px] py-[10px] text-[13.5px]">{t("Tell me about the")} {name}</div>
         <div className="ml-auto mt-[10px] max-w-[calc(92%+30px)] rounded-[16px_16px_6px_16px] border border-[rgba(61,220,151,.3)] bg-[rgba(61,220,151,.10)] px-[14px] py-3 text-[13.5px] leading-[1.55]">{exampleAnswer(d, agentName, agencyName)}</div>
-        <Hint className="mt-[10px]">{t("An example.")} {agentName} {t("writes each reply herself, using only what you enter here.")}</Hint>
+        <Hint className="mt-[10px]">{t("An example.")} {agentName} {t("writes each reply itself, using only what you enter here.")}</Hint>
       </div>
 
       <Card className="mt-[18px] px-5 py-[18px]">

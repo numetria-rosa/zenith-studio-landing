@@ -46,7 +46,7 @@ export default async function KnowledgeBasePage({ params, searchParams }: { para
     <>
       <PageHeader
         title={tl("Knowledge base")}
-        subtitle={tl("Everything Zeen knows. She only answers from what's here, so keep it up to date.")}
+        subtitle={tl("Everything Zeen knows. Zeen only answers from what's here, so keep it up to date.")}
         actions={
           <>
             <GlassButton href={`/zeen/${agencyId}/kb?tab=import`}>

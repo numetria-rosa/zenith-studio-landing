@@ -104,3 +104,8 @@ export function isKnowledgeGap(input: { intent: Intent | null; kbIdsUsed: string
 
 /** How two askings of the same question are counted together: lower case, letters and numbers of any alphabet only. */
 export const questionKey = (question: string) => question.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim().slice(0, 200);
+
+/** The travel prompt says no emojis and the model adds them anyway, so they are taken out of what is sent. */
+export function withoutEmojis(text: string): string {
+  return text.replace(/(?![©®™])\p{Extended_Pictographic}|[‍️]|\p{Emoji_Modifier}/gu, "").replace(/ +([.,!?\n])/g, "$1").replace(/^ +| +$/gm, "").trim();
+}

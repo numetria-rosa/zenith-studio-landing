@@ -110,7 +110,7 @@ export function SettingsView(p: SettingsProps) {
 
   return (
     <div>
-      <PageHeader title={t("Settings")} subtitle={t("How Zeen sounds, when she hands over, and who on your team gets each chat.")} />
+      <PageHeader title={t("Settings")} subtitle={t("How Zeen sounds, when to hand over, and who on your team gets each chat.")} />
       <div className="grid grid-cols-[190px_minmax(0,1fr)] items-start gap-[26px]">
         <nav aria-label={t("Settings sections")} className="sticky top-6 flex flex-col gap-[2px]">
           {SECTIONS.map((x) => (
@@ -184,7 +184,7 @@ export function SettingsView(p: SettingsProps) {
                 </div>
                 <Field label={t("Time zone")}>{(id) => <Select id={id} value={s.timezone} onChange={(timezone) => set({ timezone })} options={p.timezones.map((z) => ({ value: z.id, label: z.label }))} />}</Field>
               </div>
-              <Field className="mt-[14px]" label={s.open247 ? t("Out-of-hours handoff message") : t("Message sent outside office hours")} hint={s.open247 ? t("Added under Zeen's reply when she hands a chat over while your team is away. Leave empty to add nothing.") : t("Leave empty to send a short standard message.")}>
+              <Field className="mt-[14px]" label={s.open247 ? t("Out-of-hours handoff message") : t("Message sent outside office hours")} hint={s.open247 ? t("Added under Zeen's reply when a chat is handed over while your team is away. Leave empty to add nothing.") : t("Leave empty to send a short standard message.")}>
                 {(id) => <Input id={id} maxLength={300} placeholder={t("Our team will reply from 9am.")} value={s.awayMessage} onChange={(e) => set({ awayMessage: e.target.value })} />}
               </Field>
               {editingHours && <HoursDialog days={s.days} onClose={() => setEditingHours(false)} onDone={(days) => { set({ days }); setEditingHours(false); }} />}
@@ -195,7 +195,7 @@ export function SettingsView(p: SettingsProps) {
             <Section id="handoff" intro="When Zeen passes a chat to a person.">
               <SwitchRow label={t("Customer asks for a person")} title={t("Customer asks for a person")} note="Always on" checked locked />
               <SwitchRow label={t("Complaint or problem with a booking")} title={t("Complaint or problem with a booking")} note="Always on. This includes payment disputes and emergencies." checked locked />
-              <SwitchRow label={t("Zeen can't answer")} title={t("Zeen can't answer from your knowledge base")} note="Always on. She says the team will check, and the question goes to Unanswered." checked locked />
+              <SwitchRow label={t("Zeen can't answer")} title={t("Zeen can't answer from your knowledge base")} note="Always on. Zeen says the team will check, and the question goes to Unanswered." checked locked />
               <SwitchRow label={t("Trip value rule")} title={<>{t("Trip value is over")} <b className="text-mint-text">{formatMoney(s.rules.tripValue.over, p.currency)}</b></>} note="Big trips always get a human touch. Based on the customer's budget or the price Zeen quotes for their group." checked={s.rules.tripValue.on} onChange={(on) => set({ rules: { ...s.rules, tripValue: { ...s.rules.tripValue, on } } })}>
                 <div className="flex items-center gap-1 text-[13px] text-mist">
                   {symbol}

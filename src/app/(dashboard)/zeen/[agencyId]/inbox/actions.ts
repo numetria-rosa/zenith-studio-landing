@@ -95,7 +95,7 @@ export async function takeOverAction(agencyId: string, conversationId: string): 
   return assignChatAction(agencyId, conversationId, userId);
 }
 
-/** "Back to Zeen": she answers the next message, and the chat is no longer anyone's. */
+/** "Back to Zeen": Zeen answers the next message, and the chat is no longer anyone's. */
 export async function backToZeenAction(agencyId: string, conversationId: string): Promise<ActionDone> {
   const { agency } = await requireTravelMember(agencyId);
   const r = await resumeAi(agency.id, conversationId);

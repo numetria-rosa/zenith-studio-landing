@@ -90,7 +90,7 @@ export function InfoEditor({ agencyId, agencyName, agentName, initial, destinati
 
           <Card as="section" className="p-6">
             <h2 className="m-0 text-[19px] font-semibold">{tl("When Zeen uses it")}</h2>
-            <div className="mt-1 text-[13.5px] text-mist">{tl("Helps her pick the right info for each chat.")}</div>
+            <div className="mt-1 text-[13.5px] text-mist">{tl("Helps Zeen pick the right info for each chat.")}</div>
             <Field className="mt-4" label={tl("Use when customers ask about")}>{(fid) => <Input id={fid} placeholder={INFO_META[f.type].when.replace("When customers ", "")} value={f.useWhen} onChange={(e) => upd({ useWhen: e.target.value })} />}</Field>
             <div className="mt-4">
               <div className="mb-2 text-[13.5px] text-soft" id="info-places">{tl("Linked destinations")}</div>

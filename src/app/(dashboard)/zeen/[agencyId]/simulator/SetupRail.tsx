@@ -12,7 +12,7 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 );
 const LINK = "mb-[10px] mt-2 inline-block text-[13.5px] text-cyan-text no-underline";
 
-/** The column beside the test chat: how Zeen is set up, and what she can answer from. */
+/** The column beside the test chat: how Zeen is set up, and what it can answer from. */
 export async function SetupRail({ base, data }: { base: string; data: RailData }) {
   const t = await getT();
   return (
@@ -32,7 +32,7 @@ export async function SetupRail({ base, data }: { base: string; data: RailData }
       </Card>
       <div className="flex gap-3 rounded-[18px] border border-[rgba(199,176,255,0.25)] bg-[rgba(139,92,246,0.08)] p-4 text-[13.5px] leading-[1.5] text-soft">
         <ZIcon name="info" size={18} className="shrink-0 text-[#C7B0FF]" />
-        <span>{t("When Zeen doesn’t know, she never guesses. The question lands in Knowledge base › Unanswered for you to fill in.")}</span>
+        <span>{t("When Zeen doesn’t know, it never guesses. The question lands in Knowledge base › Unanswered for you to fill in.")}</span>
       </div>
     </>
   );

@@ -44,6 +44,9 @@ export async function teamReasonFor(agencyId: string, context: Pick<TravelContex
     const flagged = faqs.find((f) => cleanFaq(f.fields).handoffAfter);
     if (flagged) return `answered "${flagged.title}", which you set to hand over afterwards`;
   }
+  // "I'll check with the team" after a part answer: someone has to hear it, or nobody gets back to the customer.
+  // ponytail: English wording only, like the other phrase checks.
+  if (/\b(?:I|we)(?:['’]ll| will) check\b/i.test(reply)) return "Zeen told the customer it will check, so they are waiting to hear from you";
   // A calculated quote is the exact head count and value; otherwise they are read from the chat.
   const travellers = quoted?.travellers ?? travellersIn(context.group, fields);
   const value = quoted ? Math.max(quoted.total, fields?.budgetGbp ?? 0) : tripValue({ budget: fields?.budgetGbp, travellers, reply, matches: context.matches });

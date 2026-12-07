@@ -314,7 +314,7 @@ export function PackageEditor({ agencyId, currency, initial, trips }: Props) {
             <div className="ml-auto mt-2 max-w-[92%] rounded-[14px_14px_4px_14px] border border-[rgba(61,220,151,0.3)] bg-[rgba(61,220,151,0.10)] px-[13px] py-[11px] text-[13.5px] leading-[1.55]">
               {preview.bold ? <>{preview.answer.split(preview.bold)[0]}<b className="text-mint-text">{preview.bold}</b>{preview.answer.split(preview.bold).slice(1).join(preview.bold)}</> : preview.answer}
             </div>
-            <Hint>{t("An example. Zeen writes each reply herself from what you enter.")}</Hint>
+            <Hint>{t("An example. Zeen writes each reply itself from what you enter.")}</Hint>
           </div>
 
           <Card className="mt-4 px-5 py-[18px]">

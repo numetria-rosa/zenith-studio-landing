@@ -21,7 +21,8 @@ export type QuoteOutcome =
 
 const MAX_PEOPLE = 100;
 
-const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+// "&" is punctuation here, so the word "and" goes too: "Dubai and Maldives" is "Dubai & Maldives".
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\band\b ?/g, "").trim();
 
 /** The one entry a name points at: the exact name, else the only one that contains it or is contained in it (whole words). */
 export function byName<T>(wanted: string | null | undefined, list: T[], name: (x: T) => string): T | null {

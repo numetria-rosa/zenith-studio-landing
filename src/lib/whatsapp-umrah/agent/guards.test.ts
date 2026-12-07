@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confidenceCheck, groundingCheck, hedgeCheck, lengthCheck, noKbSourceCheck, runGuards, scopeGuard, unsupportedPromiseCheck, falseBookingClaimCheck, perPersonClaimCheck, perPersonFigureCheck, quoteConsistencyCheck } from "./guards";
+import { confidenceCheck, groundingCheck, hedgeCheck, lengthCheck, noKbSourceCheck, runGuards, scopeGuard, unsupportedPromiseCheck, falseBookingClaimCheck, perPersonClaimCheck, perPersonFigureCheck, quoteConsistencyCheck, unsupportedServiceCheck } from "./guards";
 import type { AgentDraft } from "./types";
 
 const baseDraft = (overrides: Partial<AgentDraft> = {}): AgentDraft => ({
@@ -314,5 +314,48 @@ describe("quoteConsistencyCheck: the exact quote for a known package and party",
     expect(quoteConsistencyCheck(say(`For 1 traveller on ${ramadan} the total is £3,950.`), packages)).toBeNull();
     expect(quoteConsistencyCheck(say(`2 adults and 1 child on ${ramadan}: total £8,000.`), packages)).toBeNull();
     expect(quoteConsistencyCheck(say(`Compare ${ramadan} and 7 Night Economy Umrah: total for 2 £9,999.`), packages)).toBeNull();
+  });
+});
+
+describe("unsupportedServiceCheck", () => {
+  const kb = "Trip: Loch Ness escape from Edinburgh\nIncluded: Private guided tour, Experienced local guide, Door-to-door service";
+  const check = (reply: string, text = kb) => unsupportedServiceCheck(baseDraft({ reply }), text)?.guard ?? null;
+
+  it("rejects the airport pick up Zeen invented in a test (6 Dec 2026)", () => {
+    expect(check("\u2705 Yes, it\u2019s a private guided tour and we pick you up at the airport. When would you like to travel?")).toBe("unsupported_service");
+    expect(runGuards(baseDraft({ reply: "We pick you up at the airport.", kbIdsUsed: ["c1"] }), kb).map((f) => f.guard)).toContain("unsupported_service");
+  });
+
+  it("rejects other services the knowledge base never mentions", () => {
+    for (const reply of ["Airport transfers are included.", "Travel insurance comes with it.", "The hotel has free Wi-Fi.", "Breakfast is included.", "You get free cancellation."]) expect(check(reply)).toBe("unsupported_service");
+  });
+
+  it("passes what the knowledge base does say, in the reply's own spelling", () => {
+    expect(check("We pick you up in Edinburgh, it is a door\u2011to\u2011door service.")).toBeNull();
+    expect(check("Airport transfers are included.", "Included: Return flights, Airport transfers")).toBeNull();
+    expect(check("Breakfast, lunch and dinner are included.", "Hotel: Coral, All inclusive")).toBeNull();
+    expect(check("Breakfast and dinner are included.", "Hotel: Chalet, Half board")).toBeNull();
+  });
+
+  it("rejects a 'no' the knowledge base never said", () => {
+    expect(check("Travel insurance and lunch are not included.")).toBe("unsupported_service");
+    expect(check("We do not have an airport pick-up.")).toBe("unsupported_service");
+    expect(check("We don't pick up from the airport.")).toBe("unsupported_service");
+    expect(check("Airport transfers are not included.", "Not included: Airport transfers")).toBeNull();
+  });
+
+  it("passes a question, a check with the team or not knowing", () => {
+    expect(check("I don't have details about parking.")).toBeNull();
+    expect(check("I'll check with the team whether we can pick you up at the airport.")).toBeNull();
+    expect(check("Do you need an airport transfer?")).toBeNull();
+    expect(check("You can pay by bank transfer.")).toBeNull();
+  });
+});
+
+describe("a number with its unit stuck to it", () => {
+  const draft = (reply: string) => ({ reply, language: "en" as const, intent: "package_question" as const, confidence: 0.9, kbIdsUsed: ["a"] }) as unknown as Parameters<typeof groundingCheck>[0];
+  it("is the same number as with a space, and is still checked", () => {
+    expect(groundingCheck(draft("20 kg luggage each"), "20kg luggage per person")).toBeNull();
+    expect(groundingCheck(draft("30kg luggage each"), "20kg luggage per person")?.guard).toBe("grounding");
   });
 });
