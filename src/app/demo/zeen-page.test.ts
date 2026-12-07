@@ -99,8 +99,8 @@ describe("Zeen's public page", () => {
   });
   it("explains the trial with the product's own numbers and a counter screenshot that exists", () => {
     const strip = html.slice(html.indexOf('id="trial"'), html.indexOf('<div class="plans">'));
-    expect(strip).toContain(`${ZEEN_TRIAL.days} days, ${ZEEN_TRIAL.replies} AI replies`);
-    expect(strip).toContain(`up to ${ZEEN_TRIAL.replies} AI replies`);
+    expect(strip).toContain(`${ZEEN_TRIAL.days} days, ${ZEEN_TRIAL.replies} free AI replies`);
+    expect(strip).toContain(`up to ${ZEEN_TRIAL.replies} free AI replies`);
     expect(strip).toContain(`out of your ${ZEEN_TRIAL.replies}`);
     expect(strip).toContain("/demos/uk/zeen/trial-counter.webp");
     expect(existsSync("public/demos/uk/zeen/trial-counter.webp")).toBe(true);
