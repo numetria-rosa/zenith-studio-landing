@@ -22,6 +22,14 @@ const OWN_HOST = /(^|\.)zenith-studio\.site$/;
 const CHECKOUT_ID = /whop\.com\/checkout\/(ch_[A-Za-z0-9]+)/;
 /** play = chat demo, sim:N = a simulator scenario, view:X = a dashboard tab, faq, scroll:N percent, time:N seconds on the page. */
 export const ENGAGE_TARGET = /^(play|faq|sim:\d{1,2}|view:[a-z-]{1,20}|scroll:(25|50|75|90)|time:(30|60|120))$/;
+/** Which pay button a checkout id is, on the Zeen page (docs/unit-economics.md). */
+const ZEEN_BUTTONS: Record<string, string> = {
+  ch_znpSBYfSqqrpBlx: "Zeen Starter monthly",
+  ch_JWj6I98xItnZQGz: "Zeen Agency Pro monthly",
+  ch_Sgy6U8USfnNyDo7: "Zeen Starter yearly",
+  ch_VlDwYX3drBFie06: "Zeen Agency Pro yearly",
+};
+export const checkoutName = (id: string | null): string | null => (id ? (ZEEN_BUTTONS[id] ?? null) : null);
 const clip = (v: unknown, n = 120): string | null => (typeof v === "string" && v ? v.slice(0, n) : null);
 
 /** The stored event for one beacon, or null when it should be ignored (bots, other sites, nonsense). */
@@ -81,7 +89,7 @@ export function checkoutAlertText(e: DemoEventData, agency?: string | null): Ale
     body: [
       agency ? `${agency} clicked a checkout button.` : `Someone clicked a checkout button.`,
       `Page: ${e.path}`,
-      `Checkout link: ${e.target ?? "not recognised"}`,
+      `Checkout link: ${checkoutName(e.target) ?? e.target ?? "not recognised"}`,
       `Country: ${e.country ?? "unknown"}`,
       campaignLine(e),
       ``,

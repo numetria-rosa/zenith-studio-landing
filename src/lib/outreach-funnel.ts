@@ -1,10 +1,12 @@
-/* The Umrah outreach funnel from the two tables that hold it: OutreachContact (who was emailed, delivery, replies) and
+/* The cold-email funnel (Umrah and Zeen) from the two tables that hold it: OutreachContact (who was emailed, delivery, replies) and
    DemoHit (page views, engagement, checkout clicks). Pure, so the numbers are tested. */
+
+import { checkoutName } from "@/lib/demo-events";
 
 export type FunnelContact = { code: string; name: string; market: string; status: string; emailedAt: Date | null; repliedAt: Date | null; suppressed: boolean };
 export type FunnelHit = { kind: string; target: string | null; contact: string | null; utmCampaign: string | null; createdAt: Date };
 
-export const MARKETS = ["uk", "us", "ca", "au", "za", "fr"];
+export const MARKETS = ["uk", "us", "ca", "au", "za", "fr", "zeen-uk"];
 const marketOrder = (m: string) => (MARKETS.includes(m) ? MARKETS.indexOf(m) : MARKETS.length);
 
 export type MarketRow = {
@@ -24,9 +26,9 @@ export type MarketRow = {
   checkoutClicks: number;
 };
 
-/** Which market a hit belongs to: the campaign tag (umrah-uk), else the agency's own market. */
+/** Which market a hit belongs to: the campaign tag (umrah-uk is "uk", zeen-uk stays "zeen-uk"), else the agency's own market. */
 export function hitMarket(h: FunnelHit, byCode: Map<string, FunnelContact>): string | null {
-  const m = h.utmCampaign?.match(/^umrah-([a-z]{2})(?:-|$)/)?.[1];
+  const m = h.utmCampaign?.match(/^(?:umrah-([a-z]{2})|(zeen-[a-z]{2}))(?:-|$)/)?.slice(1).find(Boolean);
   if (m) return m;
   return h.contact ? (byCode.get(h.contact)?.market ?? null) : null;
 }
@@ -103,7 +105,9 @@ export function agenciesToFollowUp(contacts: FunnelContact[], hits: FunnelHit[])
     const a = acc.get(h.contact) ?? { score: 0, did: new Set<string>(), lastAt: h.createdAt, views: 0 };
     if (h.createdAt > a.lastAt) a.lastAt = h.createdAt;
     if (h.kind === "view") a.views++;
-    const p = h.kind === "view" ? null : pointsFor(h.kind === "engage" ? (h.target ?? "") : h.kind);
+    let p = h.kind === "view" ? null : pointsFor(h.kind === "engage" ? (h.target ?? "") : h.kind);
+    const plan = h.kind === "checkout" ? checkoutName(h.target) : null;
+    if (p && plan) p = [p[0], `${p[1]}: ${plan}`];
     if (p && !a.did.has(p[1])) {
       a.did.add(p[1]);
       a.score += p[0];

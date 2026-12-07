@@ -5,7 +5,7 @@ import { getWhopClient } from "@/lib/whop";
 import { agenciesToFollowUp, funnelByMarket } from "@/lib/outreach-funnel";
 import { HqTopbar } from "../HqTopbar";
 
-/* The Umrah cold-email funnel, per market: emailed, delivered, replied, who opened their link and who did something on the
+/* The cold-email funnel (Umrah markets and Zeen), per market: emailed, delivered, replied, who opened their link and who did something on the
    page, checkout clicks and payments. Below it, the named agencies to follow up first. The email side comes from
    OutreachContact (kept current by scripts/umrah-sync.mjs), the website side from DemoHit, payments from Whop. */
 const DAYS = 60;
@@ -43,7 +43,7 @@ export default async function HqOutreachFunnelPage() {
     <>
       <HqTopbar
         title="Outreach funnel"
-        subtitle={`Umrah cold emails, last ${DAYS} days of website activity. "Opened" can include a security scanner that behaves like a browser; "Engaged" (played the demo, scrolled, stayed) is the human signal. Agencies emailed before 17 Nov have links without a code, so their visits count by market only. ${paid === null ? "Payments could not be read from Whop right now." : `Paid WhatsApp agent payments in Whop: ${paid}.`}`}
+        subtitle={`Cold emails (zeen-uk is the UK travel agencies), last ${DAYS} days of website activity. "Opened" can include a security scanner that behaves like a browser; "Engaged" (played the demo, scrolled, stayed) is the human signal. Agencies emailed before 17 Nov have links without a code, so their visits count by market only. ${paid === null ? "Payments could not be read from Whop right now." : `Paid WhatsApp agent payments in Whop: ${paid}.`}`}
       />
       <section className="card">
         <div className="tbl-wrap">

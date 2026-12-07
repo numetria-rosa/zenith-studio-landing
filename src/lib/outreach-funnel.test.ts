@@ -46,3 +46,12 @@ describe("agenciesToFollowUp", () => {
     expect(list[1]).toMatchObject({ did: ["Opened the page only"], replied: true, suppressed: true });
   });
 });
+
+describe("Zeen links", () => {
+  const c = { code: "abc12345", name: "Beyond Tourism", market: "zeen-uk", status: "delivered", emailedAt: new Date(), repliedAt: null, suppressed: false };
+  const hit = { kind: "checkout", target: "ch_Sgy6U8USfnNyDo7", contact: c.code, utmCampaign: "zeen-uk", createdAt: new Date() };
+  it("count under their own market and name the pay button", () => {
+    expect(funnelByMarket([c], [hit])[0]).toMatchObject({ market: "zeen-uk", checkoutClicks: 1 });
+    expect(agenciesToFollowUp([c], [hit])[0]!.did).toEqual(["Clicked checkout: Zeen Starter yearly"]);
+  });
+});

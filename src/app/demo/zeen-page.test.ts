@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { ZEEN_PACK_PRICE, ZEEN_TRIAL, ZEEN_YEARLY_GBP, zeenPlan } from "@/lib/zeen/plans";
 import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
 import { SENSITIVE_DATA_REPLIES, HOLDING_MESSAGES } from "@/lib/whatsapp-umrah/agent/fixed-replies";
-import { ENGAGE_TARGET } from "@/lib/demo-events";
+import { checkoutName, ENGAGE_TARGET } from "@/lib/demo-events";
 
 /* Zeen's public page is hand-built HTML, so this fails if it drifts from what the product really sells. */
 const html = readFileSync("public/demos/uk/zeen-travel-advisor.html", "utf8");
@@ -56,6 +56,7 @@ describe("Zeen's public page", () => {
     expect(html).toMatch(/data-plan="Starter yearly" href="https:\/\/whop\.com\/checkout\/ch_Sgy6U8USfnNyDo7\/"/);
     expect(html).toMatch(/data-plan="Agency Pro yearly" href="https:\/\/whop\.com\/checkout\/ch_VlDwYX3drBFie06\/"/);
     expect(new Set(html.match(/whop\.com\/checkout\/ch_\w+/g)).size).toBe(4);
+    for (const [, id] of html.matchAll(/whop\.com\/checkout\/(ch_\w+)/g)) expect(checkoutName(id!)).toMatch(/^Zeen /);
     const docs = readFileSync("docs/unit-economics.md", "utf8");
     expect(docs).toContain("| Starter | GBP | https://whop.com/checkout/ch_znpSBYfSqqrpBlx/ |");
     expect(docs).toContain("| Agency Pro | GBP | https://whop.com/checkout/ch_JWj6I98xItnZQGz/ |");
