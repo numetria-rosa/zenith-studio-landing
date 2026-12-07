@@ -39,6 +39,10 @@ export const smartImportAllowed = (sub: { plan: WaPlan; status: string } | null 
     20 replies at the highest estimated cost, with room for Simulator tests. */
 export const ZEEN_TRIAL = { days: 3, replies: 20, budgetGbp: 0.25 };
 
+/** Paid yearly, in pounds only: 12 months less 15% (owner's decision, 2026-12-07). Replies still renew each calendar month.
+    At the full AI budget this is about 79% margin on Starter and 74% on Agency Pro. */
+export const ZEEN_YEARLY_GBP = { STARTER: 397.8, GROWTH: 805.8 };
+
 /** Extra replies: 500 for this price, one-time. */
 export const ZEEN_PACK_PRICE: Record<SoldCurrency, number> = { GBP: 15, USD: 19, EUR: 17 };
 export const ZEEN_PACK_GBP: Record<SoldCurrency, number> = { GBP: 15, USD: 13.5, EUR: 14 };

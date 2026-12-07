@@ -8,7 +8,7 @@ import type { SoldCurrency } from "./plans";
    `trial` plans start with the free trial and are what the public page sells. The `upgrade` plans are Agency Pro without a trial,
    used only by the Upgrade button, so moving up never gives a second free period. */
 
-export type ZeenWhopPlan = { plan: WaPlan; currency: SoldCurrency; kind: "trial" | "upgrade"; id: string };
+export type ZeenWhopPlan = { plan: WaPlan; currency: SoldCurrency; kind: "trial" | "upgrade"; yearly?: true; id: string };
 
 export const ZEEN_WHOP_PLANS: ZeenWhopPlan[] = [
   { plan: "STARTER", currency: "GBP", kind: "trial", id: "plan_fvHXY8eZiWsCC" },
@@ -17,6 +17,9 @@ export const ZEEN_WHOP_PLANS: ZeenWhopPlan[] = [
   { plan: "GROWTH", currency: "GBP", kind: "trial", id: "plan_GmiQnW0K2vlId" },
   { plan: "GROWTH", currency: "USD", kind: "trial", id: "plan_14n1rt8PuatXG" },
   { plan: "GROWTH", currency: "EUR", kind: "trial", id: "plan_FcakW16I6Kvfx" },
+  // Yearly, 15% off 12 months, pounds only (2026-12-07, scripts/create-zeen-yearly-whop-plans.mjs).
+  { plan: "STARTER", currency: "GBP", kind: "trial", yearly: true, id: "plan_3dubaZPmsiZQG" },
+  { plan: "GROWTH", currency: "GBP", kind: "trial", yearly: true, id: "plan_5pGn44F3eQFYH" },
   { plan: "GROWTH", currency: "GBP", kind: "upgrade", id: "plan_f4Oz65EVZp1nj" },
   { plan: "GROWTH", currency: "USD", kind: "upgrade", id: "plan_Ibrf2UC5Gq0ms" },
   { plan: "GROWTH", currency: "EUR", kind: "upgrade", id: "plan_JmqXRUB48yG6n" },

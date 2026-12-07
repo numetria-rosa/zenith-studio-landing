@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { ZEEN_PACK_PRICE, ZEEN_TRIAL, zeenPlan } from "@/lib/zeen/plans";
+import { ZEEN_PACK_PRICE, ZEEN_TRIAL, ZEEN_YEARLY_GBP, zeenPlan } from "@/lib/zeen/plans";
 import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
 import { SENSITIVE_DATA_REPLIES, HOLDING_MESSAGES } from "@/lib/whatsapp-umrah/agent/fixed-replies";
 import { ENGAGE_TARGET } from "@/lib/demo-events";
@@ -53,10 +53,34 @@ describe("Zeen's public page", () => {
     // The pound checkout links created with the plans (docs/unit-economics.md).
     expect(html).toMatch(/data-plan="Starter" href="https:\/\/whop\.com\/checkout\/ch_znpSBYfSqqrpBlx\/"/);
     expect(html).toMatch(/data-plan="Agency Pro" href="https:\/\/whop\.com\/checkout\/ch_JWj6I98xItnZQGz\/"/);
-    expect(new Set(html.match(/whop\.com\/checkout\/ch_\w+/g)).size).toBe(2);
+    expect(html).toMatch(/data-plan="Starter yearly" href="https:\/\/whop\.com\/checkout\/ch_Sgy6U8USfnNyDo7\/"/);
+    expect(html).toMatch(/data-plan="Agency Pro yearly" href="https:\/\/whop\.com\/checkout\/ch_VlDwYX3drBFie06\/"/);
+    expect(new Set(html.match(/whop\.com\/checkout\/ch_\w+/g)).size).toBe(4);
     const docs = readFileSync("docs/unit-economics.md", "utf8");
     expect(docs).toContain("| Starter | GBP | https://whop.com/checkout/ch_znpSBYfSqqrpBlx/ |");
     expect(docs).toContain("| Agency Pro | GBP | https://whop.com/checkout/ch_JWj6I98xItnZQGz/ |");
+    expect(docs).toContain("| Starter yearly | GBP | https://whop.com/checkout/ch_Sgy6U8USfnNyDo7/ |");
+    expect(docs).toContain("| Agency Pro yearly | GBP | https://whop.com/checkout/ch_VlDwYX3drBFie06/ |");
+  });
+  it("shows the yearly prices behind a monthly or yearly switch, 15% under twelve months", () => {
+    expect(html).toContain('id="bill-m" checked');
+    expect(html).toContain("Yearly, save 15%");
+    for (const [plan, key] of [[starter, "STARTER"], [pro, "GROWTH"]] as const) {
+      const year = ZEEN_YEARLY_GBP[key];
+      expect(year).toBeCloseTo(plan.price.GBP * 12 * 0.85, 2);
+      expect(html).toContain(`<b>£${year.toFixed(2)}</b><span>/ year</span>`);
+      expect(html).toContain(`£${(year / 12).toFixed(2)} a month, £${(plan.price.GBP * 12 - year).toFixed(2)} less`);
+    }
+  });
+  it("passes a partner's code on to the checkout, and ignores anything that isn't a username", () => {
+    const script = html.match(/<script id="partner">([\s\S]*?)<\/script>/)![1];
+    const checkout = (search: string) => {
+      const link = { href: "https://whop.com/checkout/ch_znpSBYfSqqrpBlx/" };
+      new Function("location", "document", script)({ search }, { querySelectorAll: () => [link] });
+      return link.href;
+    };
+    expect(checkout("?a=jane_travel")).toBe("https://whop.com/checkout/ch_znpSBYfSqqrpBlx/?a=jane_travel");
+    for (const bad of ["", "?a=", "?a=x%22%3E%3Cb", "?utm_source=x"]) expect(checkout(bad)).toBe("https://whop.com/checkout/ch_znpSBYfSqqrpBlx/");
   });
   it("shows nine languages and quotes the agent's real fixed replies", () => {
     expect(LANGUAGES).toHaveLength(9);

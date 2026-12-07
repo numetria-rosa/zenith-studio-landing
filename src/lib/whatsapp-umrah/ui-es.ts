@@ -1054,6 +1054,8 @@ export const UI_ES: Record<string, string> = {
   "seats": "puestos",
   "live trips and packages ·": "viajes y paquetes activos ·",
   "a month, billed through Whop": "al mes, facturado a través de Whop",
+  "a year, billed through Whop": "al año, facturado a través de Whop",
+  "To move to Agency Pro on yearly billing, email hello@zenith-studio.site.": "Para pasar a Agency Pro con facturación anual, escriba a hello@zenith-studio.site.",
   "Upgrade to Agency Pro ·": "Cambiar a Agency Pro ·",
   "Zeen keeps working until the end of the period you have paid for, then stops.": "Zeen sigue funcionando hasta el final del período pagado y luego se detiene.",
   "There is no subscription on this account.": "No hay ninguna suscripción en esta cuenta.",

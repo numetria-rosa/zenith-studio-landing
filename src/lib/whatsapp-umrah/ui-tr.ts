@@ -1054,6 +1054,8 @@ export const UI_TR: Record<string, string> = {
   "seats": "koltuk",
   "live trips and packages ·": "yayındaki gezi ve paket ·",
   "a month, billed through Whop": "aylık, Whop üzerinden faturalandırılır",
+  "a year, billed through Whop": "yıllık, Whop üzerinden faturalandırılır",
+  "To move to Agency Pro on yearly billing, email hello@zenith-studio.site.": "Yıllık faturalandırmayla Agency Pro'ya geçmek için hello@zenith-studio.site adresine yazın.",
   "Upgrade to Agency Pro ·": "Agency Pro'ya yükselt ·",
   "Zeen keeps working until the end of the period you have paid for, then stops.": "Zeen, ödediğiniz dönemin sonuna kadar çalışmaya devam eder, sonra durur.",
   "There is no subscription on this account.": "Bu hesapta abonelik yok.",

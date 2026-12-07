@@ -20,6 +20,7 @@ vi.mock("@/lib/zeen/whop-ids", () => {
   const plans = [
     { plan: "STARTER", currency: "GBP", kind: "trial", id: "plan_zs_gbp" },
     { plan: "GROWTH", currency: "USD", kind: "trial", id: "plan_zp_usd" },
+    { plan: "STARTER", currency: "GBP", kind: "trial", yearly: true, id: "plan_zs_year" },
     { plan: "GROWTH", currency: "GBP", kind: "upgrade", id: "plan_zu_gbp" },
   ];
   return { ZEEN_WHOP_PLANS: plans, ZEEN_PACK_PLAN_IDS: { GBP: "plan_pack_gbp", USD: "", EUR: "" }, zeenWhopPlan: (id: string | null) => plans.find((p) => p.id === id) ?? null, zeenUpgradePlanId: (c: string) => plans.find((p) => p.kind === "upgrade" && p.currency === c)?.id ?? "" };
@@ -235,9 +236,12 @@ describe("extra replies for Zeen", () => {
 });
 
 describe("what Settings shows", () => {
-  const sub = { plan: "STARTER" as const, status: "ACTIVE" as const, whopMembershipId: "mem_1", trialEndsAt: null };
+  const sub = { plan: "STARTER" as const, status: "ACTIVE" as const, whopMembershipId: "mem_1", whopPlanId: "plan_zs_gbp", trialEndsAt: null };
   it("offers a paid Starter an upgrade and more replies", () => {
     expect(billingFor(sub, "GBP")).toMatchObject({ planName: "Zeen Starter", price: "£39", packPrice: "£15", upgrade: "£79 a month", trialNote: null });
+  });
+  it("shows a yearly payer the yearly price and no monthly upgrade", () => {
+    expect(billingFor({ ...sub, whopPlanId: "plan_zs_year" }, "GBP")).toMatchObject({ price: "£397.80", yearly: true, upgrade: null, packPrice: "£15" });
   });
   it("on trial offers the upgrade but no packs, and says the limit", () => {
     const b = billingFor({ ...sub, trialEndsAt: new Date("2026-12-04T10:00:00Z") }, "EUR");
