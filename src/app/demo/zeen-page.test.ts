@@ -25,8 +25,8 @@ describe("Zeen's public page", () => {
   it("sells the real plans: prices, replies, seats, catalogue, trial and extra replies", () => {
     for (const p of [starter, pro]) {
       expect(html).toContain(`<b>£${p.price.GBP}</b>`);
-      expect(html).toContain(`Up to ${p.replies.toLocaleString("en-GB")} AI replies a month`);
-      expect(html).toContain(`Up to ${p.catalogue} live trips and group packages`);
+      expect(html).toContain(`Up to ${p.replies.toLocaleString("en-GB")} AI replies / month`);
+      expect(html).toContain(`Up to ${p.catalogue} live trips &amp; group packages`);
     }
     expect(html).toContain("1 team seat");
     expect(html).toContain(`${pro.seats} team seats`);
@@ -45,9 +45,10 @@ describe("Zeen's public page", () => {
   });
   it("offers Smart import on the Agency Pro card only", () => {
     const [starterCard, proCard] = html.slice(html.indexOf('<div class="plans">'), html.indexOf('<div class="incl2"')).split('<div class="pc alt">');
-    expect(starterCard).not.toContain("Smart import");
+    expect(starterCard).not.toContain("Smart Knowledge");
+    expect(proCard).toContain("Recommended");
     expect(proCard).toContain("Everything in Starter, plus:");
-    expect(proCard).toContain("Smart import");
+    expect(proCard).toContain("Smart Knowledge Base Import");
   });
   it("sends each plan to its own pound checkout, and no other", () => {
     // The pound checkout links created with the plans (docs/unit-economics.md).
