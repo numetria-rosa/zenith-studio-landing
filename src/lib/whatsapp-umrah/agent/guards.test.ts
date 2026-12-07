@@ -326,6 +326,11 @@ describe("unsupportedServiceCheck", () => {
     expect(runGuards(baseDraft({ reply: "We pick you up at the airport.", kbIdsUsed: ["c1"] }), kb).map((f) => f.guard)).toContain("unsupported_service");
   });
 
+  it("rejects the taxes and fees Zeen added in a recording (7 Dec 2026)", () => {
+    expect(check("- All taxes and airport fees")).toBe("unsupported_service");
+    expect(check("Tourist tax is not included.", "Not included: Tourist tax")).toBeNull();
+  });
+
   it("rejects other services the knowledge base never mentions", () => {
     for (const reply of ["Airport transfers are included.", "Travel insurance comes with it.", "The hotel has free Wi-Fi.", "Breakfast is included.", "You get free cancellation."]) expect(check(reply)).toBe("unsupported_service");
   });

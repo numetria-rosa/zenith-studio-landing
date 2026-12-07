@@ -217,7 +217,7 @@ export function packagePreview(p: PackageFields, trip: TripFields | null, curren
   if (!p.name.trim() || p.total === null) return { question, answer: "I'll check the price with the team and come back to you.", bold: null };
   const bold = `${formatMoney(p.total, currency)} in total`;
   const per = perPayingPerson(p);
-  const inc = includedLabels(p).map((x) => x.toLowerCase());
+  const inc = includedLabels(p).map((x) => (/[A-Z]/.test(x.slice(1)) ? x : x.toLowerCase()));
   const withText = inc.length ? `, with ${inc.length > 1 ? `${inc.slice(0, -1).join(", ")} and ${inc[inc.length - 1]}` : inc[0]}` : "";
   const perText = per !== null && p.mentionPerPerson ? ` (about ${formatMoney(per, currency)} each)` : "";
   return { question, answer: `Our ${p.name} package is ${bold} for ${whoText(p).replace(", ", " and ")}${perText}${withText}. Shall I check dates?`, bold };

@@ -135,7 +135,9 @@ describe("tripPreview", () => {
     const p = tripPreview({ ...bali(), included: [{ label: "Return flights", state: "included" }, { label: "Airport transfers", state: "included" }, { label: "Breakfast", state: "included" }] }, "GBP", today);
     expect(p.question).toBe("Any Bali deals in January for 2?");
     expect(p.bold).toBe("£1,090 per person");
-    expect(p.answer).toBe("Our Bali Escape is £1,090 per person in January for 7 nights, with flights from Heathrow or Manchester, airport transfers and breakfast. Next departure is 14 June. Shall I hold it?");
+    expect(p.answer).toBe("Our Bali Escape is £1,090 per person in January for 7 nights, with flights from Heathrow or Manchester, airport transfers and breakfast. Next departure is 14 June. Would you like to book it?");
+    const named = { ...emptyTrip(), name: "Phuket", seasons: [{ name: "", dates: "", adult: 900, child: null, single: null }], included: [{ label: "James Bond Island tour", state: "included" as const }] };
+    expect(tripPreview(named).answer).toContain("with James Bond Island tour");
   });
   it("hands off instead of inventing a price", () => {
     expect(tripPreview({ ...emptyTrip(), name: "Bali Escape" }).answer).toBe("I'll check the price with the team and come back to you.");

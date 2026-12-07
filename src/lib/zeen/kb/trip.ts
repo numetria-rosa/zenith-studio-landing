@@ -340,11 +340,11 @@ export function tripPreview(t: TripFields, currency: Currency = "GBP", today = n
   const bold = `${formatMoney(priced.adult, currency)} per person`;
   const bits: string[] = [];
   if (t.includesFlights && t.airports.length) bits.push(`flights from ${t.airports.map((a) => a.replace(/^London /, "")).join(" or ")}`);
-  const inc = t.included.filter((x) => x.state === "included" && !/flight/i.test(x.label)).map((x) => x.label.toLowerCase());
+  const inc = t.included.filter((x) => x.state === "included" && !/flight/i.test(x.label)).map((x) => (/[A-Z]/.test(x.label.slice(1)) ? x.label : x.label.toLowerCase()));
   bits.push(...inc);
   const withText = bits.length ? `, with ${bits.length > 1 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits[0]}` : "";
   const next = nextDeparture(t, today);
   const nextText = next ? ` Next departure is ${next.date.getUTCDate()} ${FULL_MONTHS[next.date.getUTCMonth()]}.` : "";
   const nights = t.nights ? ` for ${t.nights} night${t.nights === 1 ? "" : "s"}` : "";
-  return { question, answer: `Our ${t.name} is ${bold}${month ? ` in ${month}` : ""}${nights}${withText}.${nextText} Shall I hold it?`, bold };
+  return { question, answer: `Our ${t.name} is ${bold}${month ? ` in ${month}` : ""}${nights}${withText}.${nextText} Would you like to book it?`, bold };
 }

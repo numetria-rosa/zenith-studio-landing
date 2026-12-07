@@ -281,6 +281,8 @@ const SERVICE_CLAIMS: [string, RegExp, RegExp][] = [
   ["a pick up", /\bpick(?:ed|ing)?[ -]?(?:you |them |us )?up\b|\bcollect(?:ed)? (?:you|from your)\b/i, /pick[ -]?(?:you )?up|collect|door[ -]to[ -]door|transfer/i],
   ["transfers", /(?<!bank )\btransfers?\b/i, /(?<!bank )transfer|pick[ -]?up|door[ -]to[ -]door/i],
   ["insurance", /\binsurance\b/i, /insurance/i],
+  ["taxes", /\btax(?:es)?\b/i, /\btax/i],
+  ["fees", /\b(?:airport|local|resort) (?:fees|charges)\b/i, /\b(?:fees?|charges?)\b/i],
   ["parking", /\bparking\b/i, /parking/i],
   ["Wi-Fi", /\bwi-?fi\b/i, /wi-?fi/i],
   ["breakfast", /\bbreakfast\b/i, new RegExp(`breakfast|b&b|half[ -]board|${BOARD}`, "i")],
