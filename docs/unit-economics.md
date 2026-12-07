@@ -198,7 +198,7 @@ Dollar and euro links are not published: see the budget notes above.
 | Starter yearly | GBP | https://whop.com/checkout/ch_Sgy6U8USfnNyDo7/ |
 | Agency Pro yearly | GBP | https://whop.com/checkout/ch_VlDwYX3drBFie06/ |
 
-Yearly (2026-12-07, pounds only): 12 months less 15%, £397.80 and £805.80, same 3-day trial and 20 replies. Replies and the
+Yearly (2026-12-07, pounds only): the price of 10 months (2 months free), £390 and £790, same 3-day trial and 20 replies. Replies and the
 AI budget still renew each calendar month. With the whole AI budget used, margin is about 79% on Starter and 74% on Agency
 Pro (monthly: about 81% and 77%). Settings offers yearly payers no Upgrade button, because that checkout is monthly and
 would drop the year already paid for: they email us to move to Agency Pro. No refund policy for yearly plans is decided.

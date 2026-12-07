@@ -1,4 +1,4 @@
-// One-off script: adds Zeen's yearly pound plans (15% off 12 months) to the existing hidden Zeen product, each with the
+// One-off script: adds Zeen's yearly pound plans (2 months free) to the existing hidden Zeen product, each with the
 // same 3-day trial and return address as the monthly ones (see create-zeen-whop-plans.mjs for the Whop doc links).
 // A plain run only PRINTS what it would create; nothing changes in Whop without --create.
 //
@@ -10,10 +10,10 @@ import Whop from "@whop/sdk";
 
 const PRODUCT_ID = "prod_5V90IDjbMnB9o";
 const REDIRECT_URL = `${(process.env.SITE_URL || "https://zenith-studio.site").replace(/\/$/, "")}/api/auth/claim?product=zeen`;
-// 12 x the monthly price, less 15%. Must match ZEEN_YEARLY_GBP in src/lib/zeen/plans.ts.
+// 10 x the monthly price. Must match ZEEN_YEARLY_GBP in src/lib/zeen/plans.ts.
 const PLANS = [
-  { plan: "STARTER", title: "Zeen Starter GBP yearly", price: 397.8, description: "1,000 AI replies a month, 1 team seat, 15 live trips and group packages. Billed yearly." },
-  { plan: "GROWTH", title: "Zeen Agency Pro GBP yearly", price: 805.8, description: "2,500 AI replies a month, 3 team seats, 30 live trips and group packages. Billed yearly." },
+  { plan: "STARTER", title: "Zeen Starter GBP yearly", price: 390, description: "1,000 AI replies a month, 1 team seat, 15 live trips and group packages. Billed yearly." },
+  { plan: "GROWTH", title: "Zeen Agency Pro GBP yearly", price: 790, description: "2,500 AI replies a month, 3 team seats, 30 live trips and group packages. Billed yearly." },
 ];
 
 const create = process.argv.includes("--create");

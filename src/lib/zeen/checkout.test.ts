@@ -241,7 +241,7 @@ describe("what Settings shows", () => {
     expect(billingFor(sub, "GBP")).toMatchObject({ planName: "Zeen Starter", price: "£39", packPrice: "£15", upgrade: "£79 a month", trialNote: null });
   });
   it("shows a yearly payer the yearly price and no monthly upgrade", () => {
-    expect(billingFor({ ...sub, whopPlanId: "plan_zs_year" }, "GBP")).toMatchObject({ price: "£397.80", yearly: true, upgrade: null, packPrice: "£15" });
+    expect(billingFor({ ...sub, whopPlanId: "plan_zs_year" }, "GBP")).toMatchObject({ price: "£390", yearly: true, upgrade: null, packPrice: "£15" });
   });
   it("on trial offers the upgrade but no packs, and says the limit", () => {
     const b = billingFor({ ...sub, trialEndsAt: new Date("2026-12-04T10:00:00Z") }, "EUR");

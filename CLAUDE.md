@@ -192,7 +192,7 @@ The agent:
 - **Zeen (travel) has its own plans (decided 2026-11-29):** Starter GBP 39 (1,000 replies, 1 seat, 15 live trips and
   packages) and Agency Pro GBP 79 (2,500, 3, 30); extra 500 replies GBP 15; trial 3 days and 20 replies (lowered from 50 on 2026-11-30). Its marketing
   describes it as an "AI travel advisor"; the product and agent name is Zeen. Owner kept the
-  Haiku 4.5 backup and accepted about 77% margin on Agency Pro (exception to the 80% rule); Starter stays at 80% or more. See zeen/plans.ts and docs/unit-economics.md. Yearly (2026-12-07, GBP only): 15% off, same trial; margin about 79% and 74%.
+  Haiku 4.5 backup and accepted about 77% margin on Agency Pro (exception to the 80% rule); Starter stays at 80% or more. See zeen/plans.ts and docs/unit-economics.md. Yearly (2026-12-07, GBP only): 2 months free (£390 and £790), same trial; margin about 79% and 74%.
 - **AI backups (2026-12-02, owner's decision):** when Groq fails (a rate limit fails at once, no waiting), or its draft fails a
   check: Cerebras (gpt-oss-120b, free tier, CEREBRAS_API_KEY), then Mistral and OpenRouter only if their key AND MISTRAL_ENABLED / OPENROUTER_ENABLED=true are set (off for now: the owner keeps the Mistral key), then Claude
   last (agent/backups.ts, both agents). Live-tested 2026-12-02: Cerebras works; Mistral answers 402 (its API needs paid

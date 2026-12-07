@@ -63,14 +63,14 @@ describe("Zeen's public page", () => {
     expect(docs).toContain("| Starter yearly | GBP | https://whop.com/checkout/ch_Sgy6U8USfnNyDo7/ |");
     expect(docs).toContain("| Agency Pro yearly | GBP | https://whop.com/checkout/ch_VlDwYX3drBFie06/ |");
   });
-  it("shows the yearly prices behind a monthly or yearly switch, 15% under twelve months", () => {
+  it("shows the yearly prices behind a monthly or yearly switch, ten months for twelve", () => {
     expect(html).toContain('id="bill-m" checked');
-    expect(html).toContain("Yearly, save 15%");
+    expect(html).toContain("Yearly, save 17%");
     for (const [plan, key] of [[starter, "STARTER"], [pro, "GROWTH"]] as const) {
       const year = ZEEN_YEARLY_GBP[key];
-      expect(year).toBeCloseTo(plan.price.GBP * 12 * 0.85, 2);
-      expect(html).toContain(`<b>£${year.toFixed(2)}</b><span>/ year</span>`);
-      expect(html).toContain(`£${(year / 12).toFixed(2)} a month, £${(plan.price.GBP * 12 - year).toFixed(2)} less`);
+      expect(year).toBe(plan.price.GBP * 10);
+      expect(html).toContain(`<b>£${year}</b><span>/ year</span>`);
+      expect(html).toContain(`2 months free: £${plan.price.GBP * 12 - year} less`);
     }
   });
   it("passes a partner's code on to the checkout, and ignores anything that isn't a username", () => {
