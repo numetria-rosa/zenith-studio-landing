@@ -2487,3 +2487,20 @@ model WaInternalNote {
   @@index([conversationId])
 }
 
+
+// A request for Zeen Business from the form on Zeen's public page (plan set up on request, see lib/zeen/plans.ts).
+model ZeenBusinessRequest {
+  id         String   @id @default(cuid())
+  agencyName String
+  name       String
+  email      String
+  website    String   @default("")
+  teamSize   String
+  trips      String
+  whatsapp   String
+  billing    String
+  contact    String? // outreach tracking code from the link they came from
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}

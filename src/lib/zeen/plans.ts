@@ -43,6 +43,10 @@ export const ZEEN_TRIAL = { days: 3, replies: 20, budgetGbp: 0.25 };
     At the full AI budget this is about 79% margin on Starter and 74% on Agency Pro. */
 export const ZEEN_YEARLY_GBP = { STARTER: 390, GROWTH: 790 };
 
+/** Zeen Business (owner's decision, 2026-12-08): offered on the public page and in emails to bigger agencies, set up on request.
+    Nothing is built or sold in Whop until an agency asks; test replies with 100 trips first (past 30 Zeen reads only the closest). */
+export const ZEEN_BUSINESS = { gbpMonthly: 299, gbpYearly: 2990, replies: 6000, seats: 10, catalogue: 100 };
+
 /** Extra replies: 500 for this price, one-time. */
 export const ZEEN_PACK_PRICE: Record<SoldCurrency, number> = { GBP: 15, USD: 19, EUR: 17 };
 export const ZEEN_PACK_GBP: Record<SoldCurrency, number> = { GBP: 15, USD: 13.5, EUR: 14 };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { ZEEN_PACK_PRICE, ZEEN_TRIAL, ZEEN_YEARLY_GBP, zeenPlan } from "@/lib/zeen/plans";
+import { ZEEN_BUSINESS, ZEEN_PACK_PRICE, ZEEN_TRIAL, ZEEN_YEARLY_GBP, zeenPlan } from "@/lib/zeen/plans";
 import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
 import { SENSITIVE_DATA_REPLIES, HOLDING_MESSAGES } from "@/lib/whatsapp-umrah/agent/fixed-replies";
 import { checkoutName, ENGAGE_TARGET } from "@/lib/demo-events";
@@ -32,6 +32,16 @@ describe("Zeen's public page", () => {
     expect(html).toContain(`${pro.seats} team seats`);
     expect(html).toContain(`${ZEEN_TRIAL.days} days free · ${ZEEN_TRIAL.replies} AI replies`);
     expect(html).toContain(`Add 500 for £${ZEEN_PACK_PRICE.GBP}`);
+  });
+  it("offers Zeen Business on request, with a form and no checkout", () => {
+    const card = html.slice(html.indexOf('<span class="eyebrow m">Zeen Business'), html.indexOf('<div class="incl2"'));
+    expect(card).toContain(`<b>£${ZEEN_BUSINESS.gbpMonthly}</b>`);
+    expect(card).toContain(`<b>£${ZEEN_BUSINESS.gbpYearly.toLocaleString("en-GB")}</b>`);
+    expect(card).toContain(`Up to ${ZEEN_BUSINESS.replies.toLocaleString("en-GB")} AI replies / month`);
+    expect(card).toContain(`${ZEEN_BUSINESS.seats} team seats`);
+    expect(card).toContain(`Up to ${ZEEN_BUSINESS.catalogue} live trips and group packages`);
+    expect(card).toContain("Request Zeen Business");
+    expect(card).not.toContain("whop.com");
   });
   it("compares the plans row by row, with the numbers and the differences the product enforces", () => {
     const row = (feature: string) => html.match(new RegExp(`<tr[^>]*><th scope="row">${feature}[^<]*</th><td>(.*?)</td><td>(.*?)</td></tr>`))!.slice(1).map((c) => (c.includes("Not included") ? false : c.includes(">Included<") ? true : c));
