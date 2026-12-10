@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { getWhopClient } from "@/lib/whop";
-import { agenciesToFollowUp, funnelByMarket } from "@/lib/outreach-funnel";
+import { agenciesToFollowUp, funnelByMarket, linkedinPosts } from "@/lib/outreach-funnel";
 import { HqTopbar } from "../HqTopbar";
 
 /* The cold-email funnel (Umrah markets and Zeen), per market: emailed, delivered, replied, who opened their link and who did something on the
@@ -37,6 +37,7 @@ export default async function HqOutreachFunnelPage() {
   ]);
   const rows = funnelByMarket(contacts, hits);
   const agencies = agenciesToFollowUp(contacts, hits);
+  const posts = linkedinPosts(hits);
   const sum = (f: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + f(r), 0);
 
   return (
@@ -149,6 +150,50 @@ export default async function HqOutreachFunnelPage() {
                   <td>{a.did.join(", ")}</td>
                   <td className="muted">{when(a.lastAt)}</td>
                   <td>{a.suppressed ? "Do not contact" : a.replied ? "Replied" : "Follow up"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="card" style={{ marginTop: 16 }}>
+        <h2 style={{ margin: "0 0 4px", fontSize: 16 }}>LinkedIn posts</h2>
+        <p className="muted" style={{ margin: "0 0 12px" }}>
+          Visits to the Zeen demo page from each post (utm_campaign linkedin-&lt;post&gt;). Link previews and bots are not counted.
+        </p>
+        <div className="tbl-wrap">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th>Post</th>
+                <th>Page views</th>
+                <th>Engaged</th>
+                <th>Get started</th>
+                <th>Checkout clicks</th>
+                <th>Last visit (UTC)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {posts.length === 0 && (
+                <tr>
+                  <td colSpan={6}>
+                    <div className="empty" style={{ border: "none" }}>
+                      <b>No visits from LinkedIn posts yet</b>
+                    </div>
+                  </td>
+                </tr>
+              )}
+              {posts.map((r) => (
+                <tr key={r.post}>
+                  <td>
+                    <b>{r.post}</b>
+                  </td>
+                  <td>{r.views}</td>
+                  <td>{r.engaged}</td>
+                  <td>{r.startClicks}</td>
+                  <td>{r.checkoutClicks}</td>
+                  <td className="muted">{when(r.lastAt)}</td>
                 </tr>
               ))}
             </tbody>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agenciesToFollowUp, funnelByMarket, type FunnelContact, type FunnelHit } from "./outreach-funnel";
+import { agenciesToFollowUp, funnelByMarket, linkedinPosts, type FunnelContact, type FunnelHit } from "./outreach-funnel";
 
 const d = (s: string) => new Date(s);
 const contacts: FunnelContact[] = [
@@ -53,5 +53,18 @@ describe("Zeen links", () => {
   it("count under their own market and name the pay button", () => {
     expect(funnelByMarket([c], [hit])[0]).toMatchObject({ market: "zeen-uk", checkoutClicks: 1 });
     expect(agenciesToFollowUp([c], [hit])[0]!.did).toEqual(["Clicked checkout: Zeen Starter yearly"]);
+  });
+});
+
+describe("linkedinPosts", () => {
+  it("counts each LinkedIn post separately and ignores other campaigns", () => {
+    const rows = linkedinPosts([
+      hit({ kind: "view", utmCampaign: "linkedin-leads" }),
+      hit({ kind: "view", utmCampaign: "linkedin-leads" }),
+      hit({ kind: "engage", target: "play", utmCampaign: "linkedin-leads" }),
+      hit({ kind: "view", utmCampaign: "linkedin-inbox", createdAt: d("2026-11-18T10:00:00Z") }),
+      hit({ kind: "view", utmCampaign: "zeen-uk" }),
+    ]);
+    expect(rows.map((r) => [r.post, r.views, r.engaged])).toEqual([["inbox", 1, 0], ["leads", 2, 1]]);
   });
 });

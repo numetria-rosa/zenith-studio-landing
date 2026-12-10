@@ -123,3 +123,22 @@ export function agenciesToFollowUp(contacts: FunnelContact[], hits: FunnelHit[])
     })
     .sort((a, b) => b.score - a.score || b.lastAt.getTime() - a.lastAt.getTime());
 }
+
+export type PostRow = { post: string; views: number; engaged: number; startClicks: number; checkoutClicks: number; lastAt: Date };
+
+/** LinkedIn post links carry utm_campaign "linkedin-<post>" (e.g. linkedin-leads): one row per post, newest activity first. */
+export function linkedinPosts(hits: FunnelHit[]): PostRow[] {
+  const rows = new Map<string, PostRow>();
+  for (const h of hits) {
+    const post = h.utmCampaign?.match(/^linkedin-([a-z0-9-]{1,40})$/)?.[1];
+    if (!post) continue;
+    const r = rows.get(post) ?? { post, views: 0, engaged: 0, startClicks: 0, checkoutClicks: 0, lastAt: h.createdAt };
+    if (h.kind === "view") r.views++;
+    else if (h.kind === "engage") r.engaged++;
+    else if (h.kind === "start") r.startClicks++;
+    else if (h.kind === "checkout") r.checkoutClicks++;
+    if (h.createdAt > r.lastAt) r.lastAt = h.createdAt;
+    rows.set(post, r);
+  }
+  return [...rows.values()].sort((a, b) => b.lastAt.getTime() - a.lastAt.getTime());
+}
