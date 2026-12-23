@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/zeen";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { handoffCategory } from "@/lib/whatsapp-umrah/agent/handoff-category";
 import { guessLanguage } from "@/lib/whatsapp-umrah/agent/language";
 import { LANGUAGE_NAMES } from "@/lib/whatsapp-umrah/agent/persona";
 import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
@@ -60,6 +61,7 @@ export default async function InboxPage({ params, searchParams }: { params: Prom
       waiting: c.waiting,
       assigneeId: c.status === "HUMAN" ? c.assigneeId : null,
       hot: lead?.status === "HOT" && (lead.stage === "NEW" || lead.stage === "QUALIFIED"),
+      category: c.status === "HUMAN" && c.handoffs[0] ? handoffCategory(c.handoffs[0].reason) : null,
       stageLabel: stage?.label ?? null,
       stageColor: stage?.color ?? null,
       search: [name, c.contact.phone, preview, lead?.packagePreference, lead?.destination].filter(Boolean).join(" ").toLowerCase(),
@@ -90,6 +92,7 @@ export default async function InboxPage({ params, searchParams }: { params: Prom
       status: raw.status,
       assigneeId: raw.assigneeId,
       hot: lead?.status === "HOT" && (lead.stage === "NEW" || lead.stage === "QUALIFIED"),
+      category: raw.status === "HUMAN" && raw.handoffs[0] ? handoffCategory(raw.handoffs[0].reason) : null,
       source: raw.entryPoint === "CTWA_AD" ? "via a Click-to-WhatsApp ad" : raw.entryPoint === "FB_CTA" ? "via a Facebook button" : `+${raw.contact.phone.replace(/^\+/, "")}`,
       summary: [
         ["Destination", place.destination],

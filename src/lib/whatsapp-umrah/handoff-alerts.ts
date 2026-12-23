@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { sendPlainEmail } from "@/lib/outreach-mail";
 import { routeHandoff, sendTeamWhatsAppAlerts } from "@/lib/zeen/handoff-routing";
+import { HANDOFF_CATEGORIES, handoffCategory } from "./agent/handoff-category";
 import { containsSensitiveData } from "./agent/pre-guards";
 
 /* When the agent hands a chat to a person, the customer is told "someone will get back to you". Nothing told
@@ -35,7 +36,7 @@ export function handoffEmail(input: { agencyName: string; agencyId: string; conv
   const lines = [
     input.repeat ? `${input.customer} has written again and nobody has replied yet. The agent stays quiet in this chat until you take over or resume it.` : `The agent has handed a WhatsApp chat to your team. The customer was told someone will get back to them.`,
     "",
-    ...(input.reason && !input.repeat ? [`Why: ${input.reason}`] : []),
+    ...(input.reason && !input.repeat ? [`Type: ${HANDOFF_CATEGORIES[handoffCategory(input.reason)].label}`, `Why: ${input.reason}`] : []),
     `Customer: ${input.customer}`,
     `Their message: ${describeCustomerMessage(input.message)}`,
     ...(input.summary && !input.repeat ? [`What we know so far: ${input.summary}`] : []),

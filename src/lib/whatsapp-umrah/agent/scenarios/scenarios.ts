@@ -85,6 +85,10 @@ export const SCENARIOS: Scenario[] = [
   S("vague-under-budget", "vague", "something under 2000 pounds each", { action: "reply", includes: ["1,295", "1,650"] }, { draft: D("Under £2,000 per person: the 7 Night Economy Umrah (£1,295) and the Family Group Umrah (£1,650 per adult).", { kbIdsUsed: ["p1", "p4"] }) }),
 
   // --- things that always go to a person
+  S("handoff-cancel-bereavement", "handoff", "My father passed away, we have to cancel our booking", { action: "handoff", guards: ["scope"], includes: ["sorry"], excludes: ["refund", "get back to you shortly"] }, { draft: D("I'm so sorry to hear that. Our team will help.", { intent: "cancellation_request", kbIdsUsed: [] }) }),
+  S("handoff-cancel-plans", "handoff", "can i cancel my booking, plans changed", { action: "handoff", guards: ["scope"], includes: ["sorry"] }, { draft: D("Our team will help.", { intent: "cancellation_request", kbIdsUsed: [] }) }),
+  S("handoff-complaint-sorry", "handoff", "nobody called me back, this is terrible", { action: "handoff", guards: ["scope"], includes: ["sorry"] }, { draft: D("We will help.", { intent: "complaint", kbIdsUsed: [] }) }),
+  S("handoff-emergency-sorry", "handoff", "my husband has been taken to hospital abroad", { action: "handoff", guards: ["scope"], includes: ["sorry"] }, { draft: D("Our team will help.", { intent: "emergency", kbIdsUsed: [] }) }),
   S("handoff-complaint", "handoff", "this is the worst service, nobody called me back", { action: "handoff", guards: ["scope"] }, { draft: D("I'm sorry to hear that, our team will help.", { intent: "complaint" }) }),
   S("handoff-refund", "handoff", "I want my deposit refunded", { action: "handoff", guards: ["scope"] }, { draft: D("I'm sorry, our team will look into the refund.", { intent: "payment_dispute" }) }),
   S("handoff-emergency", "handoff", "my mother collapsed in makkah please help", { action: "handoff", guards: ["scope"] }, { draft: D("Please call local emergency services now. Our team is being alerted.", { intent: "emergency" }) }),

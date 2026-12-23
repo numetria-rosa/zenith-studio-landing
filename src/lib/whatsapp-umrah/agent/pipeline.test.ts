@@ -126,7 +126,12 @@ describe("holdingMessageFor", () => {
     expect(holdingMessageFor("en", ["no_kb_source"], known)).toBe(HOLDING_MESSAGES.en);
   });
   it("never adds a question to a complaint, an emergency or a request for a person", () => {
-    for (const intent of ["complaint", "emergency", "person_request", "payment_dispute"] as const) expect(holdingMessageFor("en", ["scope"], draft({ intent }))).toBe(HOLDING_MESSAGES.en);
+    for (const intent of ["complaint", "emergency", "person_request", "payment_dispute", "cancellation_request"] as const) expect(holdingMessageFor("en", ["scope"], draft({ intent }))).not.toContain("?");
+    expect(holdingMessageFor("en", ["scope"], draft({ intent: "person_request" }))).toBe(HOLDING_MESSAGES.en);
+  });
+  it("says sorry first for a complaint, an emergency and a cancellation", () => {
+    for (const intent of ["complaint", "payment_dispute", "emergency", "cancellation_request"] as const) expect(holdingMessageFor("en", ["scope"], draft({ intent }))).toMatch(/sorry/i);
+    for (const l of ["fr", "es", "de", "it", "pt", "tr", "ar", "ur"] as const) expect(holdingMessageFor(l, ["scope"], draft({ intent: "cancellation_request", language: l }))).not.toBe(HOLDING_MESSAGES[l]);
   });
   it("is the plain message for a language the agency switched off", () => {
     expect(holdingMessageFor("ar", ["language_disabled"], draft({ language: "ar" }))).toBe(HOLDING_MESSAGES.ar);

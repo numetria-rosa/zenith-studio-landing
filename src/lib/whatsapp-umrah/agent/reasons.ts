@@ -8,6 +8,7 @@ const INTENT_REASONS: Partial<Record<Intent, string>> = {
   payment_dispute: "the customer raised a payment or refund problem",
   emergency: "the customer described an emergency",
   person_request: "the customer asked to speak to a person",
+  cancellation_request: "the customer wants to cancel or change a booking",
   visa_question: "the customer asked about visas or immigration, which the assistant doesn't advise on",
   fiqh_question: "the customer asked a religious ruling question, which the assistant doesn't answer",
 };

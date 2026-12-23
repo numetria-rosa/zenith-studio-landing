@@ -6,16 +6,20 @@ import { SIDEBAR, TEAM } from "../sample";
 
 export const metadata = { title: "Zeen inbox preview (development only)", robots: { index: false, follow: false } };
 
-const chat = (id: string, name: string, color: string, preview: string, time: string, over: Partial<ChatItem>): ChatItem => ({ id, name, color, preview, time, status: "AI", waiting: false, assigneeId: null, hot: false, stageLabel: null, stageColor: null, search: name.toLowerCase(), ...over });
+const chat = (id: string, name: string, color: string, preview: string, time: string, over: Partial<ChatItem>): ChatItem => ({ id, name, color, preview, time, status: "AI", waiting: false, assigneeId: null, hot: false, category: null, stageLabel: null, stageColor: null, search: name.toLowerCase(), ...over });
 
 const CHATS: ChatItem[] = [
-  chat("e", "Emma Clarke", "#3DDC97", "Yes please, 2 adults!", "09:12", { status: "HUMAN", waiting: true, assigneeId: "s", hot: true }),
-  chat("d", "Daniel & Priya", "#C7B0FF", "Can someone call us about the villa?", "07:42", { status: "HUMAN", waiting: true }),
-  chat("h", "Hughes family", "#FFD27A", "Is the Orlando price per person?", "08:55", { status: "HUMAN", waiting: true, stageLabel: "Quote sent", stageColor: "#FFD27A" }),
+  chat("e", "Emma Clarke", "#3DDC97", "Yes please, 2 adults!", "09:12", { status: "HUMAN", waiting: true, assigneeId: "s", hot: true, category: "booking" }),
+  chat("d", "Daniel & Priya", "#C7B0FF", "Can someone call us about the villa?", "07:42", { status: "HUMAN", waiting: true, category: "person" }),
+  chat("h", "Hughes family", "#FFD27A", "Is the Orlando price per person?", "08:55", { status: "HUMAN", waiting: true, stageLabel: "Quote sent", stageColor: "#FFD27A", category: "knowledge" }),
+  chat("m", "Marcus Webb", "#FF9BB0", "Our transfer details are wrong and nobody called.", "08:31", { status: "HUMAN", waiting: true, category: "complaint" }),
+  chat("c", "Lena Fischer", "#C7B0FF", "My father passed away, we have to cancel.", "08:20", { status: "HUMAN", waiting: true, category: "cancellation" }),
+  chat("k", "Sam Taylor", "#9BDDFF", "Do you include travel insurance?", "08:10", { status: "HUMAN", waiting: true, category: "knowledge" }),
+  chat("p", "Priya Shah", "#FFD27A", "I want a refund for the deposit.", "07:58", { status: "HUMAN", waiting: true, category: "payment" }),
 ];
 
 const THREAD: Thread = {
-  id: "e", contactId: "ce", name: "Emma Clarke", firstName: "Emma", color: "#3DDC97", status: "HUMAN", assigneeId: "s", hot: true, source: "via Instagram ad",
+  id: "e", contactId: "ce", name: "Emma Clarke", firstName: "Emma", color: "#3DDC97", status: "HUMAN", assigneeId: "s", hot: true, category: "booking", source: "via Instagram ad",
   summary: [["Destination", "Bali · Seminyak"], ["Dates", "14–21 Jun"], ["Travellers", "2 adults"], ["Budget", "~£2,500"], ["From", "London"], ["Trip", "Bali Escape"], ["Wants", "Beach villa"], ["Value", "£2,380"]],
   entries: [
     { kind: "msg", id: "1", who: "customer", body: "Hi! Any 7-night Bali deals for 2 people in June?", time: "02:14", template: false },

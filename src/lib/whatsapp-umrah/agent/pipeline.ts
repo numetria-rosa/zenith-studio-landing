@@ -11,7 +11,7 @@ import { plainHandoffReason, TECHNICAL_PROBLEM_REASON } from "./reasons";
 import { guessLanguage } from "./language";
 import { plainThousands } from "./digits";
 import { applyPersona, LANGUAGE_NAMES, loadPersona, personaPrompt, replyLanguageAllowed, type Persona } from "./persona";
-import { HOLDING_FOLLOW_UPS, HOLDING_MESSAGES, identityReply, SENSITIVE_DATA_REPLIES } from "./fixed-replies";
+import { CANCELLATION_HOLDING, COMPLAINT_HOLDING, EMERGENCY_HOLDING, HOLDING_FOLLOW_UPS, HOLDING_MESSAGES, identityReply, SENSITIVE_DATA_REPLIES } from "./fixed-replies";
 import { draftReply, type DraftInput, type DraftResult } from "./draft";
 import { escalateDraft } from "./escalate";
 import { availableBackups } from "./backups";
@@ -330,6 +330,10 @@ function languageOffResult(draft: AgentDraft, persona: Persona, promptRuns: Prom
     problem (not a complaint, dispute, emergency, request for a person or a disabled language) and we still lack
     their dates or party size. */
 export function holdingMessageFor(language: Language, guardsTriggered: string[], draft: AgentDraft | null): string {
+  const intent = draft?.intent;
+  if (intent === "cancellation_request") return CANCELLATION_HOLDING[language];
+  if (intent === "complaint" || intent === "payment_dispute") return COMPLAINT_HOLDING[language];
+  if (intent === "emergency") return EMERGENCY_HOLDING[language];
   const base = HOLDING_MESSAGES[language];
   const personNeeded = (draft && HARD_HANDOFF_INTENTS.includes(draft.intent)) || guardsTriggered.includes("language_disabled");
   const known = draft?.leadFields;

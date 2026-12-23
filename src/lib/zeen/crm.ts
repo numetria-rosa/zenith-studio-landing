@@ -108,7 +108,7 @@ export async function listInboxChats(agencyId: string) {
     where: { agencyId, messages: { some: {} } },
     orderBy: { updatedAt: "desc" },
     take: 100,
-    include: { contact: { select: { id: true, name: true, phone: true } }, messages: lastHumanReply, leads: { orderBy: { createdAt: "desc" }, take: 1, select: { status: true, stage: true, packagePreference: true, destination: true } } },
+    include: { contact: { select: { id: true, name: true, phone: true } }, messages: lastHumanReply, handoffs: { where: { resolvedAt: null }, orderBy: { startedAt: "desc" }, take: 1, select: { reason: true } }, leads: { orderBy: { createdAt: "desc" }, take: 1, select: { status: true, stage: true, packagePreference: true, destination: true } } },
   });
   const latest = await db.waMessage.findMany({
     where: { agencyId, conversationId: { in: chats.map((c) => c.id) } },

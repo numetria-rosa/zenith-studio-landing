@@ -17,6 +17,46 @@ export const HOLDING_MESSAGES: Record<Language, string> = {
   pt: "Obrigado pela sua mensagem. Uma pessoa da nossa equipa vai responder-lhe em breve.",
 };
 
+/** The holding message when the customer wants to cancel or change a booking, for any reason (illness, a death in the family,
+    a change of plans): it says sorry first and promises nothing about money. Only the English has been reviewed. */
+export const CANCELLATION_HOLDING: Record<Language, string> = {
+  en: "I'm sorry to hear that, and I understand. Someone from our team will contact you shortly to help with your booking.",
+  ar: "يؤسفني سماع ذلك، وأتفهّم الأمر. سيتواصل معك أحد أفراد فريقنا قريبًا لمساعدتك في حجزك.",
+  tr: "Bunu duyduğuma üzgünüm, anlıyorum. Ekibimizden biri rezervasyonunuzla ilgili size yardımcı olmak için kısa süre içinde sizinle iletişime geçecek.",
+  ur: "یہ سن کر مجھے افسوس ہوا، اور میں سمجھتا ہوں۔ ہماری ٹیم کا کوئی رکن آپ کی بکنگ میں مدد کے لیے جلد آپ سے رابطہ کرے گا۔",
+  fr: "Je suis désolé de l'apprendre, et je comprends. Un membre de notre équipe vous contactera très prochainement pour vous aider avec votre réservation.",
+  es: "Lamento mucho oír eso, y lo entiendo. Una persona de nuestro equipo se pondrá en contacto con usted en breve para ayudarle con su reserva.",
+  de: "Das tut mir leid, ich verstehe das. Jemand aus unserem Team meldet sich in Kürze bei Ihnen, um Ihnen bei Ihrer Buchung zu helfen.",
+  it: "Mi dispiace molto, la capisco. Una persona del nostro team la contatterà a breve per aiutarla con la sua prenotazione.",
+  pt: "Lamento muito saber disso e compreendo. Uma pessoa da nossa equipa vai contactá-lo em breve para o ajudar com a sua reserva.",
+};
+
+/** The holding message for a complaint or a payment problem: it says sorry first. */
+export const COMPLAINT_HOLDING: Record<Language, string> = {
+  en: "I'm sorry about that. Someone from our team will look into it and get back to you shortly.",
+  ar: "أعتذر عن ذلك. سيراجع أحد أفراد فريقنا الأمر ويعود إليك قريبًا.",
+  tr: "Yaşadığınız durum için üzgünüm. Ekibimizden biri konuyu inceleyip kısa süre içinde size dönecek.",
+  ur: "اس پر مجھے افسوس ہے۔ ہماری ٹیم کا کوئی رکن معاملہ دیکھ کر جلد آپ سے رابطہ کرے گا۔",
+  fr: "Je suis désolé pour ce désagrément. Un membre de notre équipe va examiner la situation et vous répondra très prochainement.",
+  es: "Lamento lo ocurrido. Una persona de nuestro equipo lo revisará y le responderá en breve.",
+  de: "Das tut mir leid. Jemand aus unserem Team prüft das und meldet sich in Kürze bei Ihnen.",
+  it: "Mi dispiace per l'accaduto. Una persona del nostro team verificherà e le risponderà a breve.",
+  pt: "Lamento o sucedido. Uma pessoa da nossa equipa vai analisar a situação e responder-lhe em breve.",
+};
+
+/** The holding message for an emergency: it says sorry first and that someone will be in touch as soon as they can. */
+export const EMERGENCY_HOLDING: Record<Language, string> = {
+  en: "I'm very sorry to hear that. Someone from our team will contact you as soon as they can.",
+  ar: "يؤسفني سماع ذلك كثيرًا. سيتواصل معك أحد أفراد فريقنا في أقرب وقت ممكن.",
+  tr: "Bunu duyduğuma çok üzgünüm. Ekibimizden biri en kısa sürede sizinle iletişime geçecek.",
+  ur: "یہ سن کر مجھے بہت افسوس ہوا۔ ہماری ٹیم کا کوئی رکن جلد از جلد آپ سے رابطہ کرے گا۔",
+  fr: "Je suis vraiment désolé de l'apprendre. Un membre de notre équipe vous contactera dès que possible.",
+  es: "Lamento mucho oír eso. Una persona de nuestro equipo se pondrá en contacto con usted lo antes posible.",
+  de: "Das tut mir sehr leid. Jemand aus unserem Team meldet sich so schnell wie möglich bei Ihnen.",
+  it: "Mi dispiace molto. Una persona del nostro team la contatterà il prima possibile.",
+  pt: "Lamento muito saber disso. Uma pessoa da nossa equipa vai contactá-lo o mais depressa possível.",
+};
+
 /** Added to the holding message when the chat is handed off only because the answer isn't in the knowledge base
     (not a complaint or a request for a person), so the customer's wait gives the team their dates and party size. */
 export const HOLDING_FOLLOW_UPS: Record<Language, string> = {

@@ -26,6 +26,7 @@ export const INTENTS = [
   "emergency",
   "off_topic",
   "person_request",
+  "cancellation_request",
   "identity_question",
   "other",
 ] as const;
@@ -38,6 +39,7 @@ export const HARD_HANDOFF_INTENTS: readonly Intent[] = [
   "visa_question",
   "emergency",
   "person_request",
+  "cancellation_request",
 ];
 
 export type LeadFields = {

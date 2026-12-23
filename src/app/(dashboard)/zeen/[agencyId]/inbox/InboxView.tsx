@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Avatar, Card, GlassButton, IconButton, Input, MonoLabel, Pill, Popover, PopoverContent, PopoverItem, PopoverTrigger, PrimaryButton, Select, ZIcon, cx } from "@/components/zeen";
 import { isRtl } from "@/components/wa/tokens";
+import { HANDOFF_CATEGORIES, type HandoffCategory } from "@/lib/whatsapp-umrah/agent/handoff-category";
 import { WithPrices } from "@/components/zeen/WithPrices";
 import type { Currency } from "@/lib/zeen/kb/money";
 import { INBOX_TABS, inInboxTab, startingTab, tabCounts, type InboxTab } from "@/lib/zeen/inbox";
@@ -16,7 +17,7 @@ import { PaymentDialog, QuoteDialog, type QuoteOption } from "./Dialogs";
 import { LeadPanel, type PanelLead } from "./LeadPanel";
 import { useT } from "@/components/wa/i18n";
 
-export type ChatItem = { id: string; name: string; color: string; preview: string; time: string; status: "AI" | "HUMAN" | "CLOSED"; waiting: boolean; assigneeId: string | null; hot: boolean; stageLabel: string | null; stageColor: string | null; search: string };
+export type ChatItem = { id: string; name: string; color: string; preview: string; time: string; status: "AI" | "HUMAN" | "CLOSED"; waiting: boolean; assigneeId: string | null; hot: boolean; category: HandoffCategory | null; stageLabel: string | null; stageColor: string | null; search: string };
 
 export type Entry =
   | { kind: "msg"; id: string; who: "customer" | "ai" | "team"; body: string; time: string; template: boolean }
@@ -31,6 +32,7 @@ export type Thread = {
   status: "AI" | "HUMAN" | "CLOSED";
   assigneeId: string | null;
   hot: boolean;
+  category: HandoffCategory | null;
   source: string;
   summary: [string, string | null][];
   entries: Entry[];
@@ -82,6 +84,7 @@ export function InboxView(p: Props) {
   const { thread } = p;
   const [tab, setTab] = useState<InboxTab>(() => startingTab(p.chats, p.meId, thread?.id ?? null));
   const [query, setQuery] = useState("");
+  const [kind, setKind] = useState<HandoffCategory | null>(null);
   const [quoting, setQuoting] = useState(p.openQuote);
   const [paying, setPaying] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -98,7 +101,10 @@ export function InboxView(p: Props) {
   const counts = tabCounts(p.chats, p.meId);
   const needle = query.trim().toLowerCase();
   // Searching looks through every chat, not just the open tab.
-  const shown = p.chats.filter((c) => (needle ? c.search.includes(needle) : inInboxTab(c, tab, p.meId)));
+  const inTab = p.chats.filter((c) => inInboxTab(c, tab, p.meId));
+  const kinds = (Object.keys(HANDOFF_CATEGORIES) as HandoffCategory[]).map((k) => [k, inTab.filter((c) => c.category === k).length] as const).filter(([, n]) => n > 0);
+  const activeKind = kind && kinds.some(([k]) => k === kind) ? kind : null;
+  const shown = needle ? p.chats.filter((c) => c.search.includes(needle)) : inTab.filter((c) => !activeKind || c.category === activeKind);
   const assignee = p.team.find((m) => m.userId === thread?.assigneeId);
   const refresh = () => router.refresh();
 
@@ -117,6 +123,15 @@ export function InboxView(p: Props) {
               </button>
             ))}
           </div>
+          {kinds.length > 0 && (
+            <div role="group" aria-label={tl("Filter by reason")} className="mt-[10px] flex flex-wrap gap-[5px]">
+              {kinds.map(([k, n]) => (
+                <button key={k} type="button" aria-pressed={activeKind === k} onClick={() => setKind(activeKind === k ? null : k)} className={cx("flex h-[26px] cursor-pointer items-center gap-[5px] rounded-full border px-[9px] text-[11.5px] focus-visible:outline-2 focus-visible:outline-cyan", activeKind === k ? "border-[rgba(92,200,255,0.5)] bg-[rgba(92,200,255,0.12)] text-frost" : "border-[rgba(255,255,255,0.1)] text-mist")}>
+                  <span className="size-[6px] rounded-full" style={{ background: HANDOFF_CATEGORIES[k].color }} />{tl(HANDOFF_CATEGORIES[k].label)} <span className="font-mono text-dim">{n}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {shown.length === 0 && <p className="m-0 px-5 py-6 text-center text-[13.5px] text-dim">{p.chats.length === 0 ? tl("No chats yet. They appear here as customers message your number.") : needle ? tl("No chat matches.") : tl(EMPTY[tab])}</p>}
@@ -135,6 +150,7 @@ export function InboxView(p: Props) {
                   <span className="mt-[7px] flex flex-wrap gap-[5px]">
                     {c.hot && <Pill color="#FF9BB0" dot>{tl("Hot")}</Pill>}
                     <ChatPill chat={c} who={who?.name} />
+                    {c.category && <Pill color={HANDOFF_CATEGORIES[c.category].color}>{tl(HANDOFF_CATEGORIES[c.category].label)}</Pill>}
                   </span>
                 </span>
               </Link>
@@ -153,7 +169,10 @@ export function InboxView(p: Props) {
                   <span className="truncate text-[16px] font-semibold">{thread.name}</span>
                   {thread.hot && <Pill color="#FF9BB0" dot>{tl("Hot")}</Pill>}
                 </div>
-                <div className="mt-[3px] truncate font-mono text-[11.5px] text-dim">{thread.source}</div>
+                <div className="mt-[3px] flex flex-wrap items-center gap-x-2 gap-y-1">
+                  {thread.category && <Pill color={HANDOFF_CATEGORIES[thread.category].color}>{tl(HANDOFF_CATEGORIES[thread.category].label)}</Pill>}
+                  <span className="truncate font-mono text-[11.5px] text-dim">{thread.source}</span>
+                </div>
               </div>
               <ChatControls key={thread.id} agencyId={p.agencyId} thread={thread} team={p.team} assignee={assignee} onChanged={refresh} />
             </div>
