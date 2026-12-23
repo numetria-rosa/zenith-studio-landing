@@ -8,7 +8,7 @@ import { AddChip, Card, Chip, Field, GlassButton, Hint, Input, MoneyInput, MonoL
 import { TripCover } from "@/components/zeen/kb/TripCover";
 import { useDocEditor } from "@/components/zeen/useDocEditor";
 import { formatMoney, parseCount, parseMoney, symbolFor, type Currency } from "@/lib/zeen/kb/money";
-import { GROUPS, GROUP_COLOR, GROUP_HINT, ROOMS, SOLD_OUT, bookedSeparately, includedLabels, packageCoverage, packagePreview, packageStepsComplete, perPayingPerson, travellers, whoShort, whoText, type Group, type PackageFields } from "@/lib/zeen/kb/package";
+import { GROUPS, GROUP_COLOR, GROUP_HINT, ROOMS, SOLD_OUT, bookedSeparately, includedLabels, packageCoverage, packagePreview, packageStepsComplete, perPayingPerson, travellers, whoShort, whoText, withTrip, type Group, type PackageFields } from "@/lib/zeen/kb/package";
 import { AIRPORTS, BALANCE_DUE, durationLabel, nightsLabel, type TripFields } from "@/lib/zeen/kb/trip";
 import { ConfirmRemove } from "@/components/zeen/kb/parts";
 import { deletePackageAction, savePackageAction } from "../actions";
@@ -56,6 +56,7 @@ export function PackageEditor({ agencyId, currency, initial, trips }: Props) {
     { value: "Same as trip", label: trip?.fields.airports.length ? `Same as trip (${trip.fields.airports.map((a) => a.replace(/^London /, "")).join(", ")})` : "Same as trip" },
     ...[...knownAirports, ...(p.airports !== "Same as trip" && !knownAirports.includes(p.airports) ? [p.airports] : [])].map((a) => ({ value: a, label: a })),
   ];
+  const chooseTrip = (tripRef: string | null) => upd(withTrip(p, tripRef, trips.find((x) => x.id === tripRef)?.fields ?? null, trip?.fields ?? null));
   const [adding, setAdding] = useState(false);
   const [custom, setCustom] = useState("");
   const addCustom = () => {
@@ -89,6 +90,7 @@ export function PackageEditor({ agencyId, currency, initial, trips }: Props) {
     ["Deposit", p.deposit === null ? "Not set" : `${money(p.deposit)} · balance ${p.balanceDue.toLowerCase()}`, 2],
     ["Dates", [p.dateMode === "window" ? p.travelWindow : p.dates.join(", "), p.capacity !== null ? `${p.capacity} available` : ""].filter(Boolean).join(" · ") || "Not set", 3],
     ["Included", included.length ? included.join(", ") : "Nothing chosen", 4],
+    ["Baggage", p.baggage || "Not set", 4],
   ];
 
   const parts = (
@@ -99,9 +101,9 @@ export function PackageEditor({ agencyId, currency, initial, trips }: Props) {
             <Field label={t("Package name")}>{(fid) => <Input id={fid} value={p.name} onChange={(e) => upd({ name: e.target.value })} />}</Field>
             <Field
               label={t("Based on trip")}
-              hint={<>Or <button type="button" onClick={() => upd({ tripRef: null })} className="cursor-pointer text-cyan-text">{t("build a custom package")}</button> {t("without a trip.")}</>}
+              hint={<>Or <button type="button" onClick={() => chooseTrip(null)} className="cursor-pointer text-cyan-text">{t("build a custom package")}</button> {t("without a trip.")}</>}
             >
-              {(fid) => <Select id={fid} value={p.tripRef ?? ""} onChange={(v) => upd({ tripRef: v || null })} placeholder={t("Custom package")} options={[{ value: "", label: "Custom package (no trip)" }, ...trips.map((x) => ({ value: x.id, label: `${x.title}${x.fields.nights ? ` · ${nightsLabel(x.fields.nights)}` : ""}` }))]} />}
+              {(fid) => <Select id={fid} value={p.tripRef ?? ""} onChange={(v) => chooseTrip(v || null)} placeholder={t("Custom package")} options={[{ value: "", label: "Custom package (no trip)" }, ...trips.map((x) => ({ value: x.id, label: `${x.title}${x.fields.nights ? ` · ${nightsLabel(x.fields.nights)}` : ""}` }))]} />}
             </Field>
           </div>
           <div className="mt-4">
@@ -234,6 +236,7 @@ export function PackageEditor({ agencyId, currency, initial, trips }: Props) {
               <AddChip onClick={() => setAdding(true)}>{t("+ Add your own")}</AddChip>
             )}
           </div>
+          <Field className="mt-4" label={t("Baggage")} hint={p.baggage && p.baggage === trip?.fields.baggage ? t("Filled in from the trip. Change it if this package is different.") : t("What each person can bring.")}>{(fid) => <Input id={fid} maxLength={200} placeholder={t("e.g. 23kg hold + 7kg cabin")} value={p.baggage} onChange={(e) => upd({ baggage: e.target.value })} />}</Field>
           <Field className="mt-4" label={t("Not included")} hint={t("Zeen will say these clearly so there are no surprises.")}>{(fid) => <Input id={fid} value={p.notIncluded} onChange={(e) => upd({ notIncluded: e.target.value })} />}</Field>
         </StepSection>
       )}

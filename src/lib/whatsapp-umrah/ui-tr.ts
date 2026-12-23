@@ -1517,4 +1517,7 @@ export const UI_TR: Record<string, string> = {
   "Needs a person": "Bir kişiye ihtiyaç var",
   "Filter by reason": "Nedene göre filtrele",
   "Cancellation or change": "İptal veya değişiklik",
+  "e.g. 23kg hold + 7kg cabin": "örn. 23 kg bagaj + 7 kg kabin",
+  "Filled in from the trip. Change it if this package is different.": "Turdan alındı. Bu paket farklıysa değiştirin.",
+  "What each person can bring.": "Her kişinin yanında getirebileceği bagaj.",
 };

@@ -10,7 +10,7 @@ import { formatMoney, parseCount, parseMoney, type Currency } from "./money";
 export const MAX_IMPORT_BYTES = 1_000_000;
 export const MAX_IMPORT_ROWS = 500;
 
-export const TEMPLATE_COLUMNS = ["type", "name", "destination", "trip_type", "nights", "hotel", "stars", "board", "price_from_pp", "child_price", "deposit", "airports", "departures", "included", "not_included", "description", "group", "trip_name", "adults", "children", "infants", "total_price", "question", "answer", "category", "title", "content", "info_type"] as const;
+export const TEMPLATE_COLUMNS = ["type", "name", "destination", "trip_type", "nights", "hotel", "stars", "board", "price_from_pp", "child_price", "deposit", "airports", "departures", "included", "not_included", "description", "group", "trip_name", "adults", "children", "infants", "total_price", "question", "answer", "category", "title", "content", "info_type", "baggage"] as const;
 export type Column = (typeof TEMPLATE_COLUMNS)[number];
 
 /** The file's text. Excel saves "CSV UTF-8", but its older CSV formats use the Windows character set, where £ and accents
@@ -67,8 +67,8 @@ export function templateCsv(): string {
   const example = (o: Partial<Record<Column, string>>) => TEMPLATE_COLUMNS.map((c) => quote(o[c] ?? "")).join(",");
   return [
     TEMPLATE_COLUMNS.join(","),
-    example({ type: "trip", name: "Example Beach Escape", destination: "Algarve, Portugal", trip_type: "Beach; Family", nights: "7", hotel: "Sea View Hotel", stars: "4", board: "Breakfast", price_from_pp: "790", child_price: "540", deposit: "150", airports: "London Gatwick; Manchester", departures: "14 Jun 2027; 21 Jun 2027", included: "Return flights; Airport transfers; Hotel", not_included: "Travel insurance", description: "Seven nights by the beach." }),
-    example({ type: "package", name: "Example Family Package", group: "Family", trip_name: "Example Beach Escape", adults: "2", children: "2", infants: "0", total_price: "3200", deposit: "400", included: "Return flights; Family room", not_included: "Meals" }),
+    example({ type: "trip", name: "Example Beach Escape", destination: "Algarve, Portugal", trip_type: "Beach; Family", nights: "7", hotel: "Sea View Hotel", stars: "4", board: "Breakfast", price_from_pp: "790", child_price: "540", deposit: "150", airports: "London Gatwick; Manchester", departures: "14 Jun 2027; 21 Jun 2027", included: "Return flights; Airport transfers; Hotel", not_included: "Travel insurance", description: "Seven nights by the beach.", baggage: "23kg hold + 7kg cabin" }),
+    example({ type: "package", name: "Example Family Package", group: "Family", trip_name: "Example Beach Escape", adults: "2", children: "2", infants: "0", total_price: "3200", deposit: "400", included: "Return flights; Family room", not_included: "Meals", baggage: "23kg hold + 7kg cabin" }),
     example({ type: "faq", question: "How much is the deposit?", answer: "The deposit is 150 per person.", category: "Booking & payments" }),
     example({ type: "info", title: "Opening hours", content: "Mon-Fri 9 to 5.", info_type: "hours" }),
   ].join("\r\n") + "\r\n";
@@ -159,14 +159,14 @@ export function readRows(allCells: string[][], tripNames: Map<string, string> = 
         ...t, name: raw.name, destination: raw.destination, types: list(raw.trip_type), nights, description: raw.description,
         hotels: raw.hotel ? [{ name: raw.hotel, stars: starsText(raw.stars), board: raw.board || "Breakfast", nights }] : [],
         seasons: raw.price_from_pp || raw.child_price ? [{ name: "Standard", dates: "", adult: raw.price_from_pp, child: raw.child_price, single: null }] : [],
-        deposit: raw.deposit, airports: list(raw.airports), departures: list(raw.departures).map((d) => ({ date: d, from: "", seats: null })),
+        deposit: raw.deposit, baggage: raw.baggage, airports: list(raw.airports), departures: list(raw.departures).map((d) => ({ date: d, from: "", seats: null })),
         departureMode: list(raw.departures).length ? "fixed" : "request",
         included: [...list(raw.included).map((label) => ({ label, state: "included" })), ...list(raw.not_included).map((label) => ({ label, state: "excluded" }))],
         includesFlights: list(raw.included).some((x) => /flight/i.test(x)),
       });
     } else if (kind === "package") {
       const group = groupOf(raw.group) ?? "Couple";
-      fields = cleanPackage({ name: raw.name, group, description: raw.description, adults: raw.adults ?? 2, children: raw.children ?? 0, infants: raw.infants ?? 0, total: raw.total_price, deposit: raw.deposit, tripRef: tripNames.get((raw.trip_name ?? "").toLowerCase()) ?? null, included: list(raw.included).map((label) => ({ label, on: true })), notIncluded: list(raw.not_included).join(", ") });
+      fields = cleanPackage({ name: raw.name, group, description: raw.description, adults: raw.adults ?? 2, children: raw.children ?? 0, infants: raw.infants ?? 0, total: raw.total_price, deposit: raw.deposit, tripRef: tripNames.get((raw.trip_name ?? "").toLowerCase()) ?? null, included: list(raw.included).map((label) => ({ label, on: true })), notIncluded: list(raw.not_included).join(", "), baggage: raw.baggage });
     } else if (kind === "faq") fields = cleanFaq({ question: raw.question ?? raw.name, answer: raw.answer, category: raw.category });
     else fields = cleanInfo({ type: (INFO_TYPES as readonly string[]).includes((raw.info_type ?? "").toLowerCase()) ? (raw.info_type ?? "").toLowerCase() as InfoType : "other", title: raw.title ?? raw.name, content: raw.content });
     if (!rowTitle({ kind, fields })) return void skipped.push({ rowNumber, reason: "No name" });

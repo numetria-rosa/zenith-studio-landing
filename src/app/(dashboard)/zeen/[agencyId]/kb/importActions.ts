@@ -195,6 +195,7 @@ async function makeDoc(agencyId: string, row: { kind: string; data: unknown }, f
       (p.tripRef ? await db.waKbDocument.findFirst({ where: { id: p.tripRef, agencyId, kind: "TRIP" }, select }) : null) ??
       (wanted ? await db.waKbDocument.findFirst({ where: { agencyId, kind: "TRIP", title: { equals: wanted, mode: "insensitive" } }, select }) : null);
     p.tripRef = trip?.id ?? null;
+    if (!p.baggage && trip) p.baggage = cleanTrip(trip.fields).baggage;
     const unlinked = !!wanted && !trip;
     const saved = await saveDoc({ agencyId, id, kind: "GROUP_PACKAGE", title: p.name, fields: p, text: packageToText(p, currency, trip ? { name: trip.title, nights: cleanTrip(trip.fields).nights } : null), status: unlinked ? "DRAFT" : status });
     if (!saved.ok || !unlinked) return saved;

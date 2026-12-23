@@ -57,3 +57,10 @@ describe("readSheet", () => {
     expect(readSheet("type").error).toMatch(/no rows/);
   });
 });
+
+describe("baggage column", () => {
+  it("is read for trips and packages", () => {
+    const { rows } = readSheet("type,name,price_from_pp,total_price,baggage\ntrip,Bali,900,,23kg hold\npackage,Bali for two,,1800,Hand luggage only\n");
+    expect(rows.map((r) => (r.fields as { baggage: string }).baggage)).toEqual(["23kg hold", "Hand luggage only"]);
+  });
+});

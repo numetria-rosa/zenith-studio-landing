@@ -45,6 +45,8 @@ export type PackageFields = {
   soldOut: string;
   included: { label: string; on: boolean }[];
   notIncluded: string;
+  /** What each person may bring. Copied from the trip when one is chosen, then the owner's own to change. */
+  baggage: string;
 };
 
 export const emptyPackage = (): PackageFields => ({
@@ -75,6 +77,7 @@ export const emptyPackage = (): PackageFields => ({
   soldOut: "Offer the trip instead",
   included: DEFAULT_INCLUDED.slice(0, 6).map((label) => ({ label, on: false })),
   notIncluded: "",
+  baggage: "",
 });
 
 export function cleanPackage(input: unknown): PackageFields {
@@ -110,6 +113,7 @@ export function cleanPackage(input: unknown): PackageFields {
     soldOut: clean(r.soldOut, 60) || d.soldOut,
     included: list,
     notIncluded: clean(r.notIncluded, 300),
+    baggage: clean(r.baggage, 200),
   };
 }
 
@@ -157,6 +161,12 @@ export function adjustedTotal(p: PackageFields, group: { adults: number; childre
 
 export const includedLabels = (p: PackageFields) => p.included.filter((x) => x.on).map((x) => x.label);
 
+/** Choosing a trip: its baggage is filled in, unless the owner already wrote their own. */
+export function withTrip(p: PackageFields, tripRef: string | null, next: TripFields | null, previous: TripFields | null): Pick<PackageFields, "tripRef" | "baggage"> {
+  const untouched = !p.baggage.trim() || p.baggage === previous?.baggage;
+  return { tripRef, baggage: untouched ? next?.baggage ?? "" : p.baggage };
+}
+
 /* ---------- summaries ---------- */
 
 export type CoverageItem = { label: string; done: boolean };
@@ -202,6 +212,7 @@ export function packageToText(p: PackageFields, currency: Currency = "GBP", trip
   add("Available", p.capacity === null ? "" : `${p.capacity} packages can be sold. When sold out: ${p.soldOut.toLowerCase()}`);
   add("Included", includedLabels(p).join(", "));
   add("Not included", p.notIncluded);
+  add("Baggage", p.baggage);
   return lines.join("\n");
 }
 

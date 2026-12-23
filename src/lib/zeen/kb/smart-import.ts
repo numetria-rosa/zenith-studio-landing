@@ -12,7 +12,7 @@ export const SAMPLE_ROWS = 3;
 
 type Field = { key: string; label: string };
 const f = (key: string, label: string): Field => ({ key, label });
-const SHARED = [f("deposit", "Deposit"), f("included", "What's included"), f("not_included", "Not included"), f("description", "Description")];
+const SHARED = [f("deposit", "Deposit"), f("included", "What's included"), f("not_included", "Not included"), f("baggage", "Baggage"), f("description", "Description")];
 
 /** What each kind of file can fill. The first field is the name, which every row needs. The keys are the template's columns. */
 export const FIELDS: Record<ImportKind, Field[]> = {

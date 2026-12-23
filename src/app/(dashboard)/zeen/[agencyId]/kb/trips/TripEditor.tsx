@@ -210,7 +210,7 @@ export function TripEditor({ agencyId, currency, initial, faqs, infos }: Props) 
           </div>
           <div className="mt-4 grid grid-cols-2 gap-[14px]">
             <Field label={tl("Airline and flights")}>{(fid) => <Input id={fid} value={t.airline} onChange={(e) => upd({ airline: e.target.value })} />}</Field>
-            <Field label={tl("Baggage")}>{(fid) => <Input id={fid} value={t.baggage} onChange={(e) => upd({ baggage: e.target.value })} />}</Field>
+            <Field label={tl("Baggage")}>{(fid) => <Input id={fid} placeholder={tl("e.g. 23kg hold + 7kg cabin")} value={t.baggage} onChange={(e) => upd({ baggage: e.target.value })} />}</Field>
           </div>
           <Segmented className="mt-4" aria-label={tl("When it runs")} value={t.departureMode} onChange={(departureMode) => upd({ departureMode })} options={[{ value: "fixed", label: "Fixed departures" }, { value: "any", label: "Any date" }, { value: "request", label: "On request" }]} />
           {t.departureMode === "fixed" && (

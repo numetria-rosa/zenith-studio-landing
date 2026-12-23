@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjustedTotal, bookedSeparately, cleanPackage, emptyPackage, packageCoverage, packagePreview, packageStepsComplete, packageToText, perPayingPerson, whoShort, whoText, type PackageFields } from "./package";
+import { adjustedTotal, bookedSeparately, cleanPackage, emptyPackage, packageCoverage, packagePreview, packageStepsComplete, packageToText, perPayingPerson, whoShort, whoText, withTrip, type PackageFields } from "./package";
 import { emptyTrip, type TripFields } from "./trip";
 
 const orlando = (): PackageFields => ({
@@ -68,4 +68,19 @@ describe("cleanPackage", () => {
     expect(p.included).toEqual([{ label: "Chalet", on: true }]);
     expect("evil" in p).toBe(false);
   });
+});
+
+describe("baggage", () => {
+  const trip = (baggage: string): TripFields => ({ ...orlandoTrip(), baggage });
+  it("reaches the text Zeen reads, only when given", () => {
+    expect(packageToText(cleanPackage({ name: "Bali", baggage: " 23kg hold + 7kg cabin " }))).toContain("Baggage: 23kg hold + 7kg cabin");
+    expect(packageToText(emptyPackage())).not.toContain("Baggage");
+  });
+  it("is filled in from the chosen trip and follows a change of trip", () => {
+    const p = { ...emptyPackage(), ...withTrip(emptyPackage(), "a", trip("20kg"), null) };
+    expect(p).toMatchObject({ tripRef: "a", baggage: "20kg" });
+    expect(withTrip(p, "b", trip("30kg"), trip("20kg")).baggage).toBe("30kg");
+    expect(withTrip(p, null, null, trip("20kg"))).toEqual({ tripRef: null, baggage: "" });
+  });
+  it("keeps what the owner wrote", () => expect(withTrip({ ...emptyPackage(), baggage: "Hand luggage only" }, "b", trip("30kg"), trip("20kg")).baggage).toBe("Hand luggage only"));
 });

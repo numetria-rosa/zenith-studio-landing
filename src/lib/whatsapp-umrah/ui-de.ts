@@ -1517,4 +1517,7 @@ export const UI_DE: Record<string, string> = {
   "Needs a person": "Braucht eine Person",
   "Filter by reason": "Nach Grund filtern",
   "Cancellation or change": "Stornierung oder Änderung",
+  "e.g. 23kg hold + 7kg cabin": "z. B. 23 kg Aufgabegepäck + 7 kg Handgepäck",
+  "Filled in from the trip. Change it if this package is different.": "Aus der Reise übernommen. Ändern Sie es, wenn es bei diesem Paket anders ist.",
+  "What each person can bring.": "Was jede Person mitnehmen darf.",
 };

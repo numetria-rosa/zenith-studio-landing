@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { saveInOrder } from "./saveInOrder";
 
 export type SaveOutcome = { ok: true; id: string; status: "DRAFT" | "LIVE"; warning?: string } | { ok: false; error: string };
 export type EditorNote = { kind: "saved" | "saving" | "error"; text: string };
@@ -20,6 +21,7 @@ export function useDocEditor<T>({ value, initialId, initialStatus, canSave, auto
   useEffect(() => {
     fns.current = { save, editPath };
   });
+  const [run] = useState(() => saveInOrder<T, SaveOutcome>(initialId));
 
   useEffect(() => {
     if (!autosave || live || !canSave || JSON.stringify(value) === last.current) return;
@@ -27,7 +29,8 @@ export function useDocEditor<T>({ value, initialId, initialStatus, canSave, auto
     const timer = setTimeout(async () => {
       if (snapshot === last.current) return;
       setNote({ kind: "saving", text: "Saving..." });
-      const r = await fns.current.save(id, value, false);
+      const r = await run(fns.current.save, value, false, true);
+      if (!r) return;
       if (!r.ok) return setNote({ kind: "error", text: r.error });
       last.current = snapshot;
       if (!id) {
@@ -37,17 +40,20 @@ export function useDocEditor<T>({ value, initialId, initialStatus, canSave, auto
       setNote({ kind: "saved", text: "Draft saved" });
     }, 1200);
     return () => clearTimeout(timer);
-  }, [value, live, canSave, autosave, id]);
+  }, [value, live, canSave, autosave, id, run]);
 
   async function saveNow(publish: boolean, stay = false) {
     setBusy(publish ? "publish" : "draft");
     setNote(null);
-    const r = await save(id, value, publish);
+    const r = await run(save, value, publish);
     setBusy(null);
+    if (!r) return;
     if (!r.ok) return setNote({ kind: "error", text: r.error });
     if (r.warning) return setNote({ kind: "error", text: r.warning });
     last.current = JSON.stringify(value);
     setStatus(r.status);
+    setId(r.id);
+    if (stay && !id) window.history.replaceState(null, "", editPath(r.id));
     if (stay) return setNote({ kind: "saved", text: publish ? "Live" : "Moved to drafts" });
     router.push(doneHref);
     router.refresh();
