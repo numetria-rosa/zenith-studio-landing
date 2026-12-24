@@ -1,4 +1,5 @@
 import { contactFromSearch, isBotAgent } from "@/lib/static-html";
+import countryCheckouts from "../../scripts/zeen-pages/whop.json";
 
 /* What the small script static-html.ts adds to each public page may tell us: "start" = a Get started button,
    "checkout" = a link that opens the Whop checkout, "engage" = the visitor did something on the page (target says what).
@@ -28,6 +29,11 @@ const ZEEN_BUTTONS: Record<string, string> = {
   ch_JWj6I98xItnZQGz: "Zeen Agency Pro monthly",
   ch_Sgy6U8USfnNyDo7: "Zeen Starter yearly",
   ch_VlDwYX3drBFie06: "Zeen Agency Pro yearly",
+  // The country pages: "us Starter yearly" is "Zeen Starter yearly US".
+  ...Object.fromEntries(Object.entries(countryCheckouts.links).map(([k, url]) => {
+    const [country, ...plan] = k.split(" ");
+    return [url.match(CHECKOUT_ID)![1]!, `Zeen ${plan.join(" ")}${plan.includes("yearly") ? "" : " monthly"} ${country!.toUpperCase()}`];
+  })),
 };
 export const checkoutName = (id: string | null): string | null => (id ? (ZEEN_BUTTONS[id] ?? null) : null);
 const clip = (v: unknown, n = 120): string | null => (typeof v === "string" && v ? v.slice(0, n) : null);

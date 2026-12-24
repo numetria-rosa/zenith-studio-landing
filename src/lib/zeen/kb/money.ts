@@ -1,8 +1,8 @@
 /* Money in the Zeen travel knowledge base: whole amounts in the agency's own currency, shown with its symbol. */
 
-export type Currency = "GBP" | "USD" | "CAD" | "AUD" | "ZAR" | "EUR";
+export type Currency = "GBP" | "USD" | "CAD" | "AUD" | "ZAR" | "EUR" | "AED" | "SAR";
 
-const SYMBOL: Record<Currency, string> = { GBP: "£", USD: "$", CAD: "$", AUD: "$", ZAR: "R", EUR: "€" };
+const SYMBOL: Record<Currency, string> = { GBP: "£", USD: "$", CAD: "$", AUD: "$", ZAR: "R", EUR: "€", AED: "AED ", SAR: "SAR " };
 
 export const symbolFor = (c: Currency) => SYMBOL[c];
 
@@ -17,7 +17,7 @@ export function formatMoney(amount: number, currency: Currency = "GBP"): string 
     (\s also covers the non-breaking spaces some spreadsheets put between thousands.) */
 export function parseMoney(text: string | number | null | undefined): number | null {
   if (typeof text === "number") return Number.isFinite(text) && text >= 0 ? text : null;
-  const raw = String(text ?? "").replace(/[£$€R\s]/g, "");
+  const raw = String(text ?? "").replace(/AED|SAR|[£$€R\s]/g, "");
   const plain = /^\d+(\.\d{1,2})?$/.test(raw) ? raw
     : /^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(raw) ? raw.replace(/,/g, "")
     : /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(raw) ? raw.replace(/\./g, "").replace(",", ".")

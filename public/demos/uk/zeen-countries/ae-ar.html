@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="ar-AE" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مستشار سفر بالذكاء الاصطناعي على واتساب | Zeen</title>
+<meta name="description" content="Zeen مستشار سفر بالذكاء الاصطناعي لواتساب وكالتك. يجيب من رحلاتك وأسعارك، ويحسب عروض المجموعات، ويؤهل العملاء المحتملين، ويحوّل المحادثات إلى فريقك.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;500&display=swap">
+<link rel="stylesheet" href="/brand/zenith-brand.css">
+<!--countries:head--><link rel="alternate" hreflang="en-GB" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor"><link rel="alternate" hreflang="en-US" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/us"><link rel="alternate" hreflang="en-CA" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/ca"><link rel="alternate" hreflang="es-ES" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/es"><link rel="alternate" hreflang="fr-FR" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/fr"><link rel="alternate" hreflang="it-IT" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/it"><link rel="alternate" hreflang="de-DE" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/de"><link rel="alternate" hreflang="en-AE" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/ae"><link rel="alternate" hreflang="en-SA" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/sa"><link rel="alternate" hreflang="ar-AE" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/ae-ar"><link rel="alternate" hreflang="ar-SA" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/sa-ar"><link rel="alternate" hreflang="x-default" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor"><!--/countries:head-->
+</head>
+<body style="margin:0">
+<style>
+:root{
+  color-scheme: dark;
+  --void:#05060A; --ink:#0A0B10; --ink-2:#0C0E14; --steel:#2A2E3A;
+  --mist:#A9AEBA; --soft:#C9CCD4; --dim:#7D8392; --frost:#F5F6F8;
+  --cyan:#5CC8FF; --cyan-text:#9BDDFF; --cobalt:#3B6BFF; --violet:#8B5CF6; --violet-text:#C7B0FF; --orchid:#E052F0;
+  --mint:#3DDC97; --mint-text:#7FF0BD; --ember:#FF5C7A;
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16); --glass:rgba(255,255,255,.04); --glass-2:rgba(255,255,255,.07);
+  --hl:inset 0 1px 0 rgba(255,255,255,.10);
+  --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --gutter:clamp(16px,4vw,48px);
+}
+html{scroll-behavior:smooth;background:var(--void);overflow-x:clip}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.hero-flow{display:none}}
+body{background:var(--void);color:var(--frost);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{position:relative}
+main > section,.wrap{position:relative}
+*{box-sizing:border-box}
+a{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:var(--gutter)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.muted{color:var(--mist)}
+section[id]{scroll-margin-top:96px}
+
+/* ---------- Nav ---------- */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;padding-block:14px;background:linear-gradient(180deg,rgba(5,6,10,.94) 0%,rgba(5,6,10,.80) 100%);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;background:linear-gradient(180deg,rgba(5,6,10,.80),rgba(5,6,10,0));pointer-events:none;opacity:0;transition:opacity .3s}
+.nav.scrolled::after{opacity:1}
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.zicon{width:36px;height:36px;border-radius:16px;box-shadow:0 0 30px rgba(110,95,255,.55);flex-shrink:0}
+.zword{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:18px;letter-spacing:-.025em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:10px;color:var(--frost);text-decoration:none;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.pill{display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:var(--hl)}
+.pill a{position:relative;padding:9px 16px;border-radius:999px;font-size:14px;color:var(--mist);text-decoration:none;transition:color .2s,background .2s}
+.pill a:hover{color:var(--frost)}
+.pill a.active{color:var(--frost);background:rgba(255,255,255,.07)}
+.pill a.active::after{content:"";position:absolute;left:50%;bottom:3px;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 22px;border-radius:999px;font:500 15px/1 var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:box-shadow .25s,background .25s,transform .25s;white-space:nowrap;min-height:44px}
+.btn-primary{background:var(--frost);color:var(--void)}
+.btn-primary:hover{box-shadow:0 0 30px rgba(166,225,255,.45)}
+.btn-glass{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16);box-shadow:var(--hl);color:var(--frost)}
+.btn-glass:hover{background:rgba(255,255,255,.09)}
+.btn-sm{padding:10px 18px;font-size:14px}
+.menu-btn{display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:var(--glass);color:var(--frost);align-items:center;justify-content:center;cursor:pointer}
+.mobile-menu{display:none}
+@media (max-width: 900px){
+  .nav .pill,.nav .nav-cta{display:none}
+  .menu-btn{display:inline-flex}
+  .mobile-menu{display:flex;flex-direction:column;gap:4px;padding:12px;margin-top:12px;border-radius:22px;background:rgba(12,14,20,.96);border:1px solid var(--line-2)}
+  .mobile-menu[hidden]{display:none!important}
+  .mobile-menu a{padding:12px 14px;border-radius:14px;color:var(--frost);text-decoration:none;font-size:16px}
+  .mobile-menu a.active{background:rgba(255,255,255,.06)}
+}
+
+/* ---------- Sections ---------- */
+.section{padding-block:clamp(72px,10vw,128px);position:relative}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+.sec-head h2{font-size:clamp(34px,5vw,56px);line-height:1.04;font-weight:500;letter-spacing:-.04em;max-width:15ch;margin-top:14px}
+.sec-head p{max-width:440px;color:var(--mist);font-size:17px}
+.divider{height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.07) 50%,rgba(255,255,255,0))}
+
+/* ---------- FAQ ---------- */
+.faq{max-width:860px;display:flex;flex-direction:column}
+.faq details{background:linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,.10) 60%,rgba(255,255,255,0)) bottom left/100% 1px no-repeat}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:22px;font-size:19px;font-weight:500;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .pm{width:32px;height:32px;flex-shrink:0;border-radius:50%;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;transition:transform .25s}
+.faq details[open] .pm{transform:rotate(45deg)}
+.faq details p{padding-bottom:24px;color:var(--mist);max-width:64ch}
+
+/* ---------- CTA / footer ---------- */
+.cta{position:relative;overflow:hidden;border-radius:36px;padding:clamp(40px,7vw,88px) clamp(24px,5vw,72px);border:1px solid var(--line);background:#070810;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.cta-glow{position:absolute;right:-160px;bottom:-260px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(59,107,255,.4),rgba(5,6,10,0) 64%);pointer-events:none}
+.cta h2{position:relative;font-size:clamp(36px,5.5vw,64px);line-height:1.02;font-weight:500;letter-spacing:-.045em;max-width:14ch}
+.cta p{position:relative;color:var(--mist);font-size:18px;max-width:48ch}
+.cta .row{position:relative;display:flex;gap:12px;flex-wrap:wrap}
+footer{padding-block:48px 64px;color:var(--dim);font-size:14px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.08) 50%,rgba(255,255,255,0)) top/100% 1px no-repeat;padding-top:28px}
+.foot nav{display:flex;gap:20px;flex-wrap:wrap}
+.foot a{color:var(--mist);text-decoration:none}
+.foot a:hover{color:var(--frost)}
+/*zt*/
+[hidden]{display:none!important}
+.pill a,.brand{white-space:nowrap}
+@media (max-width: 1180px) and (min-width: 901px){.pill a{padding:9px 12px}}
+@media (max-width: 1020px) and (min-width: 901px){.pill a{padding:9px 9px;font-size:13px}.nav-cta{padding:11px 16px;font-size:14px}}
+:root{--wa:#3DDC97;--wa-t:#7FF0BD;--bub-in:#171A22;--bub-out:#0F3B2C}
+.eyebrow.m{color:var(--wa-t)}
+
+/* hero */
+.wh{position:relative;padding-top:clamp(128px,14vw,176px);padding-bottom:clamp(56px,7vw,96px);overflow:hidden}
+.wh-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 50% at 74% 42%,rgba(61,220,151,.20),rgba(5,6,10,0) 70%),radial-gradient(30% 40% at 96% 90%,rgba(92,200,255,.10),rgba(5,6,10,0) 70%)}
+.wh-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass);box-shadow:var(--hl);font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--wa);box-shadow:0 0 12px var(--wa)}
+.wh h1{font-size:clamp(40px,5vw,68px);line-height:1.02;font-weight:500;letter-spacing:-.045em;margin-top:24px;max-width:15ch}
+.wh h1 span{background:linear-gradient(100deg,#F5F6F8 0%,#7FF0BD 55%,#9BDDFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wh .lede{color:var(--mist);font-size:clamp(17px,1.6vw,19px);max-width:50ch;margin-top:22px}
+.wh .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.proof{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.proof span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass);font-size:14px;color:var(--soft)}
+.proof span i{width:6px;height:6px;border-radius:50%;background:var(--wa)}
+
+.hv-fit{position:relative;width:100%;max-width:560px;aspect-ratio:560/560;justify-self:end}
+.hv{position:absolute;left:0;top:0;width:560px;height:560px;transform-origin:0 0;transform:scale(var(--hs,1))}
+.hcard{position:absolute;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),#0B0D12;border:1px solid rgba(255,255,255,.14);box-shadow:var(--hl),0 40px 80px -30px rgba(0,0,0,.9)}
+.chatc{left:90px;top:40px;width:380px;padding:18px;animation:flt 7s ease-in-out infinite}
+.chatc .top{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.45);color:var(--wa-t);font-weight:600;font-size:14px;flex-shrink:0}
+.chatc .top b{display:block;font-size:15px;font-weight:500}
+.chatc .top small{font-size:12.5px;color:var(--wa-t)}
+.bb{max-width:84%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;margin-top:10px}
+.bb.in{background:var(--bub-in);border:1px solid var(--line);border-top-left-radius:6px}
+.bb.out{margin-left:auto;background:var(--bub-out);border:1px solid rgba(61,220,151,.30);border-top-right-radius:6px}
+.bb[dir="rtl"]{font-family:'Noto Sans Arabic',var(--sans)}
+.bb small{display:block;margin-top:4px;font-size:11px;color:var(--mist);text-align:right}
+.bb .ai{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--wa-t);text-transform:uppercase;margin-bottom:4px}
+.leadc{left:0;top:330px;width:270px;padding:18px;animation:flt 8s ease-in-out infinite -2s}
+.leadc .h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.leadc .h b{font-size:15px;font-weight:500}
+.hot{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;color:var(--amber-t,#FFD27A);background:rgba(245,184,61,.10);border:1px solid rgba(245,184,61,.45)}
+.hot i{width:6px;height:6px;border-radius:50%;background:#F5B83D}
+.kv2{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font-size:13px}
+.kv2 dt{color:var(--mist)}
+.kv2 dd{margin:0;text-align:right;font-weight:500}
+.langc{right:0;top:380px;width:250px;padding:16px;animation:flt 9s ease-in-out infinite -4s}
+.langc .eyebrow{font-size:11px}
+.langs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.langs span{padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);font-size:12.5px;color:var(--soft)}
+.langs span.on{border-color:rgba(61,220,151,.55);color:var(--wa-t);background:rgba(61,220,151,.08)}
+@keyframes flt{50%{transform:translateY(-10px)}}
+
+/* demo */
+.dm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,300px);gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(20px,3vw,40px);border-radius:36px;border:1px solid var(--line);background:rgba(10,11,16,.6);box-shadow:var(--hl);position:relative;overflow:hidden}
+.dm-glow{position:absolute;left:30%;top:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(61,220,151,.16),rgba(5,6,10,0) 64%);pointer-events:none}
+.steps{position:relative;display:flex;flex-direction:column;gap:8px}
+.st{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid transparent;background:none;color:var(--mist);font:inherit;cursor:pointer;position:relative;overflow:hidden}
+.st:hover{background:rgba(255,255,255,.03)}
+.st[aria-current="step"]{border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.06);color:var(--frost)}
+.st .n{font-family:var(--mono);font-size:13px;color:var(--dim);padding-top:2px}
+.st[aria-current="step"] .n{color:var(--wa-t)}
+.st b{display:block;font-weight:500;font-size:16px;color:inherit}
+.st span.d{display:block;font-size:13.5px;color:var(--mist);margin-top:3px;line-height:1.45}
+.st .pb{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--wa);box-shadow:0 0 10px var(--wa)}
+.ctrl{display:flex;gap:10px;align-items:center;margin-top:8px}
+.play{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--line-2);background:var(--glass);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ctrl small{color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+
+.phone{position:relative;width:100%;max-width:380px;aspect-ratio:380/760;margin:0 auto;border-radius:54px;padding:12px;background:linear-gradient(160deg,#2A2E38,#101218 40%,#1B1E26);box-shadow:0 0 0 1px rgba(255,255,255,.14),0 60px 120px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.18)}
+.screen{position:relative;width:100%;height:100%;border-radius:43px;overflow:hidden;background:#07090C;display:flex;flex-direction:column}
+.island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:104px;height:30px;border-radius:20px;background:#000;z-index:3}
+.wbar{display:flex;align-items:center;gap:10px;padding:48px 14px 12px;background:#0E1117;border-bottom:1px solid var(--line)}
+.wbar b{display:block;font-size:14.5px;font-weight:500}
+.wbar small{display:block;font-size:12px;color:var(--wa-t)}
+.wbar .av{width:36px;height:36px;font-size:13px}
+.msgs{flex:1;overflow:hidden;padding:12px 12px 8px;display:flex;flex-direction:column;justify-content:flex-end;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:18px 18px}
+.msgs .bb{margin-top:8px;font-size:13.5px;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+.msgs .sys{align-self:center;margin-top:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11.5px;color:var(--soft);animation:pop .35s ease;text-align:center}
+.msgs .sys.warn{color:#FFD27A;border-color:rgba(245,184,61,.45);background:rgba(245,184,61,.08)}
+.msgs .sys.ok{color:var(--wa-t);border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.08)}
+.bb.agent{background:#10243B;border-color:rgba(92,200,255,.35)}
+.bb.agent .ai{color:var(--cyan-text,#9BDDFF)}
+.typing{display:inline-flex;gap:4px;padding:12px 14px;border-radius:16px;background:var(--bub-out);border:1px solid rgba(61,220,151,.30);margin-left:auto;margin-top:8px;border-top-right-radius:6px}
+.typing.in{margin-left:0;background:var(--bub-in);border-color:var(--line);border-top-right-radius:16px;border-top-left-radius:6px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--mist);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.wcomp{display:flex;align-items:center;gap:8px;padding:10px 12px 22px;background:#0E1117;border-top:1px solid var(--line)}
+.wcomp div{flex:1;height:36px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12.5px;color:var(--dim);display:flex;align-items:center;padding:0 14px}
+.wcomp span{width:36px;height:36px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center}
+.side{display:flex;flex-direction:column;gap:14px}
+.sc{padding:16px 18px;border-radius:20px;border:1px solid var(--line);background:#0B0D12;box-shadow:var(--hl);opacity:.35;transform:translateY(6px);transition:opacity .45s,transform .45s,border-color .45s}
+.sc.on{opacity:1;transform:none;border-color:rgba(61,220,151,.45)}
+.sc .eyebrow{font-size:11px}
+.sc b{display:block;font-size:15px;font-weight:500;margin-top:8px}
+.sc p{font-size:13px;color:var(--mist);margin-top:4px}
+.sc .kv2{font-size:12.5px}
+.sc .kv2 dd{transition:color .3s}
+.sc .kv2 dd.empty{color:var(--dim);font-weight:400}
+
+/* features */
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fc{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:28px;border:1px solid rgba(255,255,255,.10);background:var(--glass);box-shadow:var(--hl)}
+.fc.big{grid-column:span 2}
+.fc .ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.35)}
+.fc h3{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.fc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.fc li{display:flex;gap:10px;color:var(--soft);font-size:15px;line-height:1.5}
+.fc li svg{flex-shrink:0;margin-top:3px}
+.fc li b{color:var(--frost);font-weight:500}
+
+/* languages */
+.lgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.lg{padding:20px;border-radius:22px;border:1px solid var(--line);background:rgba(10,11,16,.6);display:flex;flex-direction:column;gap:10px;min-height:150px}
+.lg .gr{font-size:24px;font-weight:500;letter-spacing:-.01em}
+.lg .gr[dir="rtl"]{font-family:'Noto Sans Arabic',var(--sans);text-align:right}
+.lg b{font-size:15px;font-weight:500;margin-top:auto}
+.lg small{font-size:12.5px;color:var(--mist)}
+
+/* setup */
+.setup{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;position:relative}
+.sp{position:relative;padding:22px;border-radius:24px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--hl)}
+.sp .n{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;border:1px solid rgba(61,220,151,.5);color:var(--wa-t);background:rgba(61,220,151,.06)}
+.sp b{display:block;font-size:17px;font-weight:500;margin-top:16px}
+.sp p{font-size:14px;color:var(--mist);margin-top:6px}
+.sp.live{border-color:rgba(61,220,151,.5);background:linear-gradient(160deg,rgba(61,220,151,.10),rgba(10,11,16,.6) 60%)}
+
+/* dashboard preview */
+.dash{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.dcard{padding:22px;border-radius:26px;border:1px solid var(--line);background:rgba(10,11,16,.72);box-shadow:var(--hl)}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kp div{padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.kp span{display:block;font-size:13px;color:var(--mist)}
+.kp b{display:block;font-size:32px;font-weight:600;letter-spacing:-.03em;margin-top:4px}
+.lt{width:100%;border-collapse:collapse;font-size:14px}
+.lt th{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:400;text-align:left;padding:10px 10px;border-bottom:1px solid var(--line)}
+.lt td{padding:12px 10px;border-bottom:1px solid var(--line)}
+.lt tr:last-child td{border-bottom:none}
+.lt td small{display:block;color:var(--mist);font-size:12px}
+.pl{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;white-space:nowrap}
+.pl i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pl.hotp{color:#FFD27A;background:rgba(245,184,61,.1);border:1px solid rgba(245,184,61,.45)}
+.pl.ai{color:var(--wa-t);background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.4)}
+.pl.hum{color:#9BDDFF;background:rgba(92,200,255,.1);border:1px solid rgba(92,200,255,.4)}
+
+/* pricing */
+.price-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.pc{padding:clamp(26px,4vw,44px);border-radius:32px;border:1px solid rgba(61,220,151,.45);background:linear-gradient(160deg,rgba(61,220,151,.08),rgba(10,11,16,.8) 55%);box-shadow:0 0 0 4px rgba(61,220,151,.05),0 0 60px rgba(61,220,151,.12),var(--hl);display:flex;flex-direction:column;gap:18px}
+.pc .amt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pc .amt b{font-size:clamp(48px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-height:1}
+.pc .amt span{color:var(--mist);font-size:18px}
+.pay{display:flex;gap:8px;flex-wrap:wrap}
+.pay span{padding:7px 12px;border-radius:10px;border:1px solid var(--line-2);font-size:13px;color:var(--soft);font-family:var(--mono);letter-spacing:.06em}
+.incl2{padding:clamp(26px,4vw,44px);border-radius:32px;border:1px solid var(--line);background:var(--glass)}
+.incl2 ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.incl2 li{display:flex;gap:10px;font-size:15px;color:var(--soft)}
+.incl2 li svg{flex-shrink:0;margin-top:3px}
+.pc .pfor{margin:0;font-size:15px;color:var(--mist)}
+.pc .plead{margin:4px 0 0;font-size:15px;font-weight:600}
+.cmp{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px;table-layout:fixed}
+.cmp th,.cmp td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mist);font-weight:500;text-align:center;width:120px}
+.cmp thead th:first-child{text-align:left;width:auto}
+.cmp thead th{position:sticky;top:76px;background:#0b0c11;z-index:2}
+.cmp tbody th{text-align:left;font-weight:400;color:var(--soft)}
+.cmp td{text-align:center;font-weight:600}
+.cmp .cg th{padding-top:26px;font-weight:600;color:var(--wa-t);font-size:16px}
+.cmp .cd th,.cmp .cd td{background:rgba(61,220,151,.07)}
+.cmp .cy svg{display:inline-block}
+.cmp .cn{color:var(--mist);font-weight:400;font-size:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){.cmp{font-size:13px}.cmp th,.cmp td{padding:10px 4px}.cmp thead th{width:68px;letter-spacing:0;font-size:10px}}
+
+@media (prefers-reduced-motion: reduce){.chatc,.leadc,.langc{animation:none}.msgs .bb,.msgs .sys{animation:none}.typing i{animation:none}}
+@media (max-width: 1180px){
+  .dm{grid-template-columns:minmax(0,1fr) minmax(0,380px)}
+  .side{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .setup{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width: 1000px){
+  .wh-grid,.dash,.price-wrap{grid-template-columns:minmax(0,1fr)}
+  .hv-fit{justify-self:center}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 760px){
+  .dm{grid-template-columns:minmax(0,1fr)}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .fgrid,.setup{grid-template-columns:minmax(0,1fr)}
+  .fc.big{grid-column:auto}
+  .lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phone{max-width:320px}
+  .dm > div:first-of-type{order:2}
+  .dm .side{order:3}
+}
+/* ==== WA hero v2 ==== */
+/* ---------- Inbox hero ---------- */
+.ih{position:relative;padding-block:clamp(28px,3.5vw,48px) clamp(56px,8vw,110px)}
+.ih-glow{position:absolute;border-radius:50%;pointer-events:none}
+.ih-glow-a{right:-6%;top:-10%;width:900px;height:900px;max-width:120vw;background:radial-gradient(circle,rgba(61,220,151,.30) 0%,rgba(43,163,122,.10) 38%,rgba(5,6,10,0) 66%)}
+.ih-glow-b{left:-240px;bottom:-320px;width:680px;height:680px;background:radial-gradient(circle,rgba(59,107,255,.20),rgba(5,6,10,0) 62%)}
+.ih-word{position:absolute;left:50%;top:clamp(10px,3vw,40px);transform:translateX(-50%);font-size:clamp(140px,22vw,320px);line-height:1;font-weight:600;letter-spacing:-.06em;white-space:nowrap;background:linear-gradient(180deg,rgba(61,220,151,.36) 0%,rgba(61,220,151,.03) 78%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;user-select:none}
+.ih-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:24px;align-items:start}
+.ih-copy{display:flex;flex-direction:column;gap:24px;max-width:560px;padding-top:clamp(8px,1.5vw,24px)}
+.ih-eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+.ih-eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px rgba(61,220,151,.9)}
+.ih h1{font-size:clamp(40px,5.2vw,68px);line-height:1.02;font-weight:500;letter-spacing:-.045em}
+.ih-lede{font-size:clamp(17px,1.4vw,19px);color:var(--mist);max-width:50ch}
+.ih-facts{display:flex;gap:10px;flex-wrap:wrap}
+.fact{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:var(--hl);font-size:14px;color:var(--soft);white-space:nowrap}
+.fact b{color:var(--frost);font-weight:600}
+.fact .plus{color:var(--dim)}
+.fact.live{border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.08);color:var(--mint-text)}
+.fact.live i{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:obPulse 1.6s ease-out infinite}
+.ih-cta{display:flex;gap:12px;flex-wrap:wrap}
+.providers{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px}
+.providers-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.prov{display:inline-flex;align-items:center;gap:8px;padding:7px 13px 7px 9px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);font-size:13px;color:var(--soft);white-space:nowrap}
+.prov .pi{width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.prov small{color:var(--dim);font-size:12px}
+.prov-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+
+.stack-fit{position:relative;width:100%;max-width:640px;aspect-ratio:1/1;justify-self:end}
+.stack{position:absolute;left:0;top:0;width:640px;height:640px;transform-origin:top left;transform:scale(var(--ks,1))}
+.plane{position:absolute;left:70px;width:320px;height:320px;box-sizing:border-box;transform:rotateX(58deg) rotateZ(-45deg);animation:bob 6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:rotateX(58deg) rotateZ(-45deg) translateZ(0)}50%{transform:rotateX(58deg) rotateZ(-45deg) translateZ(12px)}}
+.p1{top:320px;border:1px solid rgba(255,255,255,.20);background:rgba(5,6,10,.7);border-radius:12px;animation-delay:0s}
+.p1-rows{position:absolute;inset:22px;display:flex;flex-direction:column;gap:9px}
+.p1-rows i{display:block;height:13px;border-radius:4px;background:rgba(255,255,255,.10)}
+.p1-rows i:nth-child(3n){background:rgba(255,255,255,.16);width:78%}
+.p1-rows i:nth-child(4n){width:62%}
+.p2{top:215px;border:1px solid rgba(255,255,255,.18);background:rgba(12,14,20,.92);border-radius:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px;animation-delay:-1.5s}
+.p3{top:110px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation-delay:-3s}
+.p4{top:0;border:1.5px solid rgba(61,220,151,.85);background:rgba(61,220,151,.06);box-shadow:0 0 48px rgba(61,220,151,.38),inset 0 0 60px rgba(61,220,151,.14);border-radius:26px;animation-delay:-4.5s}
+.dec{position:absolute;left:28px;top:28px;display:flex;gap:10px}
+.dec span{width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(189,245,221,.8);box-shadow:0 0 14px rgba(61,220,151,.35)}
+.dec-core{position:absolute;left:110px;top:110px;width:100px;height:100px;border-radius:24px;border:1.5px solid rgba(189,245,221,.9);box-shadow:0 0 30px rgba(61,220,151,.6);display:flex;align-items:center;justify-content:center}
+.beam{position:absolute;left:229px;top:150px;width:2px;height:330px;background:linear-gradient(180deg,rgba(61,220,151,0),rgba(61,220,151,.38),rgba(61,220,151,0));z-index:0}
+.beam i{position:absolute;left:-2px;width:6px;height:6px;border-radius:50%;background:#F5F6F8;box-shadow:0 0 10px #3DDC97;animation:rise 3.2s linear infinite;opacity:0}
+.beam i:nth-child(2){animation-delay:.8s}.beam i:nth-child(3){animation-delay:1.6s}.beam i:nth-child(4){animation-delay:2.4s}
+@keyframes rise{0%{top:100%;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:0%;opacity:0}}
+.ltag{position:absolute;left:470px;display:flex;align-items:flex-start;gap:14px}
+.ltag .tick{width:1px;height:58px;background:rgba(255,255,255,.35)}
+.ltag div{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.ltag b{font-weight:500;color:var(--frost)}
+.ltag span{color:var(--mist)}
+.t4{top:110px}.t4 b{color:var(--mint)}
+.t3{top:225px}.t2{top:330px}.t1{top:440px}
+@media (max-width: 1060px){
+  .ih-grid{grid-template-columns:minmax(0,1fr)}
+  .ih-copy{padding-top:clamp(8px,3vw,24px)}
+  .stack-fit{justify-self:center;max-width:560px}
+}
+@media (prefers-reduced-motion: reduce){.plane,.beam i,.float{animation:none!important}}
+/* WA hero plane contents */
+.p1-rows i.l{width:66%;background:rgba(255,255,255,.12)}
+.p1-rows i.r{width:58%;align-self:flex-end;background:rgba(61,220,151,.42)}
+.p1-rows i.s{width:40%}
+.pkg{position:relative;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);padding:14px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.pkg em{display:block;width:55%;height:8px;border-radius:4px;background:rgba(255,255,255,.38)}
+.pkg b{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.18)}
+.pkg b.s{width:65%}
+.pkg u{position:absolute;right:9px;top:9px;text-decoration:none;font:600 9px var(--mono);letter-spacing:.06em;color:#04140C;background:#7FF0BD;padding:2px 5px;border-radius:5px}
+.p3{justify-content:center}
+.lf{display:grid;grid-template-columns:34% minmax(0,1fr);gap:12px;align-items:center;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.lf span{height:6px;border-radius:4px;background:rgba(255,255,255,.22)}
+.lf i{height:8px;border-radius:4px;background:rgba(255,255,255,.40)}
+.lf.hot{border-color:rgba(245,184,61,.6);background:rgba(245,184,61,.08)}
+.lf.hot i{background:rgba(255,210,122,.8)}
+.prov .pi{font:600 10px var(--mono);color:var(--mint-text)}
+.fact.live i{flex-shrink:0}
+
+/* ===== Zenith dashboard tour · self-contained (scoped to #tour) ===== */
+#tour{--zt-void:#05060A;--zt-frost:#F5F6F8;--zt-mist:#A9AEBA;--zt-dim:#7D8392;--zt-cyan:#5CC8FF;--zt-mint:#3DDC97;--zt-mint-t:#7FF0BD;
+  --zt-line:rgba(255,255,255,.10);--zt-line2:rgba(255,255,255,.16);--zt-glass:rgba(255,255,255,.04);--zt-hl:inset 0 1px 0 rgba(255,255,255,.10);
+  --zt-sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;--zt-mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  position:relative;padding-block:clamp(72px,10vw,128px);color:var(--zt-frost);font-family:var(--zt-sans);scroll-margin-top:80px}
+#tour *{box-sizing:border-box}
+#tour h2,#tour h3,#tour p{margin:0}
+#tour .zt-wrap{max-width:1280px;margin:0 auto;padding-inline:clamp(16px,4vw,48px)}
+#tour .zt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+#tour .zt-eyebrow{font-family:var(--zt-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--zt-cyan)}
+#tour .zt-head h2{font-size:clamp(34px,5vw,56px);line-height:1.04;font-weight:500;letter-spacing:-.04em;max-width:15ch;margin-top:14px;text-wrap:balance}
+#tour .zt-head p{max-width:440px;color:var(--zt-mist);font-size:17px;line-height:1.6}
+#tour .zt-inc{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 14px 7px 10px;border-radius:999px;border:1px solid rgba(61,220,151,.35);background:rgba(61,220,151,.07);color:var(--zt-mint-t);font-size:13px}
+#tour .zt-inc i{width:7px;height:7px;border-radius:50%;background:var(--zt-mint);box-shadow:0 0 10px var(--zt-mint)}
+#tour .zt-play{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--zt-line2);background:var(--zt-glass);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:2px}
+#tour .zt-chips{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#tour .zt-chip{display:flex;flex-direction:column;gap:12px;padding:14px 4px 4px;border:none;background:transparent;text-align:left;color:var(--zt-dim);font-family:var(--zt-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;min-height:44px}
+#tour .zt-chip[aria-current="step"]{color:var(--zt-frost)}
+#tour .zt-chip .bar{position:relative;display:block;width:100%;height:2px;border-radius:2px;background:rgba(255,255,255,.10);overflow:hidden}
+#tour .zt-chip .bar i{position:absolute;left:0;top:0;height:100%;width:0;background:rgba(255,255,255,.35)}
+#tour .zt-chip[aria-current="step"] .bar i{background:var(--zt-cyan);box-shadow:0 0 10px var(--zt-cyan)}
+#tour .zt-play:focus-visible,#tour .zt-chip:focus-visible{outline:2px solid var(--zt-cyan);outline-offset:3px}
+#tour .zt-shell{position:relative;isolation:isolate;overflow:hidden;border-radius:36px;border:1px solid var(--zt-line);padding:clamp(12px,3.4vw,48px) clamp(10px,5.4vw,80px) clamp(12px,2.6vw,32px)}
+#tour .zt-bg{position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(52% 62% at 8% 12%,rgba(139,92,246,.78),rgba(139,92,246,0) 70%),
+  radial-gradient(50% 60% at 94% 8%,rgba(59,107,255,.82),rgba(59,107,255,0) 70%),
+  radial-gradient(55% 55% at 78% 100%,rgba(92,200,255,.55),rgba(92,200,255,0) 70%),
+  radial-gradient(42% 48% at 14% 96%,rgba(224,82,240,.40),rgba(224,82,240,0) 70%),
+  linear-gradient(160deg,#17113A 0%,#0B1030 48%,#07162C 100%)}
+#tour .zt-bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 70% at 50% 45%,#000,transparent 85%);mask-image:radial-gradient(70% 70% at 50% 45%,#000,transparent 85%)}
+#tour .zt-bg::after{content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#tour .zt-fit{position:relative;width:100%}
+#tour .zt-mac{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:16px;overflow:hidden;background:#05060A;border:1px solid rgba(255,255,255,.18);box-shadow:0 60px 140px -30px rgba(3,4,12,.9),0 24px 60px -20px rgba(20,16,60,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+#tour .zt-bar{position:relative;height:44px;display:flex;align-items:center;padding:0 18px;background:linear-gradient(180deg,#1B1E28,#12141B);border-bottom:1px solid rgba(255,255,255,.08)}
+#tour .zt-dots{display:flex;gap:9px}
+#tour .zt-dots i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.35)}
+#tour .zt-dots i:nth-child(1){background:#FF5F57}#tour .zt-dots i:nth-child(2){background:#FEBC2E}#tour .zt-dots i:nth-child(3){background:#28C840}
+#tour .zt-url{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;height:28px;padding:0 16px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);color:var(--zt-mist);font-size:13px;white-space:nowrap}
+#tour .zt-url svg{opacity:.7}
+#tour .zt-view{position:relative;background:#05060A}
+#tour .zt-view iframe{display:block;width:100%;height:100%;border:0;background:#05060A}
+#tour .zt-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--zt-dim);font-family:var(--zt-mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+#tour .zt-foot{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);align-items:center;margin-top:clamp(14px,2.4vw,30px);padding:18px 22px;border-radius:24px;background:rgba(5,6,10,.55);border:1px solid rgba(255,255,255,.10);box-shadow:var(--zt-hl);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#tour .zt-cap{min-height:96px;display:flex;flex-direction:column;justify-content:center}
+#tour .zt-cap .n{font-family:var(--zt-mono);font-size:12px;letter-spacing:.14em;color:var(--zt-cyan);text-transform:uppercase}
+#tour .zt-cap h3{font-size:clamp(20px,2vw,24px);font-weight:500;letter-spacing:-.02em;line-height:1.15;margin:8px 0 6px}
+#tour .zt-cap p{color:var(--zt-mist);font-size:14.5px;line-height:1.5;max-width:52ch}
+#tour .zt-ctrl{display:flex;align-items:flex-start;gap:10px}
+#tour .zt-chips{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width: 900px){#tour .zt-foot{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}#tour .zt-cap{min-height:0}}
+@media (max-width: 700px){#tour .zt-chips{grid-template-columns:repeat(3,minmax(0,1fr))}#tour .zt-shell{border-radius:24px}#tour .zt-mac{border-radius:10px}}
+
+#tour .zt-eyebrow,#tour .zt-cap .n{color:var(--zt-mint)}
+#tour .zt-chip[aria-current="step"] .bar i{background:var(--zt-mint);box-shadow:0 0 10px var(--zt-mint)}
+#tour .zt-bg{background:radial-gradient(60% 70% at 18% 20%,rgba(61,220,151,.55),rgba(61,220,151,0) 70%),radial-gradient(55% 65% at 85% 30%,rgba(59,107,255,.55),rgba(59,107,255,0) 70%),radial-gradient(60% 60% at 60% 100%,rgba(43,163,122,.45),rgba(43,163,122,0) 70%),linear-gradient(135deg,#06231A,#0A1433 60%,#05060A)}
+
+
+</style>
+<style>
+.msgs .bb{white-space:pre-line}
+/* Zeen: nine languages, six setup steps, two plans and an eight-part tour of real screenshots. */
+.lgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lgrid .lg{min-height:118px}
+.setup{grid-template-columns:repeat(6,minmax(0,1fr))}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.bill{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto 18px;padding:4px;border:1px solid var(--line-2);border-radius:999px;background:var(--glass)}
+.bill label{position:relative;cursor:pointer}
+.bill input{position:absolute;opacity:0}
+.bill span{display:block;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mist);text-align:center}
+.bill input:checked+span{background:rgba(61,220,151,.14);color:var(--wa-t)}
+.bill input:focus-visible+span{outline:2px solid var(--wa-t);outline-offset:2px}
+#pricing:not(:has(#bill-y:checked)) .by,#pricing:has(#bill-y:checked) .bm{display:none!important}
+.plans .pc{display:flex;flex-direction:column;gap:12px}
+.plans .pc:not(.alt){border-color:var(--line-2);box-shadow:none;background:var(--glass)}
+.rec{font-style:normal;margin-left:8px;padding:3px 9px;border-radius:999px;background:var(--wa-t);color:#05060A;font-size:11px}
+.plans .pc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
+.plans .pc li{display:flex;gap:10px;font-size:15px;color:var(--soft)}
+.plans .pc li svg{flex-shrink:0;margin-top:3px}
+.trial-tag{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid rgba(61,220,151,.45);color:var(--wa-t);background:rgba(61,220,151,.08)}
+.trial{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(22px,3.5vw,40px);margin-bottom:16px;border-radius:32px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--hl)}
+.trial h3{margin:10px 0 0;font-size:clamp(24px,3vw,32px);font-weight:500;letter-spacing:-.03em;line-height:1.1}
+.trial ol{list-style:none;margin:24px 0 0;padding:0}
+.trial li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;position:relative;padding-bottom:22px}
+.trial li:last-child{padding-bottom:0}
+.trial li:not(:last-child)::before{content:"";position:absolute;left:17px;top:38px;bottom:2px;width:2px;background:linear-gradient(var(--mint),rgba(61,220,151,.15))}
+.trial .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:13px;border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.08);color:var(--mint-text)}
+.trial li b{display:block;font-size:16px;font-weight:600;color:var(--frost)}
+.trial li .d{display:block;font-size:14.5px;color:var(--mist);margin-top:2px}
+.trial figure{margin:0}
+.trial .shot{border-radius:20px;overflow:hidden;border:1px solid var(--line-2);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.trial .shot img{display:block;width:100%;height:auto}
+.trial figcaption{margin-top:12px;font-size:13px;color:var(--dim)}
+@media (max-width:900px){.trial{grid-template-columns:minmax(0,1fr)}}
+#tour .zt-chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 12px}
+#tour .zt-chip{padding-top:6px;gap:8px;letter-spacing:.08em;white-space:nowrap}
+#tour .zt-view img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;transition:opacity .45s ease}
+#tour .zt-view img.on{opacity:1}
+#tour .zt-hot{position:absolute;border:0;padding:0;background:transparent;border-radius:14px;cursor:pointer}
+#tour .zt-hot:hover{background:rgba(255,255,255,.06)}
+#tour .zt-hot:focus-visible{outline:2px solid var(--zt-cyan);outline-offset:2px}
+#tour .zt-note{margin-top:12px;font-size:12.5px;color:var(--zt-dim);text-align:center}
+.plans .pc .amt b{font-size:clamp(40px,4.2vw,64px)}
+.zb{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;padding:24px;border:1px solid var(--line-2);border-radius:24px;background:#0b0d14;color:var(--frost)}
+.zb::backdrop{background:rgba(0,0,0,.7)}
+.zb h3{margin:0 0 6px;font-size:24px;font-weight:500}
+.zb p{margin:0 0 14px;font-size:14px;color:var(--mist)}
+.zb label{display:block;margin-bottom:12px;font-size:13px;color:var(--soft)}
+.zb input,.zb select{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:11px 12px;font:inherit;font-size:16px;color:var(--frost);background:#141722;border:1px solid var(--line-2);border-radius:10px}
+.zb input:focus-visible,.zb select:focus-visible{outline:2px solid var(--wa-t);outline-offset:1px}
+.zb .hp{position:absolute;left:-9999px}
+.zb .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+/* Country menu: filled in by scripts/build-zeen-country-pages.mjs, like the pages it links to. */
+.cc{position:relative;flex-shrink:0}
+.cc summary{display:flex;align-items:center;gap:7px;min-height:44px;box-sizing:border-box;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass);color:var(--frost);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;list-style:none}
+.cc summary::-webkit-details-marker{display:none}
+.cc summary:focus-visible,.ccp a:focus-visible{outline:2px solid var(--wa-t);outline-offset:2px}
+.cc[open] .chev{transform:rotate(180deg)}
+.ccp{position:absolute;inset-inline-end:0;top:calc(100% + 10px);z-index:60;width:264px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 110px);overflow:auto;box-sizing:border-box;padding:8px;border-radius:20px;border:1px solid var(--line-2);background:#0b0d14;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.ccp a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;box-sizing:border-box;padding:8px 12px;border-radius:12px;color:var(--soft);font-size:15px;text-decoration:none}
+.ccp a:hover,.ccp a[aria-current]{background:rgba(255,255,255,.07);color:var(--frost)}
+.ccp a small{font-size:12.5px;color:var(--mist)}
+.ccp a[aria-current] small{color:var(--wa-t)}
+.ccp .sep{display:block;margin:8px 12px 2px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mist)}
+.foot-legal{margin-top:18px;font-size:12.5px;color:var(--dim)}
+@media (max-width: 1180px){.lgrid,.setup{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width: 1000px){.plans{grid-template-columns:minmax(0,1fr)}}
+@media (max-width: 600px){#tour .zt-chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width: 760px){.setup{grid-template-columns:minmax(0,1fr)}.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion: reduce){#tour .zt-view img{transition:none}}
+</style>
+<style>#tour .zt-chip{white-space:normal;letter-spacing:0;overflow-wrap:anywhere}.fact{white-space:normal}@media (max-width:1240px){.nav .pill,.nav .nav-cta{display:none}.menu-btn{display:inline-flex}.mobile-menu{display:flex;flex-direction:column;gap:4px;padding:12px;margin-top:12px;border-radius:22px;background:rgba(12,14,20,.96);border:1px solid var(--line-2)}.mobile-menu a{padding:12px 14px;border-radius:14px;color:var(--frost);text-decoration:none;font-size:16px}.cc{margin-inline-start:auto}}</style><style>
+html[dir=rtl] body,html[dir=rtl] :is(button,input,select){font-family:'Noto Sans Arabic',var(--sans)}
+html[dir=rtl] :is(h1,h2,h3,p,a,b,span,small,li,th,td,dt,dd,legend,label,figcaption,button,summary){letter-spacing:0!important}
+html[dir=rtl] :is(.eyebrow,.zt-eyebrow,.ih-eyebrow,.trial-tag,.fact,.providers-label,.lt th,.st .n,.ctrl small,.zt-chip,.zt-inc,.ltag b,.ltag span,.bb .ai){font-family:'Noto Sans Arabic',var(--sans)!important}
+html[dir=rtl] :is(h1,h2,h3){line-height:1.35!important}
+.stack-fit,.zt-fit,.msgs{direction:ltr}
+.ltag div,.msgs .bb:not([dir]),.msgs .sys{direction:rtl}
+html[dir=rtl] :is(.st,.cmp thead th:first-child,.cmp tbody th,#tour .zt-chip){text-align:right}
+html[dir=rtl] .trial li:not(:last-child)::before{left:auto;right:17px}
+html[dir=rtl] .kv2 dd{text-align:left}
+html[dir=rtl] .rec{margin-left:0;margin-right:8px}
+html[dir=rtl] .st .pb{left:auto;right:0}
+html[dir=rtl] #tour .zt-chip .bar i{left:auto;right:0}
+html[dir=rtl] .btn-primary svg{transform:scaleX(-1)}
+html[dir=rtl] .zword{font-family:"Fraunces",Georgia,serif}
+html[dir=rtl] .zb .hp{left:auto;right:-9999px}
+</style>
+<style>.plans .pc .amt b{font-size:clamp(32px,2.9vw,40px)}</style>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <div class="nav-row">
+      <a class="brand" href="#top" aria-label="Zenith Studio، العودة إلى الأعلى">
+        <img class="zicon" src="/brand/zenith-mark.png" alt="" width="36" height="36">
+        <span class="zword">Zenith Studio</span>
+      </a>
+      <nav class="pill" aria-label="الأقسام"><a href="#demo" data-nav="demo">العرض</a><a href="#tour" data-nav="tour">لوحة التحكم</a><a href="#features" data-nav="features">المزايا</a><a href="#languages" data-nav="languages">اللغات</a><a href="#setup" data-nav="setup">الإعداد</a><a href="#pricing" data-nav="pricing">الأسعار</a><a href="#faq" data-nav="faq">الأسئلة</a></nav>
+      <!--countries:menu--><details class="cc" id="cc"><summary aria-label="الدولة: الإمارات العربية المتحدة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"></path></svg>UAE<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><nav class="ccp" aria-label="الدولة"><a href="/demo/uk/zeen-travel-advisor">المملكة المتحدة<small>GBP</small></a><a href="/demo/uk/zeen-travel-advisor/us">الولايات المتحدة<small>USD</small></a><a href="/demo/uk/zeen-travel-advisor/ca">كندا<small>CAD</small></a><span class="sep">أوروبا</span><a href="/demo/uk/zeen-travel-advisor/es">إسبانيا<small>EUR</small></a><a href="/demo/uk/zeen-travel-advisor/fr">فرنسا<small>EUR</small></a><a href="/demo/uk/zeen-travel-advisor/it">إيطاليا<small>EUR</small></a><a href="/demo/uk/zeen-travel-advisor/de">ألمانيا<small>EUR</small></a><span class="sep" style="padding:0" aria-hidden="true"></span><a href="/demo/uk/zeen-travel-advisor/ae">الإمارات العربية المتحدة<small>English</small></a><a href="/demo/uk/zeen-travel-advisor/ae-ar" aria-current="page">الإمارات العربية المتحدة<small>العربية</small></a><a href="/demo/uk/zeen-travel-advisor/sa">المملكة العربية السعودية<small>English</small></a><a href="/demo/uk/zeen-travel-advisor/sa-ar">المملكة العربية السعودية<small>العربية</small></a></nav></details><!--/countries:menu-->
+      <a class="btn btn-primary btn-sm nav-cta js-start" href="#pricing">ابدأ الآن</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="افتح القائمة">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg>
+      </button>
+    </div>
+    <nav class="mobile-menu" id="mobileMenu" aria-label="الأقسام" hidden><a href="#demo" data-nav="demo">العرض</a><a href="#tour" data-nav="tour">لوحة التحكم</a><a href="#features" data-nav="features">المزايا</a><a href="#languages" data-nav="languages">اللغات</a><a href="#setup" data-nav="setup">الإعداد</a><a href="#pricing" data-nav="pricing">الأسعار</a><a href="#faq" data-nav="faq">الأسئلة</a><a href="#pricing" class="js-start" data-nav="pricing">ابدأ الآن</a></nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="ih" aria-labelledby="hero-title">
+  <div class="ih-glow ih-glow-a"></div>
+  <div class="ih-glow ih-glow-b"></div>
+  <div class="ih-word" aria-hidden="true">سفر</div>
+  <div class="wrap ih-grid">
+    <div class="ih-copy">
+      <span class="ih-eyebrow"><i></i>لوكالات السفر في الإمارات · واتساب</span>
+      <h1 id="hero-title">تعرّف على Zeen، مستشار السفر بالذكاء الاصطناعي على واتساب.</h1>
+      <p class="ih-lede">يجيب Zeen على واتساب وكالتك من رحلاتك وأسعارك، ويحسب عروض المجموعات، ويؤهل كل عميل محتمل، ويستدعي فريقك عند الحاجة إلى شخص. وإذا لم يستطع التسعير أو الإجابة، يحوّل المحادثة.</p>
+      <div class="ih-facts">
+        <span class="fact">ابتداءً من <b>179 درهم</b>/شهر</span>
+        <span class="fact live"><i></i>3 أيام مجانًا</span>
+        <span class="fact">تُعدّه بنفسك، دون مكالمات</span>
+        <span class="fact">ردود على مدار الساعة</span>
+        <span class="fact live"><i></i>شركة موثّقة من Meta · مزوّد تقني معتمد</span>
+      </div>
+      <div class="ih-cta">
+        <a class="btn btn-primary js-start" href="#pricing">ابدأ الآن <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#05060A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+        <a class="btn btn-glass" href="#demo">شاهد العرض</a>
+      </div>
+      <div class="providers" aria-label="يرد بـ">
+        <span class="providers-label">يرد بـ</span><span class="prov"><span class="pi">EN</span>English</span><span class="prov"><span class="pi">FR</span>Français</span><span class="prov"><span class="pi">ES</span>Español</span><span class="prov"><span class="pi">AR</span>العربية</span><span class="prov"><span class="pi">DE</span>Deutsch</span><span class="prov"><span class="pi">IT</span>Italiano</span><span class="prov"><span class="pi">PT</span>Português</span><span class="prov"><span class="pi">TR</span>Türkçe</span><span class="prov"><span class="pi">UR</span>اردو</span>
+      </div>
+    </div>
+
+    <div class="stack-fit" id="stackFit" aria-hidden="true">
+      <div class="stack" id="stack">
+        <div class="beam"><i></i><i></i><i></i><i></i></div>
+        <div class="plane p1"><div class="p1-rows"><i class="l"></i><i class="r"></i><i class="l s"></i><i class="l"></i><i class="r s"></i><i class="l"></i><i class="r"></i><i class="l s"></i><i class="r"></i><i class="l"></i></div></div>
+        <div class="plane p2"><div class="pkg"><em></em><b></b><b class="s"></b><u>درهم</u></div><div class="pkg"><em></em><b></b><b class="s"></b><u>درهم</u></div><div class="pkg"><em></em><b></b><b class="s"></b><u>درهم</u></div><div class="pkg"><em></em><b></b><b class="s"></b><u>درهم</u></div></div>
+        <div class="plane p3"><div class="lf"><span></span><i></i></div><div class="lf"><span></span><i></i></div><div class="lf"><span></span><i></i></div><div class="lf"><span></span><i></i></div><div class="lf hot"><span></span><i></i></div></div>
+        <div class="plane p4"><div class="dec"><span></span><span></span><span></span></div><div class="dec-core"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#BDF5DD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 00-4 0v5M14 10V4a2 2 0 00-4 0v6M10 10.5V6a2 2 0 00-4 0v8c0 4.4 3.6 8 8 8h1a7 7 0 007-7v-3a2 2 0 00-4 0"></path></svg></div></div>
+        <div class="ltag t4"><span class="tick"></span><div><b>04 · فريقك</b><span>يتولى الأمر عند الحاجة</span></div></div>
+        <div class="ltag t3"><span class="tick"></span><div><b>03 · تسجيل العميل</b><span>مؤهَّل ومحفوظ</span></div></div>
+        <div class="ltag t2"><span class="tick"></span><div><b>02 · رحلاتك</b><span>إجابات من أسعارك</span></div></div>
+        <div class="ltag t1"><span class="tick"></span><div><b>01 · واتساب</b><span>كل رسالة، في أي ساعة</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="demo" aria-labelledby="demo-title" style="padding-top:clamp(32px,4vw,56px)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">العرض</span><h2 id="demo-title">كل ما يفعله Zeen في المحادثة.</h2></div>
+      <p>تسع لحظات من واتساب وكالة سفر. اختر واحدة أو دع العرض يعمل. الوكالة والرحلات والأسعار للتوضيح فقط.</p>
+    </div>
+    <div class="dm">
+      <div class="dm-glow" aria-hidden="true"></div>
+      <div>
+        <div class="steps" id="steps" role="group" aria-label="خطوات العرض"><button class="st" type="button" data-s="0"><span class="n">01</span><span><b>يجيب من رحلاتك</b><span class="d">الفنادق والوجبات وما يشمله السعر والسياسات.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="1"><span class="n">02</span><span><b>يحسب السعر</b><span class="d">البالغون وأعمار الأطفال والموسم والإضافات والعربون والمتبقي.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="2"><span class="n">03</span><span><b>يعرض باقة المجموعة</b><span class="d">الباقة المسعّرة لمجموعتهم تأتي أولًا.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="3"><span class="n">04</span><span><b>يسأل عمّا ينقص</b><span class="d">لا يعطي إجماليًا قبل توفر التفاصيل المطلوبة.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="4"><span class="n">05</span><span><b>يرد بلغة العميل</b><span class="d">تسع لغات، تُحدَّد من كل رسالة.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="5"><span class="n">06</span><span><b>يسجّل طلب الحجز</b><span class="d">يُحفظ في مسار المبيعات ويُبلَّغ فريقك.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="6"><span class="n">07</span><span><b>يحوّل ما لا يستطيع الإجابة عنه</b><span class="d">يُحفظ السؤال لتجيب عنه مرة واحدة.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="7"><span class="n">08</span><span><b>لا يقبل المستندات</b><span class="d">لا يقبل أبدًا أرقام الجوازات أو البطاقات.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="8"><span class="n">09</span><span><b>فريقك يتولى الأمر</b><span class="d">الشكاوى تذهب إلى شخص، ويتوقف Zeen.</span></span><span class="pb"></span></button></div>
+        <div class="ctrl"><button class="play" id="playBtn" type="button" aria-label="أوقف العرض مؤقتًا"></button><small>بيانات توضيحية</small></div>
+      </div>
+      <div class="phone" aria-label="معاينة محادثة واتساب">
+        <div class="screen">
+          <span class="island" aria-hidden="true"></span>
+          <div class="wbar"><span class="av">EC</span><div><b>Emma Clarke</b><small id="wstat">متصل</small></div></div>
+          <div class="msgs" id="msgs" aria-live="polite"></div>
+          <div class="wcomp" aria-hidden="true"><div>رسالة</div><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#04140C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"></path></svg></span></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="sc" id="sc0"><span class="eyebrow m">قاعدة المعرفة</span><b id="kbT">في انتظار سؤال</b><p id="kbD">تأتي الإجابات من الرحلات والباقات والأسئلة الشائعة التي تضيفها.</p></div>
+        <div class="sc" id="sc1"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow m">تسجيل العميل</span><span class="hot" id="hotTag" hidden><i></i>جاهز للشراء</span></div>
+          <dl class="kv2" id="leadKV"><dt>المسافرون</dt><dd class="empty">–</dd><dt>المغادرة</dt><dd class="empty">–</dd><dt>التواريخ</dt><dd class="empty">–</dd><dt>الرحلة</dt><dd class="empty">–</dd><dt>الميزانية</dt><dd class="empty">–</dd></dl></div>
+        <div class="sc" id="sc2"><span class="eyebrow m" id="alT">فريقك</span><b id="alH">لا حاجة إلى أي إجراء</b><p id="alD">يتلقى فريقك بريدًا إلكترونيًا عندما تحتاج محادثة إلى شخص.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tour" aria-labelledby="tour-title">
+  <div class="zt-wrap">
+    <div class="zt-head">
+      <div><span class="zt-eyebrow">لوحة التحكم</span><h2 id="tour-title">لوحة التحكم، في جولة موجّهة.</h2></div>
+      <div><p>هذه لوحة التحكم التي يستخدمها فريقك. اتبع الجولة أو انقر على القائمة لتستكشف. تعرض الشاشات وكالة وبيانات توضيحية.</p><span class="zt-inc"><i></i>مشمولة في خطتك</span></div>
+    </div>
+    <div class="zt-shell">
+      <div class="zt-bg" aria-hidden="true"></div>
+      <div class="zt-fit" id="ztFit"><div class="zt-mac" id="ztMac"><div class="zt-bar"><div class="zt-dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="zt-url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg>Zeen · لوحة التحكم</div></div><div class="zt-view" id="ztView"><img class="on" src="/demos/uk/zeen/overview.webp" width="2160" height="1350" loading="lazy" alt="لوحة تحكم Zeen، نظرة عامة: ابدأ يومك بما ينتظرك"><img src="/demos/uk/zeen/inbox.webp" width="2160" height="1350" loading="lazy" alt="لوحة تحكم Zeen، الصندوق الوارد: كل محادثة مع ملخص الرحلة"><img src="/demos/uk/zeen/leads.webp" width="2160" height="1350" loading="lazy" alt="لوحة تحكم Zeen، العملاء: من أول رسالة إلى الحجز"><img src="/demos/uk/zeen/knowledge.webp" width="2160" height="1350" loading="lazy" alt="لوحة تحكم Zeen، المعرفة: ما يُسمح لـ Zeen بقوله"><img src="/demos/uk/zeen/unanswered.webp" width="2160" height="1350" loading="lazy" alt="لوحة تحكم Zeen، غير مجابة: علّم Zeen مرة واحدة"><img src="/demos/uk/zeen/simulator.webp" width="2160" height="1350" loading="lazy" alt="لوحة تحكم Zeen، المحاكي: جرّبه قبل عملائك"><img src="/demos/uk/zeen/analytics.webp" width="2160" height="1350" loading="lazy" alt="لوحة تحكم Zeen، التحليلات: شاهد ما يحققه Zeen"><img src="/demos/uk/zeen/settings.webp" width="2160" height="1350" loading="lazy" alt="لوحة تحكم Zeen، الإعدادات: قواعدك وفريقك"><button type="button" class="zt-hot" data-go="0" data-view="overview" aria-label="اعرض النظرة العامة" style="left:1.111%;top:17.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="1" data-view="inbox" aria-label="اعرض الصندوق الوارد" style="left:1.111%;top:22.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="2" data-view="leads" aria-label="اعرض العملاء" style="left:1.111%;top:27.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="3" data-view="knowledge" aria-label="اعرض قاعدة المعرفة" style="left:1.111%;top:32.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="5" data-view="simulator" aria-label="اعرض المحاكي" style="left:1.111%;top:37.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="6" data-view="analytics" aria-label="اعرض التحليلات" style="left:1.111%;top:42.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="7" data-view="settings" aria-label="اعرض الإعدادات" style="left:1.111%;top:47.556%;width:15.486%;height:4.667%"></button></div></div></div>
+      <div class="zt-foot">
+        <div class="zt-cap" id="ztCap" aria-live="polite"></div>
+        <div class="zt-ctrl"><button class="zt-play" id="ztPlay" type="button" aria-label="أوقف الجولة مؤقتًا"></button><div class="zt-chips" id="ztChips" role="group" aria-label="فصول الجولة"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<section class="section" id="features" aria-labelledby="feat-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">ماذا يفعل</span><h2 id="feat-title">مصمم لطريقة بيع وكالات السفر.</h2></div>
+      <p>مستشار واحد يجيب ويسعّر ويؤهل ويحوّل، مع لوحة تحكم لفريقك.</p>
+    </div>
+    <div class="fgrid"><div class="fc big"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 01-11.5 7.2L4 21l1.8-5.5A8 8 0 1121 12z"></path></svg></span><h3>مستشار السفر الخاص بك</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>يجيب من قاعدة معرفتك:</b> الرحلات والفنادق والوجبات والمغادرات وما يشمله السعر والأسئلة الشائعة والسياسات.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>يرد بتسع لغات،</b> متبعًا لغة كل رسالة.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>يجيب على مدار الساعة،</b> بالأسلوب والتوقيع اللذين تختارهما.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>لا يخمّن.</b> إذا لم تكن الإجابة موجودة، تذهب المحادثة إلى فريقك.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path></svg></span><h3>عروض الأسعار</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>الإجماليات تُحسب برمجيًا</b> من مواسمك وأسعار الأطفال والرضّع والرسوم الإضافية والإضافات.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>باقات المجموعات أولًا،</b> مع سعر الرحلة وحدها عندما يكون أقل.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>يقترح رحلات ضمن الميزانية،</b> حتى خمس من رحلاتك المناسبة، حسب مواسمك والمقاعد المتبقية وتواريخ الإجازات المدرسية.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>يسأل عن التفاصيل الناقصة،</b> مثل عمر الطفل أو تاريخ السفر.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 11l2 2 4-4"></path></svg></span><h3>العملاء والمبيعات</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>يسجّل</b> الوجهة والتواريخ والمسافرين والميزانية ومدينة المغادرة.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>لوحة مسار المبيعات</b> من جديد إلى محجوز، مع القيم والمتابعات.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>إعداد العروض ورابط الدفع الخاص بك</b> لفريقك، داخل المحادثة.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 00-4 0v5M14 10V4a2 2 0 00-4 0v6M10 10.5V6a2 2 0 00-4 0v8c0 4.4 3.6 8 8 8h1a7 7 0 007-7v-3a2 2 0 00-4 0"></path></svg></span><h3>التحويل إلى شخص</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>يحوّل المحادثة</b> عندما يطلب أحدهم شخصًا أو يشتكي أو لا يستطيع Zeen الإجابة.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>قواعدك:</b> قيمة الرحلة أو حجم المجموعة فوق الحدود التي تضعها.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>تولَّ المحادثة</b> من لوحة التحكم أو من تطبيق واتساب للأعمال. يتوقف Zeen مؤقتًا.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>تنبيهات بالبريد الإلكتروني،</b> للفريق كله أو بالتناوب.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4"></path></svg></span><h3>العمل اليومي</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>ساعات العمل</b> ورسالة خارج أوقات الدوام عند التحويل.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>تواريخ المناسبات</b> التي تضيفها، مثل الإجازات المدرسية.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>الأسئلة غير المجابة والتحليلات</b> تبيّن لك ما يمكن تحسينه.</span></li></ul></div><div class="fc big"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg></span><h3>أعدّه بنفسك</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>اربط رقم واتساب الخاص بك</b> عبر تسجيل الدخول في Meta.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>أضف الرحلات والباقات</b> في نماذج خطوة بخطوة، أو استورد ملف CSV.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>اختبره في المحاكي،</b> ثم شغّله.</span></li></ul></div><div class="fc" style="border-color:rgba(245,184,61,.35)"><span class="ic" style="background:rgba(245,184,61,.08);border-color:rgba(245,184,61,.4)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><h3>ما لا يفعله أبدًا</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>اختلاق سعر أو تاريخ أو مقعد</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>القول إن الحجز مؤكد. فريقك وحده يؤكد ذلك</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>طلب أو قبول أرقام الجوازات أو البطاقات</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>تقديم نصائح قانونية أو عن التأشيرات تتجاوز ما كتبته</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>الحديث في أمور لا علاقة لها بعملك</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>مواصلة الرد بعد تدخل فريقك</span></li></ul></div></div>
+  </div>
+</section>
+
+<section class="section" id="languages" aria-labelledby="lang-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">اللغات</span><h2 id="lang-title">يرد بلغة العميل.</h2></div>
+      <p>يرد Zeen باللغة التي يكتب بها العميل، وتُحدَّد من كل رسالة. أنت تختار أي اللغات التسع تفعّل.</p>
+    </div>
+    <div class="lgrid"><div class="lg"><span class="gr" dir="ltr" lang="en">Welcome</span><b>الإنجليزية</b></div><div class="lg"><span class="gr" dir="ltr" lang="fr">Bienvenue</span><b>الفرنسية</b></div><div class="lg"><span class="gr" dir="ltr" lang="es">Bienvenido</span><b>الإسبانية</b></div><div class="lg"><span class="gr" dir="rtl" lang="ar">أهلاً وسهلاً</span><b>العربية</b></div><div class="lg"><span class="gr" dir="ltr" lang="de">Willkommen</span><b>الألمانية</b></div><div class="lg"><span class="gr" dir="ltr" lang="it">Benvenuti</span><b>الإيطالية</b></div><div class="lg"><span class="gr" dir="ltr" lang="pt">Bem-vindo</span><b>البرتغالية</b></div><div class="lg"><span class="gr" dir="ltr" lang="tr">Hoş geldiniz</span><b>التركية</b></div><div class="lg"><span class="gr" dir="rtl" lang="ur">خوش آمدید</span><b>الأردية</b></div></div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<section class="section" id="setup" aria-labelledby="setup-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">إعداد ذاتي</span><h2 id="setup-title">جاهز للعمل دون مكالمة واحدة.</h2></div>
+      <p>ابدأ التجربة، واربط رقم واتساب، وأضف رحلاتك، واختبر Zeen، ثم شغّله.</p>
+    </div>
+    <div class="setup"><div class="sp"><span class="n">01</span><b>ابدأ تجربتك</b><p>اختر خطة. يُنشأ حسابك ونرسل إليك رابط تسجيل الدخول بالبريد الإلكتروني.</p></div><div class="sp"><span class="n">02</span><b>اربط واتساب</b><p>اربط رقمك عبر تسجيل الدخول في Meta.</p></div><div class="sp"><span class="n">03</span><b>أضف رحلاتك</b><p>استخدم النماذج أو قالب CSV الخاص بنا. تتيح Agency Pro رفع ملفك الخاص.</p></div><div class="sp"><span class="n">04</span><b>ضع قواعدك</b><p>الأسلوب واللغات وساعات العمل ومتى يُحوّل.</p></div><div class="sp"><span class="n">05</span><b>اختبره</b><p>تحدّث مع Zeen في المحاكي.</p></div><div class="sp live"><span class="n">06</span><b>شغّله</b><p>يحصل عملاؤك على ردود ليلًا ونهارًا.</p></div></div>
+  </div>
+</section>
+
+
+<div class="wrap"><div class="divider"></div></div>
+
+<section class="section" id="pricing" aria-labelledby="price-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">الأسعار</span><h2 id="price-title">جرّب Starter أو Agency Pro مجانًا لمدة 3 أيام.</h2></div>
+      <p>الأسعار بالدرهم الإماراتي. تُدخل بطاقتك عند الدفع، وتُحصَّل الدفعة الأولى عند انتهاء الأيام الثلاثة. يمكنك الإلغاء في أي وقت. تُفعَّل Zeen Business عند الطلب.</p>
+    </div>
+    <div class="trial" id="trial"><div><span class="eyebrow m">كيف تعمل التجربة</span><h3>3 أيام و20 ردًا مجانيًا بالذكاء الاصطناعي، ثم تقرر.</h3><ol><li><span class="n">1</span><div><b>ابدأ تجربتك</b><span class="d">أدخل بطاقتك عند الدفع. لا يُخصم شيء حتى تنتهي الأيام الثلاثة. اربط رقم واتساب وأضف رحلاتك.</span></div></li><li><span class="n">2</span><div><b>اختبر Zeen بأسئلة حقيقية</b><span class="d">لديك حتى 20 ردًا مجانيًا بالذكاء الاصطناعي. تحسب لوحة التحكم كل رد، فتعرف دائمًا كم بقي.</span></div></li><li><span class="n">3</span><div><b>احتفظ به أو ألغِ</b><span class="d">عند انتهاء الأيام الثلاثة تُحصَّل الدفعة الأولى. إذا ألغيت قبل ذلك فلن تدفع شيئًا.</span></div></li></ol></div><figure><div class="shot"><img src="/demos/uk/zeen/trial-counter.webp" width="2160" height="1350" loading="lazy" alt="لوحة تحكم Zeen أثناء التجربة المجانية: 12 ردًا مستخدمًا من 20، ظاهرة في القائمة وفي الإعدادات، مع شارة التجربة المجانية في الفوترة"></div><figcaption>لوحة التحكم الحقيقية، ببيانات تجريبية. يعرض العداد في القائمة وفي الإعدادات الردود المستخدمة من أصل 20. عند 20 يتوقف Zeen مؤقتًا ويحفظ الرسائل الجديدة ويراسلك بالبريد.</figcaption></figure></div>
+    <fieldset class="bill"><legend class="sr">طريقة الدفع</legend><label><input type="radio" name="bill" id="bill-m" checked><span>شهري</span></label><label><input type="radio" name="bill" id="bill-y"><span>سنوي، وفّر 17%</span></label></fieldset>
+    <div class="plans"><div class="pc"><span class="eyebrow m">Starter</span><div class="amt bm"><b>179 درهم</b><span>/ شهر</span></div><div class="amt by"><b>1,790 درهم</b><span>/ سنة</span></div><p class="pfor by">شهران مجانًا: أقل بمقدار 358 درهم من الدفع الشهري. تتجدد ردودك كل شهر كالمعتاد.</p><span class="trial-tag">3 أيام مجانًا · 20 ردًا بالذكاء الاصطناعي</span><p class="pfor">لمستشاري السفر المستقلين أو الوكالات الصغيرة التي يتولى فيها شخص واحد الاستفسارات.</p><p class="plead">كل ما تحتاجه لأتمتة عروض الأسعار:</p><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>حتى 1,000 رد بالذكاء الاصطناعي / شهر على رقم واتساب للأعمال الخاص بك</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>مستخدم واحد مع وصول كامل إلى لوحة التحكم</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>حتى 15 رحلة وباقة مجموعات نشطة في قاعدة معرفتك</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>مستشار على مدار الساعة بـ 9 لغات، بأسلوبك وأسئلة وكالتك الشائعة</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>عروض العائلات والمجموعات محسوبة برمجيًا (الذكاء الاصطناعي لا يجري الحسابات)</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>نظام مدمج لإدارة عملاء السفر، وصندوق وارد مشترك، وإعداد عروض مع رابط الدفع الخاص بك</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>قواعد ذكية للتحويل إلى شخص، وتحليلات، ومحاكي اختبار خاص</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>رفع سهل للملفات باستخدام قالب CSV الجاهز</span></li></ul><a class="btn btn-glass bm" data-plan="Starter" href="https://whop.com/checkout/ch_fBFRnavmwRdhCjj/" target="_blank" rel="noopener" style="align-self:flex-start">ابدأ التجربة المجانية لمدة 3 أيام <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></a><a class="btn btn-glass by" data-plan="Starter yearly" href="https://whop.com/checkout/ch_f2wA6jWbdvumAug/" target="_blank" rel="noopener" style="align-self:flex-start">ابدأ التجربة المجانية لمدة 3 أيام <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></a></div><div class="pc alt"><span class="eyebrow m">Agency Pro <em class="rec">موصى بها</em></span><div class="amt bm"><b>369 درهم</b><span>/ شهر</span></div><div class="amt by"><b>3,690 درهم</b><span>/ سنة</span></div><p class="pfor by">شهران مجانًا: أقل بمقدار 738 درهم من الدفع الشهري. تتجدد ردودك كل شهر كالمعتاد.</p><span class="trial-tag">3 أيام مجانًا · 20 ردًا بالذكاء الاصطناعي</span><p class="pfor">لوكالات السفر النامية التي لديها فريق مبيعات ورحلات أكثر وملفات جاهزة.</p><p class="plead">كل ما في Starter، بالإضافة إلى:</p><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>حتى 2,500 رد بالذكاء الاصطناعي / شهر (2.5 ضعف الحجم للمواسم المزدحمة)</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>3 مستخدمين مع صندوق وارد مشترك أو توزيع تلقائي للعملاء بالتناوب</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>إسناد المحادثات والعملاء مباشرة إلى مستشارين محددين</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>حتى 30 رحلة وباقة مجموعات نشطة (الضعف)</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>استيراد ذكي بالذكاء الاصطناعي: ارفع ملف CSV لرحلاتك أو باقاتك كما هو (احفظ ملفات Excel بصيغة CSV). يطابق الذكاء الاصطناعي أعمدتك</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>توافق على كل عمود، وتُنسخ الأسعار حرفيًا من ملفك، ولا يكتبها الذكاء الاصطناعي أبدًا</span></li></ul><a class="btn btn-primary bm" data-plan="Agency Pro" href="https://whop.com/checkout/ch_B7lyG0ycSo5Hdse/" target="_blank" rel="noopener" style="align-self:flex-start">جرّب Agency Pro مجانًا <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></a><a class="btn btn-primary by" data-plan="Agency Pro yearly" href="https://whop.com/checkout/ch_U9UrZ5wiwDFoKbB/" target="_blank" rel="noopener" style="align-self:flex-start">جرّب Agency Pro مجانًا <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></a></div><div class="pc"><span class="eyebrow m">Zeen Business</span><div class="amt bm"><b>1,399 درهم</b><span>/ شهر</span></div><div class="amt by"><b>13,990 درهم</b><span>/ سنة</span></div><p class="pfor by">شهران مجانًا: أقل بمقدار 2,798 درهم من الدفع الشهري. تتجدد ردودك كل شهر كالمعتاد.</p><span class="trial-tag">عند الطلب</span><p class="pfor">للوكالات الكبيرة أو متعددة الفروع التي تحتاج إلى ردود ومستخدمين ورحلات أكثر.</p><p class="plead">كل ما في Agency Pro، بالإضافة إلى:</p><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>حتى 6,000 رد بالذكاء الاصطناعي / شهر</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>10 مستخدمين لفريق مبيعات أكبر</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>حتى 100 رحلة وباقة مجموعات نشطة</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>رقم واتساب للأعمال واحد لوكالتك</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>نُعدّه معك قبل أن تدفع</span></li></ul><button type="button" class="btn btn-glass" id="zbOpen" style="align-self:flex-start">اطلب Zeen Business</button></div></div>
+    <div class="incl2" style="margin-top:16px"><span class="eyebrow" style="color:var(--mist)">قارن الخطط</span><table class="cmp"><caption class="sr">ما تشمله Starter وAgency Pro</caption><thead><tr><th scope="col">ما تحصل عليه</th><th scope="col">Starter</th><th scope="col">Agency Pro</th></tr></thead><tbody><tr class="cg"><th scope="colgroup" colspan="3">حدود الخطة</th></tr><tr class="cd"><th scope="row">ردود الذكاء الاصطناعي شهريًا</th><td>1,000</td><td>2,500</td></tr><tr class="cd"><th scope="row">عدد المستخدمين</th><td>1</td><td>3</td></tr><tr class="cd"><th scope="row">الرحلات وباقات المجموعات النشطة</th><td>15</td><td>30</td></tr><tr><th scope="row">ردود إضافية على الخطة المدفوعة: 500 مقابل 69 درهم، ولا تنتهي صلاحيتها</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">الرد على عملائك</th></tr><tr><th scope="row">Zeen على رقم واتساب الخاص بك، مرتبط عبر تسجيل الدخول في Meta</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">إجابات من رحلاتك وباقات المجموعات والأسئلة الشائعة ومعلومات الوكالة</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">تسع لغات: اختر منها في الإعدادات</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">على مدار الساعة، أو في ساعات عملك فقط مع رسالة الغياب الخاصة بك</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">أسلوب ودّي أو رسمي، مع توقيع اختياري</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">يحوّل المحادثة إلى فريقك بدلًا من التخمين</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">التسعير</th></tr><tr><th scope="row">إجماليات المجموعات محسوبة برمجيًا من مواسمك وأسعار الأطفال والرضّع والرسوم الإضافية والإضافات</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">يعرض باقة مجموعة مناسبة، أو الرحلة وحدها عندما تكون أرخص</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">يقترح حتى خمس من رحلاتك تناسب ميزانية العميل، ولا يقترح أبدًا رحلة ليست لديك</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">يسأل عمّا ينقص، مثل عمر الطفل أو تاريخ السفر</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">يرسل المغادرة التي لا تكفي مقاعدها إلى فريقك بدلًا من تسعيرها</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">العملاء والمبيعات</th></tr><tr><th scope="row">يسجّل الوجهة والتواريخ والمسافرين والميزانية ومدينة المغادرة</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">لوحة مسار المبيعات من جديد إلى محجوز، مع القيم وتواريخ المتابعة</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">تنبيهات للمتابعات المستحقة والعروض التي تنتهي والعملاء الصامتين</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">إضافة العملاء يدويًا</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">إعداد العروض مع تاريخ انتهاء ورابط الدفع الخاص بك، داخل المحادثة</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">الصندوق الوارد والتحويل والفريق</th></tr><tr><th scope="row">صندوق وارد مع تولي المحادثة وإعادتها إلى Zeen وملاحظات خاصة</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">افتح محادثة في تطبيق واتساب للأعمال فيتوقف Zeen عنها مؤقتًا</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">يحوّل عند طلب شخص أو وجود شكوى أو سؤال لا يستطيع الإجابة عنه</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">قواعدك الخاصة: قيمة الرحلة وحجم المجموعة والإجابات أو الرحلات التي تذهب دائمًا إلى فريقك</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">تنبيهات بالبريد عندما تحتاج محادثة إلى شخص</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr class="cd"><th scope="row">إسناد المحادثات والعملاء إلى زملائك</th><td><span class="cn">غير مشمول</span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr class="cd"><th scope="row">مشاركة المحادثات المحوّلة مع الفريق كله أو بالتناوب</th><td><span class="cn">غير مشمول</span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">قاعدة معرفتك</th></tr><tr><th scope="row">نماذج خطوة بخطوة للرحلات وباقات المجموعات والأسئلة الشائعة ومعلومات الوكالة</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">أسئلة غير مجابة يمكنك تحويلها إلى إجابات</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">استيراد بالقالب، بما في ذلك الملفات الأوروبية، وتراجعه بنفسك قبل النشر</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">تواريخ مناسباتك الخاصة، مثل الإجازات المدرسية</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr class="cd"><th scope="row">استيراد ذكي: ملفك وأسماء أعمدتك، يطابقها الذكاء الاصطناعي وتوافق عليها أنت (CSV، نوع واحد لكل ملف)</th><td><span class="cn">غير مشمول</span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">التحليلات والاختبار</th></tr><tr><th scope="row">نظرة عامة على ما ينتظرك وما حدث في غيابك</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">تحليلات لآخر 7 أو 30 أو 90 يومًا: من الاستفسار إلى الحجز وأنواع الرحلات وأوقات الذروة وأبرز الأسئلة غير المجابة</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">محاكي لاختبار Zeen دون إرسال أي شيء إلى واتساب</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">البيانات والخصوصية</th></tr><tr><th scope="row">لا يطلب أبدًا أرقام الجوازات أو البطاقات، ويحوّل المحادثة إلى فريقك إذا أرسلها عميل</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">اختر مدة الاحتفاظ ببيانات العملاء</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">تصدير بيانات العميل أو حذفها</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr><tr><th scope="row">اتفاقية معالجة البيانات</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">مشمول</span></span></td></tr></tbody></table>
+      <p class="muted" style="font-size:14px;margin-top:18px">هل تحتاج إلى ردود أكثر على خطة مدفوعة؟ أضف 500 مقابل 69 درهم من لوحة التحكم. دفعة واحدة، ولا تنتهي صلاحيتها. يمكنك أيضًا تحديد حد شهري أقل بنفسك.</p>
+      <p class="muted" style="font-size:13px;margin-top:8px">سعرنا يغطي البرنامج فقط. رسوم رسائل واتساب تحصّلها Meta من حساب واتساب للأعمال الخاص بوكالتك.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="eyebrow m">الأسئلة</span><h2 id="faq-title">أسئلة تطرحها وكالات السفر.</h2></div></div>
+    <div class="faq"><details><summary>ما هو Zeen؟<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Zeen مستشار سفر بالذكاء الاصطناعي لوكالات السفر. يجيب عملاءك على رقم واتساب الخاص بك من رحلاتك وأسعارك وسياساتك، ويحوّل المحادثات إلى فريقك. وهو مخصص لعملاء وكالتك، وليس روبوت دردشة عامًا.</p></details><details><summary>هل هو معتمد من Meta؟<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>نعم. Zenith Studio شركة موثّقة من Meta، وقد اجتاز تطبيقنا مراجعة التطبيقات لدى Meta وحصل على الموافقة على أذونات المراسلة والإدارة في واتساب للأعمال، وهذا ما يجعلنا مزوّدًا تقنيًا معتمدًا. ولهذا يمكنك ربط رقمك الخاص عبر تسجيل الدخول في Meta، على حساب واتساب للأعمال الخاص بك الذي يبقى ملكًا لك.</p></details><details><summary>هل يمكن أن يخطئ في السعر؟<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>يجيب Zeen مما تضيفه، وتُحسب إجماليات المجموعات برمجيًا من أسعارك، لا بالذكاء الاصطناعي. تُفحص الردود قبل إرسالها، وإذا تعذرت الإجابة أو التسعير تذهب المحادثة إلى فريقك. لكن الذكاء الاصطناعي هو من يقرأ طلب العميل، فقد يسيء فهمه: لذلك يذكر كل عرض لمن حُسب، ويستطيع فريقك رؤية كل محادثة وتوليها.</p></details><details><summary>لأي نوع من الوكالات هو؟<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>لوكالات السفر بجميع أنواعها: العطلات الشاطئية ورحلات المدن والجولات والرحلات البحرية والتزلج والرحلات العائلية وشهر العسل والمغامرات والعمرة والحج.</p></details><details><summary>ما اللغات التي يتحدثها؟<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>الإنجليزية والفرنسية والإسبانية والعربية والألمانية والإيطالية والبرتغالية والتركية والأردية. يرد باللغة التي استخدمها العميل في تلك الرسالة، من بين اللغات التي تفعّلها.</p></details><details><summary>هل يستطيع فريقي تولي المحادثة؟<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>نعم، من لوحة التحكم أو من تطبيق واتساب للأعمال الخاص بك. فتح محادثة العميل في التطبيق يوقف Zeen مؤقتًا عن تلك المحادثة، فلا تفتحها إلا عند الحاجة إليك. ولإعادة تشغيل Zeen، انقر على زر العودة إلى Zeen في الصندوق الوارد.</p></details><details><summary>متى يحوّل المحادثة تلقائيًا؟<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>عندما يطلب أحدهم شخصًا أو يشتكي أو يسأل عمّا لا يستطيع Zeen الإجابة عنه. يمكنك أيضًا التحويل حسب قيمة الرحلة أو حجم المجموعة، وتحديد إجابات أو رحلات تذهب دائمًا إلى فريقك.</p></details><details><summary>كيف أربط رقم واتساب الخاص بي؟<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>من لوحة التحكم، اربط عبر Meta: سجّل الدخول بحساب فيسبوك الذي يدير نشاطك، واختر حساب واتساب للأعمال أو أنشئ حسابًا، وأضف الرقم الذي يراسلك عليه عملاؤك. لا حاجة إلى مطوّر. ثم أضف رحلاتك واختبر في المحاكي وشغّله.</p></details><details><summary>كيف تعمل التجربة المجانية؟<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>تبدأ الخطتان بـ 3 أيام مجانية وحتى 20 ردًا بالذكاء الاصطناعي. تُدخل بطاقتك عند الدفع، ويُحصَّل سعر خطتك، الشهرية أو السنوية، عند انتهاء التجربة ما لم تُلغِ قبل ذلك. يمكنك الإلغاء من الإعدادات في لوحة التحكم.</p></details><details><summary>من يدفع رسوم رسائل واتساب؟<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>وكالتك، مباشرة إلى Meta، من حساب واتساب للأعمال الخاص بك. أضف وسيلة دفع في مدير واتساب عند ربط رقمك. تحصّل Meta رسومًا على الردود ضمن نافذة 24 ساعة وعلى رسائل القوالب، بينما تبقى أول 72 ساعة مجانية بعد أن ينقر أحدهم على إعلان Click-to-WhatsApp. سعر Zeen يغطي البرنامج فقط، دون أي هامش منا على رسوم Meta.</p></details></div>
+  </div>
+</section>
+
+<section class="section" id="book" aria-labelledby="book-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <div class="cta-glow" style="background:radial-gradient(circle,rgba(61,220,151,.30),rgba(5,6,10,0) 64%)"></div>
+      <span class="eyebrow m" style="position:relative">ابدأ الآن</span>
+      <h2 id="book-title">امنح كل مسافر إجابة هذه الليلة.</h2>
+      <p>اربط واتساب، وأضف رحلاتك، ودع Zeen يجيب أثناء غياب فريقك.</p>
+      <div class="row"><a class="btn btn-primary js-start" href="#pricing">ابدأ الآن <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#05060A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="btn btn-glass" href="#demo">أعد تشغيل العرض</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#top" style="font-size:15px"><img class="zicon" src="/brand/zenith-mark.png" alt="" width="28" height="28" style="width:28px;height:28px"><span class="zword" style="font-size:16px">Zenith Studio</span></a>
+      <nav aria-label="التذييل"><a href="#demo">العرض</a><a href="#features">المزايا</a><a href="#setup">الإعداد</a><a href="#pricing">الأسعار</a><a href="#faq">الأسئلة</a></nav>
+      <span>© 2026 Zenith Studio</span>
+    </div>
+    <p class="foot-legal">واتساب علامة تجارية لشركة Meta. ‏Zenith Studio غير تابعة لشركة Meta.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* The two plan buttons link straight to their own checkouts; every other Get started scrolls to pricing. */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* nav */
+  var nav = document.getElementById('nav'), menuBtn = document.getElementById('menuBtn'), menu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', function () { var o = menu.hidden; menu.hidden = !o; menuBtn.setAttribute('aria-expanded', String(o)); menuBtn.setAttribute('aria-label', o ? 'أغلق القائمة' : 'افتح القائمة'); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]'); if (!a) return;
+    var id = a.getAttribute('href').slice(1), t = id === 'top' ? null : document.getElementById(id);
+    if (id !== 'top' && !t) return; e.preventDefault(); menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false');
+    if (id === 'top') window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); else t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+  window.addEventListener('scroll', function () { nav.classList.toggle('scrolled', window.scrollY > 8); }, { passive: true });
+  var links = document.querySelectorAll('[data-nav]'), secs = ['demo', 'tour', 'features', 'languages', 'setup', 'pricing', 'faq'].map(function (id) { return document.getElementById(id); });
+  function setActive() { var y = window.scrollY + 140, cur = ''; secs.forEach(function (s) { if (s && s.offsetTop <= y) cur = s.id; }); links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('data-nav') === cur); }); }
+  window.addEventListener('scroll', setActive, { passive: true }); setActive();
+
+  /* hero scale */
+  var skFit = document.getElementById('stackFit'), sk = document.getElementById('stack');
+  function fit() { sk.style.setProperty('--ks', Math.min(1, skFit.clientWidth / 640)); }
+  fit(); if ('ResizeObserver' in window) new ResizeObserver(fit).observe(skFit); else window.addEventListener('resize', fit);
+
+  /* ---------- demo (sample data) ---------- */
+  var SCENES = [{"msgs":[{"f":"c","t":"ماذا تشمل باقة شهر العسل في بالي لشخصين؟"},{"f":"ai","t":"تشمل باقة شهر العسل في بالي لشخصين:\n• فيلا على الشاطئ\n• عشاء عند الغروب\n• سبا لشخصين\nمتى تودّان السفر؟"}],"side":{"kb":["شهر العسل في بالي لشخصين","باقة مجموعة من قاعدة معرفتك."]}},{"msgs":[{"f":"c","t":"كم سعر رحلة بالي لشخصين بالغين وطفل عمره 6 سنوات في 14 يونيو، مع نقل خاص من المطار؟"},{"f":"ai","t":"إجمالي رحلة بالي في 14 يونيو لشخصين بالغين وطفل عمره 6 سنوات، شاملًا النقل الخاص من المطار، هو 16,250 درهم. العربون 3,000 درهم والمتبقي 13,250 درهم يُدفع قبل السفر بـ 8 أسابيع. الأسعار حسب التوفر. أي مطار مغادرة تفضّل، دبي أم أبوظبي؟","lead":{"0":"بالغان وطفل","2":"14 يونيو","3":"رحلة بالي"}}],"side":{"kb":["رحلة بالي","أسعار الموسم وسعر الطفل والنقل والعربون. يُحسب الإجمالي برمجيًا."]}},{"msgs":[{"f":"c","t":"كم سعر رحلة مدن ملاهي أورلاندو لشخصين بالغين وطفلين عمرهما 5 و8 سنوات في 2 أغسطس؟"},{"f":"ai","t":"باقة أورلاندو العائلية لشخصين بالغين وطفلين سعرها 21,900 درهم إجمالًا. وإذا حُجزت رحلة مدن ملاهي أورلاندو وحدها لنفس الأشخاص فسعرها 28,400 درهم. أي مطار مغادرة تفضّل؟","lead":{"0":"بالغان وطفلان","2":"2 أغسطس","3":"أورلاندو العائلية"}}],"side":{"kb":["أورلاندو العائلية","الباقة المسعّرة لهذه المجموعة تحديدًا تأتي أولًا."]}},{"msgs":[{"f":"c","t":"كم ستكلف رحلة بالي لشخصين بالغين وطفلين في 14 يونيو؟"},{"f":"ai","t":"لرحلة بالي في 14 يونيو، السعر للشخص 5,950 درهم للبالغ و4,150 درهم للطفل من 2 إلى 11 سنة. العربون 1,000 درهم للشخص. هل يمكنك إخباري بأعمار الأطفال؟","lead":{"0":"بالغان وطفلان","2":"14 يونيو","3":"رحلة بالي"}}],"side":{"kb":["رحلة بالي","لا إجمالي حتى تُعرف أعمار الأطفال."]}},{"msgs":[{"f":"c","t":"Hallo, was kostet die Bali Escape für 2 Erwachsene und ein Kind (6 Jahre) am 14. Juni?","lang":"de","d":"ltr"},{"f":"ai","t":"Der Gesamtpreis für die Bali Escape am 14. Juni für 2 Erwachsene und 1 Kind (6 Jahre) beträgt AED 16,050, inklusive Flug, Transfer und Hotel. Die Anzahlung beträgt AED 3,000, der Restbetrag von AED 13,050 ist 8 Wochen vor Abreise fällig. Welchen Abflughafen bevorzugen Sie?","lang":"de","d":"ltr"},{"f":"c","t":"Bonjour, combien coûte le Bali Escape pour 1 adulte le 5 mai ?","lang":"fr","d":"ltr"},{"f":"ai","t":"Le prix total pour le Bali Escape le 5 mai pour 1 adulte est de AED 7,550, dont AED 1,000 d’acompte. Le solde de AED 6,550 est dû 8 semaines avant le départ.","lang":"fr","d":"ltr"}],"side":{"kb":["رحلة بالي","بالألمانية ثم بالفرنسية، مع إضافة رسوم الغرفة الفردية."]}},{"msgs":[{"f":"c","t":"هذا يناسبنا. نود حجز رحلة بالي بسعر 16,250 درهم، مغادرةً من أبوظبي."},{"f":"ai","t":"رائع. سجّلت طلبك لرحلة بالي في 14 يونيو لشخصين بالغين وطفل من أبوظبي: 16,250 درهم إجمالًا، مع عربون 3,000 درهم. سيتابع فريقنا معك من هنا ويجمع المستندات بطريقة آمنة.","lead":{"0":"بالغان وطفل","1":"أبوظبي","2":"14 يونيو","3":"رحلة بالي","4":"عرض بقيمة 16,250 درهم"}},{"f":"sys","t":"تم حفظ عميل جاهز للشراء · أُرسل بريد إلى فريقك","k":"ok"}],"side":{"kb":["رحلة بالي","لا يقول Zeen أبدًا إن الحجز مؤكد. فريقك وحده يؤكد ذلك."],"hot":true,"alert":["عميل جاهز للشراء","مستعد للحجز","حُفظ في مسار المبيعات، مع بريد إلى فريقك."]}},{"msgs":[{"f":"c","t":"هل يوجد نادٍ للأطفال في فندق أورلاندو؟"},{"f":"ai","t":"شكرًا لرسالتك. سيتواصل معك أحد أفراد فريقنا قريبًا."},{"f":"sys","t":"حُوّلت إلى فريقك · أُضيفت إلى غير المجابة","k":"warn"}],"side":{"kb":["لا نتيجة في قاعدة معرفتك","لا يخمّن Zeen. احفظ الإجابة مرة واحدة ليستخدمها في المرة القادمة."],"alert":["يحتاج إلى شخص","سؤال بانتظار الإجابة","تجده في قاعدة المعرفة، ضمن غير المجابة."]}},{"msgs":[{"f":"c","t":"هذا رقم جواز سفري: X1234567"},{"f":"ai","t":"لأمانك، يرجى عدم إرسال المستندات أو تفاصيل البطاقة هنا. سيقوم فريقنا بجمع أي شيء مطلوب بشكل آمن."},{"f":"sys","t":"حُوّلت إلى فريقك","k":"warn"}],"side":{"kb":["رد أمان ثابت","تُكتشف أرقام الجوازات والبطاقات قبل أن يرى الذكاء الاصطناعي الرسالة."],"alert":["يحتاج إلى شخص","مستندات مطلوبة","يرتب فريقك طريقة آمنة لإرسالها."]}},{"msgs":[{"f":"c","t":"لست راضيًا، تفاصيل النقل خاطئة ولم يتصل بي أحد."},{"f":"ai","t":"شكرًا لرسالتك. سيتواصل معك أحد أفراد فريقنا قريبًا."},{"f":"sys","t":"تولّت سارة المحادثة · توقف Zeen مؤقتًا","k":"ok"},{"f":"agent","t":"مرحبًا، معك سارة. أراجع تفاصيل النقل الآن وسأتصل بك خلال ساعة."}],"side":{"kb":["شكوى: مباشرة إلى شخص","لا يحاول Zeen معالجة الشكاوى."],"alert":["فريقك","سارة ترد الآن","يبقى Zeen صامتًا حتى تُعاد إليه المحادثة."]}}];
+  SCENES.forEach(function (s) { var d = s.side; s.side = function () { kb(d.kb[0], d.kb[1]); if (d.hot) hot(true); if (d.alert) al(d.alert[0], d.alert[1], d.alert[2]); }; });
+  var msgs = document.getElementById('msgs'), stepBtns = document.querySelectorAll('.st'), playBtn = document.getElementById('playBtn'), wstat = document.getElementById('wstat');
+  var sc = [0, 1, 2].map(function (i) { return document.getElementById('sc' + i); });
+  var leadDD = document.querySelectorAll('#leadKV dd');
+  function kb(t, d) { sc[0].classList.add('on'); document.getElementById('kbT').textContent = 'الإجابة من: ' + t; document.getElementById('kbD').textContent = d; if (["لا نتيجة في قاعدة معرفتك","رد أمان ثابت","شكوى: مباشرة إلى شخص"].indexOf(t) > -1) document.getElementById('kbT').textContent = t; }
+  function al(tag, h, d) { sc[2].classList.add('on'); document.getElementById('alT').textContent = tag; document.getElementById('alH').textContent = h; document.getElementById('alD').textContent = d; }
+  function hot(v) { document.getElementById('hotTag').hidden = !v; }
+  function lead(o) { sc[1].classList.add('on'); Object.keys(o).forEach(function (k) { leadDD[k].textContent = o[k]; leadDD[k].classList.remove('empty'); }); }
+  function resetSide() {
+    sc.forEach(function (s) { s.classList.remove('on'); }); hot(false);
+    leadDD.forEach(function (d) { d.textContent = '–'; d.classList.add('empty'); });
+    document.getElementById('kbT').textContent = 'في انتظار سؤال'; document.getElementById('kbD').textContent = 'تأتي الإجابات من الرحلات والباقات والأسئلة الشائعة التي تضيفها.';
+    document.getElementById('alT').textContent = 'فريقك'; document.getElementById('alH').textContent = 'لا حاجة إلى أي إجراء'; document.getElementById('alD').textContent = 'يتلقى فريقك بريدًا إلكترونيًا عندما تحتاج محادثة إلى شخص.';
+  }
+  function bubble(m) {
+    if (m.f === 'sys') { var s = document.createElement('div'); s.className = 'sys' + (m.k ? ' ' + m.k : ''); s.textContent = m.t; return s; }
+    var b = document.createElement('div'); b.className = 'bb ' + (m.f === 'c' ? 'in' : 'out') + (m.f === 'agent' ? ' agent' : '');
+    if (m.d) b.setAttribute('dir', m.d); if (m.lang) b.setAttribute('lang', m.lang); else if (m.d) b.setAttribute('lang', 'ar');
+    if (m.f === 'ai' || m.f === 'agent') { var l = document.createElement('span'); l.className = 'ai'; l.setAttribute('dir', 'ltr'); l.textContent = m.f === 'ai' ? 'Zeen · ذكاء اصطناعي' : 'سارة · فريقك'; b.appendChild(l); b.appendChild(document.createElement('br')); }
+    b.appendChild(document.createTextNode(m.t));
+    var tm = document.createElement('small'); tm.setAttribute('dir', 'ltr'); tm.textContent = '9:4' + (1 + Math.floor(Math.random() * 3)); b.appendChild(tm); return b;
+  }
+  function trim() { while (msgs.children.length > 7) msgs.removeChild(msgs.firstChild); }
+
+  var cur = 0, playing = !reduce, inView = false, gen = 0, t0 = 0, dur = 0, raf = 0;
+  var PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>', PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+  function paint() { playBtn.innerHTML = playing ? PAUSE : PLAY; playBtn.setAttribute('aria-label', playing ? 'أوقف العرض مؤقتًا' : 'شغّل العرض'); }
+  function wait(ms, g) { return new Promise(function (res) { setTimeout(function () { res(g === gen); }, ms); }); }
+  function ctxFor(i) { resetSide(); msgs.innerHTML = ''; for (var k = 0; k < i; k++) { SCENES[k].msgs.forEach(function (m) { msgs.appendChild(bubble(m)); if (m.lead) lead(m.lead); }); SCENES[k].side(); } trim(); }
+  function setStep(i) { stepBtns.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.querySelector('.pb').style.width = k < i ? '100%' : '0'; }); }
+  async function play(i, fromJump) {
+    var g = ++gen; cur = i; setStep(i);
+    if (fromJump || i === 0) ctxFor(i);
+    if (reduce) { SCENES[i].msgs.forEach(function (m) { msgs.appendChild(bubble(m)); if (m.lead) lead(m.lead); }); SCENES[i].side(); trim(); stepBtns[i].querySelector('.pb').style.width = '100%'; return; }
+    var s = SCENES[i]; dur = 900 + s.msgs.reduce(function (a, m) { return a + (m.f === 'c' ? 1300 : m.f === 'sys' ? 900 : 2100); }, 0) + 1600; t0 = performance.now();
+    cancelAnimationFrame(raf); (function tick() { if (g !== gen) return; var p = Math.min(1, (performance.now() - t0) / dur); stepBtns[i].querySelector('.pb').style.width = p * 100 + '%'; raf = requestAnimationFrame(tick); })();
+    if (!(await wait(700, g))) return;
+    for (var k = 0; k < s.msgs.length; k++) {
+      var m = s.msgs[k];
+      if (m.f === 'ai' || m.f === 'agent' || m.f === 'c') {
+        var ty = document.createElement('div'); ty.className = 'typing' + (m.f === 'c' ? ' in' : ''); ty.innerHTML = '<i></i><i></i><i></i>'; msgs.appendChild(ty); trim();
+        if (m.f === 'c') wstat.textContent = 'يكتب…';
+        if (!(await wait(m.f === 'c' ? 900 : 1500, g))) return; ty.remove(); wstat.textContent = 'متصل';
+      }
+      msgs.appendChild(bubble(m)); trim(); if (m.lead) lead(m.lead);
+      if (k === s.msgs.length - 1) s.side();
+      if (!(await wait(m.f === 'sys' ? 800 : 500, g))) return;
+    }
+    if (!(await wait(1600, g))) return;
+    while (!playing || !inView) { if (!(await wait(300, g))) return; }
+    play((i + 1) % SCENES.length, i + 1 >= SCENES.length);
+  }
+  stepBtns.forEach(function (b, k) { b.addEventListener('click', function () { playing = !reduce; paint(); play(k, true); }); });
+  playBtn.addEventListener('click', function () { playing = !playing; paint(); if (playing && reduce === false && msgs.children.length === 0) play(cur, true); });
+  paint();
+  var started = false;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; if (inView && !started) { started = true; play(0, true); } }, { threshold: .35 }).observe(document.querySelector('.dm'));
+  else { inView = true; play(0, true); }
+})();
+</script>
+<script>
+(function () {
+  /* [chip label, title, what the client gets, id] */
+  var CH = [["نظرة عامة","ابدأ يومك بما ينتظرك","العملاء الجاهزون للشراء، والمنتظرون، والأسئلة التي لم يستطع Zeen الإجابة عنها، وخطوات الإعداد، وما حققه الشهر.","overview"],["الصندوق الوارد","كل محادثة مع ملخص الرحلة","يظهر ملخص الرحلة من Zeen أعلى كل محادثة. تولَّ المحادثة، وأضف ملاحظات داخلية، وأعد عرضًا، وأرسل رابط الدفع، أو أعدها إلى Zeen.","inbox"],["العملاء","من أول رسالة إلى الحجز","اسحب كل استفسار من جديد إلى محجوز، مع قيمته والمسؤول عنه وتاريخ المتابعة والتنبيهات.","leads"],["المعرفة","ما يُسمح لـ Zeen بقوله","رحلات بمواسمها وغرفها ومواعيد مغادرتها، وباقات المجموعات، والأسئلة الشائعة، ومعلومات عامة. أضفها في نموذج أو استورد ملف CSV.","knowledge"],["غير مجابة","علّم Zeen مرة واحدة","الأسئلة التي لم يستطع الإجابة عنها مرتبة حسب تكرارها. احفظ إجابة ليستخدمها Zeen.","unanswered"],["المحاكي","جرّبه قبل عملائك","تحدّث مع Zeen في وضع الاختبار وشاهد مصدر كل إجابة. لا يُرسل شيء إلى واتساب.","simulator"],["التحليلات","شاهد ما يحققه Zeen","الاستفسارات والعروض والحجوزات وقيمتها، ومسار التحويل، وأنواع الرحلات، وأوقات الذروة، وأبرز الأسئلة غير المجابة.","analytics"],["الإعدادات","قواعدك وفريقك","الأسلوب واللغات وساعات العمل ومتى يُحوّل ومن يستلم كل محادثة وتواريخ المناسبات وحد الردود والفوترة.","settings"]];
+  var sec = document.getElementById('tour'); if (!sec) return;
+  var fitEl = document.getElementById('ztFit'), mac = document.getElementById('ztMac'), view = document.getElementById('ztView');
+  var cap = document.getElementById('ztCap'), chipsEl = document.getElementById('ztChips'), btn = document.getElementById('ztPlay');
+  var shots = view.querySelectorAll('img');
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+  var PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>';
+  var cur = 0, playing = !rm, inView = false, spent = 0, last = 0, LEN = 7000;
+  CH.forEach(function (c, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'zt-chip'; b.setAttribute('data-view', c[3]);
+    b.innerHTML = '<span class="bar"><i></i></span>' + c[0];
+    b.addEventListener('click', function () { show(i); });
+    chipsEl.appendChild(b);
+  });
+  var chips = chipsEl.children;
+  function show(i) {
+    cur = i; spent = 0;
+    for (var k = 0; k < chips.length; k++) {
+      if (k === i) chips[k].setAttribute('aria-current', 'step'); else chips[k].removeAttribute('aria-current');
+      chips[k].querySelector('i').style.width = k < i ? '100%' : '0%';
+    }
+    shots[i].loading = 'eager';
+    for (var s = 0; s < shots.length; s++) shots[s].classList.toggle('on', s === i);
+    cap.innerHTML = '<span class="n">' + String(i + 1).padStart(2, '0') + ' / ' + String(CH.length).padStart(2, '0') + ' · ' + CH[i][0] + '</span><h3>' + CH[i][1] + '</h3><p>' + CH[i][2] + '</p>';
+  }
+  /* A visitor clicking the menu is looking around: stop the autoplay there. */
+  view.querySelectorAll('.zt-hot').forEach(function (h) { h.addEventListener('click', function () { playing = false; paint(); show(Number(h.getAttribute('data-go'))); }); });
+  function paint() { btn.innerHTML = playing ? PAUSE : PLAY; btn.setAttribute('aria-label', playing ? 'أوقف الجولة مؤقتًا' : 'شغّل الجولة'); }
+  btn.addEventListener('click', function () { playing = !playing; paint(); });
+  function tick(now) {
+    if (playing && inView && last) {
+      spent += Math.min(now - last, 200);
+      chips[cur].querySelector('i').style.width = Math.min(100, spent / LEN * 100) + '%';
+      if (spent >= LEN) show((cur + 1) % CH.length);
+    }
+    last = now; requestAnimationFrame(tick);
+  }
+  function size() {
+    var w = fitEl.clientWidth; if (!w) return;
+    var W = 1440, H = 944, s = w / W;
+    mac.style.width = W + 'px'; mac.style.height = H + 'px'; view.style.height = '900px';
+    mac.style.transform = 'scale(' + s + ')'; fitEl.style.height = Math.ceil(H * s) + 'px';
+  }
+  size(); if ('ResizeObserver' in window) new ResizeObserver(size).observe(fitEl); else window.addEventListener('resize', size);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }, { threshold: 0.35 }).observe(fitEl); else inView = true;
+  show(0); paint(); requestAnimationFrame(tick);
+})();
+</script>
+<dialog class="zb" id="zbDialog" aria-labelledby="zbTitle"><h3 id="zbTitle">اطلب Zeen Business</h3><p>أخبرنا عن وكالتك وسنرد عليك بالبريد الإلكتروني.</p><form id="zbForm"><label>اسم الوكالة<input name="agencyName" required maxlength="120" autocomplete="organization"></label><label>اسمك<input name="name" required maxlength="80" autocomplete="name"></label><label>البريد الإلكتروني للعمل<input name="email" type="email" required maxlength="120" autocomplete="email"></label><label>الموقع الإلكتروني (اختياري)<input name="website" maxlength="200" autocomplete="url"></label><label>عدد من يردون على العملاء<select name="teamSize" required><option value="">اختر</option><option value="1 to 3">من 1 إلى 3</option><option value="4 to 10">من 4 إلى 10</option><option value="11 to 30">من 11 إلى 30</option><option value="More than 30">أكثر من 30</option></select></label><label>الرحلات والباقات التي تبيعها في الوقت نفسه<select name="trips" required><option value="">اختر</option><option value="Up to 30">حتى 30</option><option value="31 to 100">من 31 إلى 100</option><option value="More than 100">أكثر من 100</option></select></label><label>هل يراسلك العملاء على واتساب اليوم؟<select name="whatsapp" required><option value="">اختر</option><option value="Yes">نعم</option><option value="No">لا</option></select></label><label>كيف تود الدفع؟<select name="billing" required><option value="">اختر</option><option value="Monthly">شهري</option><option value="Yearly">سنوي</option><option value="Not sure yet">لست متأكدًا بعد</option></select></label><label class="hp" aria-hidden="true">اترك هذا الحقل فارغًا<input name="company_url" tabindex="-1" autocomplete="off"></label><p>نستخدم هذه البيانات للرد على طلبك فقط. <a href="/en/privacy" target="_blank" rel="noopener">سياسة الخصوصية</a></p><p id="zbMsg" role="status"></p><div class="row"><button type="submit" class="btn btn-primary">أرسل الطلب</button><button type="button" class="btn btn-glass" id="zbClose">إغلاق</button></div></form></dialog>
+<script id="business">
+(function () {
+  var d = document.getElementById('zbDialog'), f = document.getElementById('zbForm'), msg = document.getElementById('zbMsg'), send = f.querySelector('[type=submit]');
+  document.getElementById('zbOpen').addEventListener('click', function () { d.showModal(); });
+  document.getElementById('zbClose').addEventListener('click', function () { d.close(); });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault(); send.disabled = true; msg.textContent = 'جارٍ الإرسال...';
+    var data = Object.fromEntries(new FormData(f));
+    data.contact = new URLSearchParams(location.search).get('utm_content') || '';
+    fetch('/api/zeen-business', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { if (!r.ok) throw new Error(); f.reset(); msg.textContent = 'شكرًا لك. وصلنا طلبك وسنرد عليك بالبريد الإلكتروني.'; })
+      .catch(function () { send.disabled = false; msg.textContent = 'لم يُرسل الطلب. راسلنا على hello@zenith-studio.site.'; });
+  });
+})();
+</script>
+<script id="countries">
+/* The country menu closes on a click outside or Escape, and keeps the visitor's campaign and partner codes in the address. */
+(function () {
+  var m = document.getElementById('cc');
+  document.addEventListener('click', function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
+  m.querySelectorAll('a').forEach(function (a) { a.href += location.search; });
+})();
+</script>
+<script id="partner">
+/* A partner's link to this page (?a=their Whop username) is passed on to the checkout, so Whop credits them.
+   Nothing is stored: remembering it would need cookie consent. https://docs.whop.com/developer/guides/affiliates */
+(function () {
+  var code = new URLSearchParams(location.search).get('a');
+  if (!code || !/^[\w.-]{1,60}$/.test(code)) return;
+  document.querySelectorAll('a[href^="https://whop.com/checkout/"]').forEach(function (l) {
+    var u = new URL(l.href); u.searchParams.set('a', code); l.href = u.href;
+  });
+})();
+</script>
+</body></html>

@@ -217,8 +217,8 @@ export function quotePrompt(q: QuoteOutcome): string {
 /* ---------- the checks on what the reply says ---------- */
 
 const NUMBER = /\d(?:[\d,]*\d)?(?:\.\d+)?/g;
-const SYMBOL = "(?:[£$€]|(?:AED|ZAR|TND|GBP|USD|EUR)(?![a-z]))";
-const WORD = "(?:pounds?|dollars?|euros?|libras?|pfund|sterline|dirhams?|GBP|USD|EUR|AED|ZAR|TND)(?![a-z])";
+const SYMBOL = "(?:[£$€]|(?:AED|SAR|ZAR|TND|GBP|USD|EUR)(?![a-z]))";
+const WORD = "(?:pounds?|dollars?|euros?|libras?|pfund|sterline|dirhams?|riyals?|GBP|USD|EUR|AED|SAR|ZAR|TND|درهم|ريال)(?![a-z])";
 const PRICE = new RegExp(`${SYMBOL}\\s?\\*?(\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?)|(\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?)\\*?\\s?(?:[£€$]|${WORD})`, "gi");
 
 const bare = (n: string) => n.replace(/,/g, "").replace(/\.0+$/, "");

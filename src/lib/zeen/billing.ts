@@ -1,6 +1,6 @@
 import type { WaPlan, WaSubscriptionStatus } from "@prisma/client";
 import { formatMoney, type Currency } from "./kb/money";
-import { ZEEN_PACK_PRICE, ZEEN_TRIAL, ZEEN_YEARLY_GBP, soldCurrency, zeenPlan } from "./plans";
+import { ZEEN_PACK_PRICE, ZEEN_TRIAL, soldCurrency, zeenPlan, zeenYearlyPrice } from "./plans";
 import { zeenWhopPlan } from "./whop-ids";
 
 /* What the Settings page shows about the subscription. Pure. */
@@ -35,7 +35,7 @@ export function billingFor(sub: Sub, currency: Currency): ZeenBilling {
     statusLabel: trial ? "Free trial" : active ? "Active" : sub.status === "PAST_DUE" ? "Payment due" : "Cancelled",
     replies: plan.replies,
     catalogue: plan.catalogue,
-    price: yearly ? formatMoney(ZEEN_YEARLY_GBP[sub.plan === "STARTER" ? "STARTER" : "GROWTH"], "GBP") : formatMoney(plan.price[sold], sold),
+    price: yearly ? formatMoney(zeenYearlyPrice(sub.plan, sold), sold) : formatMoney(plan.price[sold], sold),
     yearly,
     canCancel: !!sub.whopMembershipId && active,
     trialNote: trial ? `Free trial: ${ZEEN_TRIAL.replies} AI replies until your first payment on ${sub.trialEndsAt!.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}.` : null,

@@ -212,6 +212,12 @@ The agent:
   The "WhatsApp AI Travel Advisor | Zeen" card replaced the Umrah agent's on the landing page and /services; its demos remain.
   zeen-page.test.ts fails if the page's prices, limits or checkout links drift from the product.
 
+- **Zeen's country pages (2026-12-24):** `/demo/uk/zeen-travel-advisor/<us|ca|es|fr|it|de|ae|ae-ar|sa|sa-ar>`, chosen from the
+  navbar's country menu; the UK page keeps its address and pounds. They are BUILT from the UK page: edit that one, then run
+  `node scripts/build-zeen-country-pages.mjs` (it stops on a sentence with no translation; dictionaries, prices and checkout links
+  are in scripts/zeen-pages/). zeen-country-pages.test.ts fails if a page sells the wrong price, currency or checkout. Translations are
+  not natively reviewed; the dashboard has no Arabic yet, so UAE and Saudi buyers get it in English.
+
 ## Rules for whoever is building this
 
 - Never guess Meta, Whop, Groq, or Anthropic API details. Read the

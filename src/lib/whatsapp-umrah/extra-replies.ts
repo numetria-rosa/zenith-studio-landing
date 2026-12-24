@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 import { getWhopClient } from "@/lib/whop";
 import { db } from "@/lib/db";
 import { currencyForWhopPlanId, whopAmount } from "./whop-plans";
-import { EXTRA_PACK_PRICE_LOCAL, EXTRA_PACK_REPLIES, extraPackBudgetUsdCents, type PlanCurrency } from "./economics";
+import { EXTRA_PACK_PRICE_LOCAL, EXTRA_PACK_REPLIES, extraPackBudgetUsdCents, type AgencyCurrency, type PlanCurrency } from "./economics";
 import { planLimits } from "./entitlements";
 import { ZEEN_PACK_PRICE, soldCurrency } from "@/lib/zeen/plans";
 import { ZEEN_PACK_PLAN_IDS } from "@/lib/zeen/whop-ids";
@@ -30,13 +30,13 @@ export const EXTRA_PACK_PLAN_IDS: Record<PlanCurrency, string> = {
   EUR: "plan_Ylau7D9dAEbpr",
 };
 
-const CURRENCIES: PlanCurrency[] = ["GBP", "USD", "CAD", "AUD", "ZAR", "EUR"];
+const CURRENCIES: AgencyCurrency[] = ["GBP", "USD", "CAD", "AUD", "ZAR", "EUR", "AED", "SAR"];
 
-/** A pack of 500 replies for each kind of agency: Zeen (travel) has its own prices, sold in pounds, dollars and euros. */
-const packPrice = (vertical: string | null | undefined, currency: PlanCurrency) => (vertical === "travel" ? ZEEN_PACK_PRICE[soldCurrency(currency)] : EXTRA_PACK_PRICE_LOCAL[currency]);
+/** A pack of 500 replies for each kind of agency: Zeen (travel) has its own prices, sold in the six currencies of zeen/plans.ts. */
+const packPrice = (vertical: string | null | undefined, currency: AgencyCurrency) => (vertical === "travel" ? ZEEN_PACK_PRICE[soldCurrency(currency)] : EXTRA_PACK_PRICE_LOCAL[currency as PlanCurrency]);
 
 /** What a pack costs this agency, in the currency it pays its plan in. */
-export async function extraPackOffer(agencyId: string): Promise<{ currency: PlanCurrency; price: number; replies: number; vertical: string }> {
+export async function extraPackOffer(agencyId: string): Promise<{ currency: AgencyCurrency; price: number; replies: number; vertical: string }> {
   const subscription = await db.waSubscription.findUnique({ where: { agencyId }, select: { whopPlanId: true, agency: { select: { vertical: true } } } });
   const vertical = subscription?.agency?.vertical ?? "umrah";
   const bought = currencyForWhopPlanId(subscription?.whopPlanId);
@@ -44,18 +44,18 @@ export async function extraPackOffer(agencyId: string): Promise<{ currency: Plan
   return { currency, price: packPrice(vertical, currency), replies: EXTRA_PACK_REPLIES, vertical };
 }
 
-const SYMBOL: Record<PlanCurrency, string> = { GBP: "£", USD: "$", CAD: "$", AUD: "$", ZAR: "R", EUR: "€" };
+const SYMBOL: Record<AgencyCurrency, string> = { GBP: "£", USD: "$", CAD: "$", AUD: "$", ZAR: "R", EUR: "€", AED: "AED ", SAR: "SAR " };
 /** "£6", "$9", "$12 CAD", "$13 AUD", "R140": the symbol, then the code where "$" alone would be ambiguous. */
-export function formatPackPrice(currency: PlanCurrency, price: number): string {
+export function formatPackPrice(currency: AgencyCurrency, price: number): string {
   return `${SYMBOL[currency]}${price.toLocaleString("en-GB")}${currency === "CAD" || currency === "AUD" ? ` ${currency}` : ""}`;
 }
 
 /** A Whop checkout for one pack, on the currency's own plan. The buyer returns to the dashboard's Settings page afterwards. */
-export async function createExtraRepliesCheckout(agencyId: string, siteUrl: string): Promise<{ url: string; currency: PlanCurrency; price: number }> {
+export async function createExtraRepliesCheckout(agencyId: string, siteUrl: string): Promise<{ url: string; currency: AgencyCurrency; price: number }> {
   const companyId = process.env.WHOP_COMPANY_ID;
   if (!companyId) throw new Error("WHOP_COMPANY_ID is not set");
   const { currency, price, replies, vertical } = await extraPackOffer(agencyId);
-  const planId = vertical === "travel" ? ZEEN_PACK_PLAN_IDS[soldCurrency(currency)] : EXTRA_PACK_PLAN_IDS[currency];
+  const planId = vertical === "travel" ? ZEEN_PACK_PLAN_IDS[soldCurrency(currency)] : EXTRA_PACK_PLAN_IDS[currency as PlanCurrency];
   if (!planId) throw new Error("The extra replies plan has not been set up in Whop yet");
   const config = await getWhopClient().checkoutConfigurations.create({
     account_id: companyId,
@@ -109,7 +109,7 @@ export async function recordExtraRepliesPayment(tx: Tx, payment: ExtraPayment): 
       periodStart: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
       replies: EXTRA_PACK_REPLIES,
       remaining: EXTRA_PACK_REPLIES,
-      budgetUsdCents: Math.round(agency.vertical === "travel" ? planLimits("travel", "STARTER", currency).packBudgetUsdCents : extraPackBudgetUsdCents(currency)),
+      budgetUsdCents: Math.round(agency.vertical === "travel" ? planLimits("travel", "STARTER", currency).packBudgetUsdCents : extraPackBudgetUsdCents(currency as PlanCurrency)),
       currency,
       whopPaymentId: payment.id,
     },

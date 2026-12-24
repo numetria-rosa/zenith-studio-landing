@@ -69,7 +69,7 @@ export function groupPackageLine(matches: GroupPackage[], currency: Currency): s
   return `GROUP PACKAGES PRICED FOR THIS GROUP (if one fits what they ask about, quote it FIRST, as one price for the whole group, using exactly these figures): ${list}.`;
 }
 
-const PER_PERSON = /(?:[£$€]|(?:AED|ZAR|TND)\s)\s?(\d(?:[\d,]*\d)?)(?:\.\d+)?\*?\s*(?:per person|pp\b|each|por persona|pro person|a persona|per persona|a testa|por pessoa|par personne)/gi;
+const PER_PERSON = /(?:[£$€]|(?:AED|SAR|ZAR|TND)\s)\s?(\d(?:[\d,]*\d)?)(?:\.\d+)?\*?\s*(?:per person|pp\b|each|por persona|pro person|a persona|per persona|a testa|por pessoa|par personne)/gi;
 
 /** What the trip looks like it is worth: the customer's budget, a matching package the reply names, or the travellers times
     the one per-person price the reply gives. Null when there is nothing solid to go on. */

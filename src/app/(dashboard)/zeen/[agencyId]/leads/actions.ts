@@ -51,7 +51,7 @@ export async function addLeadAction(agencyId: string, input: NewLead): Promise<A
   if (!/^[1-9]\d{7,14}$/.test(phone)) return { ok: false, error: "Enter the WhatsApp number with its country code, for example +44 7700 900123." };
   const travelers = input.travelers.trim() ? Number(input.travelers) : null;
   if (travelers !== null && !(Number.isInteger(travelers) && travelers > 0 && travelers <= 200)) return { ok: false, error: "Travellers must be a whole number." };
-  const value = input.value.trim() ? Math.round(Number(input.value.replace(/[£$€,\s]/g, ""))) : null;
+  const value = input.value.trim() ? Math.round(Number(input.value.replace(/AED|SAR|[£$€,\s]/g, ""))) : null;
   if (value !== null && !(value >= 0 && value <= MAX_VALUE)) return { ok: false, error: "Enter the value as a number." };
   const stage = isStage(input.stage) ? input.stage : "NEW";
 

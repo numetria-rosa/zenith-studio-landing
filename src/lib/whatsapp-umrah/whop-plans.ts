@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient, WaPlan } from "@prisma/client";
 import { syncAgencyLive } from "./live";
-import type { PlanCurrency } from "./economics";
+import type { AgencyCurrency, PlanCurrency } from "./economics";
 import { zeenWhopPlan } from "@/lib/zeen/whop-ids";
 import { LANGUAGES } from "./agent/types";
 import { ZEEN_TRIAL } from "@/lib/zeen/plans";
@@ -34,7 +34,7 @@ export const COUNTRY_STARTER_PLAN_IDS: Record<Exclude<PlanCurrency, "GBP">, stri
   EUR: "plan_JDrOfJnw6iWT7", // France, EUR 45 (scripts/create-whatsapp-umrah-fr-plans.mjs)
 };
 
-export function currencyForWhopPlanId(planId: string | null | undefined): PlanCurrency {
+export function currencyForWhopPlanId(planId: string | null | undefined): AgencyCurrency {
   if (!planId) return "GBP";
   const zeen = zeenWhopPlan(planId);
   if (zeen) return zeen.currency;
@@ -45,12 +45,12 @@ export function currencyForWhopPlanId(planId: string | null | undefined): PlanCu
 /** The market an agency signed up in, read from the Whop plan it first bought: UK/GBP, US/USD, CA/CAD, AU/AUD, ZA/ZAR, FR/EUR.
     Null when the agency has no Whop plan on record (for example one an admin created by hand), so no tag is shown
     rather than a wrong one. The extra-replies pack is priced in the same currency (extra-replies.ts). */
-const MARKET_FOR_CURRENCY: Record<PlanCurrency, string> = { GBP: "UK", USD: "US", CAD: "CA", AUD: "AU", ZAR: "ZA", EUR: "FR" };
-export function marketForWhopPlanId(planId: string | null | undefined): { market: string; currency: PlanCurrency } | null {
+const MARKET_FOR_CURRENCY: Record<AgencyCurrency, string> = { GBP: "UK", USD: "US", CAD: "CA", AUD: "AU", ZAR: "ZA", EUR: "FR", AED: "AE", SAR: "SA" };
+export function marketForWhopPlanId(planId: string | null | undefined): { market: string; currency: AgencyCurrency } | null {
   if (!planId) return null;
   const zeen = zeenWhopPlan(planId);
   // Zeen's euro plan is sold across Europe, so it names no single country.
-  if (zeen) return { market: { GBP: "UK", USD: "US", EUR: "EU" }[zeen.currency], currency: zeen.currency };
+  if (zeen) return { market: zeen.currency === "EUR" ? "EU" : MARKET_FOR_CURRENCY[zeen.currency], currency: zeen.currency };
   if (planId !== process.env.WHATSAPP_UMRAH_STARTER_PLAN_ID && currencyForWhopPlanId(planId) === "GBP") return null;
   const currency = currencyForWhopPlanId(planId);
   return { market: MARKET_FOR_CURRENCY[currency], currency };

@@ -16,7 +16,7 @@ const DAY = 86_400_000;
 /** "under £2,000", "budget of 1500", "up to 3k": the amount the customer named, or null. */
 export function budgetIn(message: string): number | null {
   const text = toAsciiDigits(message);
-  const m = text.match(/(?:under|below|up to|upto|max(?:imum)?(?: of)?|within|budget(?: is| of| around| about)?|around|about|less than|no more than|up to a max of)\s*(?:of\s*)?(?:[£$€]|gbp|usd|eur)?\s*(\d{1,3}(?:[,.]\d{3})+|\d+)(?:\s*(k)\b)?/i);
+  const m = text.match(/(?:under|below|up to|upto|max(?:imum)?(?: of)?|within|budget(?: is| of| around| about)?|around|about|less than|no more than|up to a max of)\s*(?:of\s*)?(?:[£$€]|gbp|usd|eur|cad|aed|sar)?\s*(\d{1,3}(?:[,.]\d{3})+|\d+)(?:\s*(k)\b)?/i);
   if (!m) return null;
   const n = Number(m[1]!.replace(/[,.](?=\d{3})/g, "")) * (m[2] ? 1000 : 1);
   return Number.isFinite(n) && n >= 50 ? n : null;

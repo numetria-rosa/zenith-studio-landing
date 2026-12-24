@@ -198,7 +198,57 @@ Dollar and euro links are not published: see the budget notes above.
 | Starter yearly | GBP | https://whop.com/checkout/ch_Sgy6U8USfnNyDo7/ |
 | Agency Pro yearly | GBP | https://whop.com/checkout/ch_VlDwYX3drBFie06/ |
 
-Yearly (2026-12-07, pounds only): the price of 10 months (2 months free), £390 and £790, same 3-day trial and 20 replies. Replies and the
+**Country pages (2026-12-24).** Each country page of Zeen sells in its own currency, with its own four checkout links, so a sale shows
+which country it came from. Prices a month (Starter / Agency Pro / Business on request) and the 500-reply pack; a year costs 10 months:
+
+| Currency | Starter | Agency Pro | Business | Pack |
+|---|---|---|---|---|
+| GBP | 39 | 79 | 299 | 15 |
+| USD | 49 | 99 | 379 | 19 |
+| CAD | 69 | 139 | 529 | 27 |
+| EUR | 45 | 89 | 339 | 17 |
+| AED | 179 | 369 | 1,399 | 69 |
+| SAR | 189 | 379 | 1,449 | 69 |
+
+plans.test.ts keeps the margin floors in all six. Whop plans and links: `scripts/create-zeen-country-whop-plans.mjs`, ids in
+`scripts/zeen-pages/whop.json`. No purchase has been tested in CAD, AED or SAR yet.
+
+| Page | Plan | Checkout link |
+|---|---|---|
+| CA | Starter | https://whop.com/checkout/ch_CPfgVW8QGfStL5n/ |
+| US | Agency Pro yearly | https://whop.com/checkout/ch_qOWO337HymVWxNv/ |
+| US | Starter | https://whop.com/checkout/ch_tYqRuViFD9cSG0O/ |
+| US | Agency Pro | https://whop.com/checkout/ch_l2EMMtb8Z45CQAF/ |
+| US | Starter yearly | https://whop.com/checkout/ch_aenXhSiaZL0hYjx/ |
+| CA | Agency Pro | https://whop.com/checkout/ch_VxZ9WhTZVFMZx41/ |
+| CA | Agency Pro yearly | https://whop.com/checkout/ch_IVlLG2gv8XZarir/ |
+| CA | Starter yearly | https://whop.com/checkout/ch_eIwQKns7OFuo4mw/ |
+| ES | Starter yearly | https://whop.com/checkout/ch_JohzYaQATBtJ8xj/ |
+| ES | Starter | https://whop.com/checkout/ch_ros7BzwEiV10UeF/ |
+| ES | Agency Pro yearly | https://whop.com/checkout/ch_jiE3agGDkZcgBuz/ |
+| ES | Agency Pro | https://whop.com/checkout/ch_9eNwGtsU7AQPDyl/ |
+| FR | Agency Pro | https://whop.com/checkout/ch_CRUGdjUC1z2MFQ0/ |
+| FR | Starter | https://whop.com/checkout/ch_GRjUpoXzFXADw5p/ |
+| FR | Starter yearly | https://whop.com/checkout/ch_FfCGlZFLn2ipTha/ |
+| FR | Agency Pro yearly | https://whop.com/checkout/ch_bZx9R9tPbUlVwbJ/ |
+| IT | Starter yearly | https://whop.com/checkout/ch_7iNrozq4ILhJNvP/ |
+| IT | Starter | https://whop.com/checkout/ch_k23uENpqiC749fR/ |
+| IT | Agency Pro | https://whop.com/checkout/ch_PpzBLpgB4IzCXs9/ |
+| IT | Agency Pro yearly | https://whop.com/checkout/ch_7S4dpMg9q2j4VlG/ |
+| DE | Agency Pro | https://whop.com/checkout/ch_69dCmV0HfygUpBQ/ |
+| AE | Starter | https://whop.com/checkout/ch_fBFRnavmwRdhCjj/ |
+| DE | Starter | https://whop.com/checkout/ch_RLGtIJrPsfx4o9k/ |
+| DE | Starter yearly | https://whop.com/checkout/ch_flR0K6rGDaCTisI/ |
+| DE | Agency Pro yearly | https://whop.com/checkout/ch_exHKtSVbw786lQq/ |
+| AE | Agency Pro | https://whop.com/checkout/ch_B7lyG0ycSo5Hdse/ |
+| SA | Starter yearly | https://whop.com/checkout/ch_DWXUHGR9UlpzWJQ/ |
+| AE | Agency Pro yearly | https://whop.com/checkout/ch_U9UrZ5wiwDFoKbB/ |
+| AE | Starter yearly | https://whop.com/checkout/ch_f2wA6jWbdvumAug/ |
+| SA | Starter | https://whop.com/checkout/ch_2A4vdVXwKCzKINv/ |
+| SA | Agency Pro yearly | https://whop.com/checkout/ch_5OQ4WMOQZhp0erz/ |
+| SA | Agency Pro | https://whop.com/checkout/ch_7swyvwUzJ8zj3Ga/ |
+
+Yearly (2026-12-07, first in pounds only): the price of 10 months (2 months free), £390 and £790, same 3-day trial and 20 replies. Replies and the
 AI budget still renew each calendar month. With the whole AI budget used, margin is about 79% on Starter and 74% on Agency
 Pro (monthly: about 81% and 77%). Settings offers yearly payers no Upgrade button, because that checkout is monthly and
 would drop the year already paid for: they email us to move to Agency Pro. No refund policy for yearly plans is decided.

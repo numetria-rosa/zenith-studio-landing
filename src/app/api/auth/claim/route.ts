@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { createSessionForUser } from "@/lib/session";
+import { UI_LANG_COOKIE, isUiLang } from "@/lib/whatsapp-umrah/ui-lang";
 import { claimDestination } from "@/lib/whatsapp-umrah/claim-destination";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -13,6 +14,14 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
    already wrote, keyed by the same Whop payment id. Set this URL as the
    plan's "Checkout redirect" in the Whop dashboard. */
 export async function GET(request: NextRequest) {
+  const response = await claim(request);
+  // Zeen's country pages add &lang=fr and so on, so the dashboard opens in that language; the owner can change it there.
+  const lang = new URL(request.url).searchParams.get("lang");
+  if (isUiLang(lang) && !request.cookies.has(UI_LANG_COOKIE)) response.cookies.set(UI_LANG_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  return response;
+}
+
+async function claim(request: NextRequest): Promise<NextResponse> {
   const { searchParams, origin } = new URL(request.url);
   const status = searchParams.get("status");
   const paymentId = searchParams.get("payment_id");

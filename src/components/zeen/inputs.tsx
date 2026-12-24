@@ -26,7 +26,7 @@ export function MoneyInput({ symbol = "£", size = "md", className, ...props }: 
       <span className={cx("absolute text-mist", lg ? "left-4 top-[17px] text-[20px]" : "left-[14px] top-[13px]")} aria-hidden="true">
         {symbol}
       </span>
-      <Input inputMode="decimal" className={cx(lg ? "h-[62px]! pl-9! text-[26px]! text-mint-text!" : "pl-[30px]!", className)} {...props} />
+      <Input inputMode="decimal" className={cx(lg ? "h-[62px]! text-[26px]! text-mint-text!" : "", symbol.length > 1 ? (lg ? "pl-[68px]!" : "pl-[52px]!") : lg ? "pl-9!" : "pl-[30px]!", className)} {...props} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { ZEEN_BUSINESS, ZEEN_PACK_PRICE, ZEEN_TRIAL, ZEEN_YEARLY_GBP, zeenPlan } from "@/lib/zeen/plans";
+import { ZEEN_BUSINESS, ZEEN_PACK_PRICE, ZEEN_TRIAL, zeenPlan, zeenYearlyPrice } from "@/lib/zeen/plans";
 import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
 import { SENSITIVE_DATA_REPLIES, HOLDING_MESSAGES } from "@/lib/whatsapp-umrah/agent/fixed-replies";
 import { checkoutName, ENGAGE_TARGET } from "@/lib/demo-events";
@@ -35,8 +35,8 @@ describe("Zeen's public page", () => {
   });
   it("offers Zeen Business on request, with a form and no checkout", () => {
     const card = html.slice(html.indexOf('<span class="eyebrow m">Zeen Business'), html.indexOf('<div class="incl2"'));
-    expect(card).toContain(`<b>£${ZEEN_BUSINESS.gbpMonthly}</b>`);
-    expect(card).toContain(`<b>£${ZEEN_BUSINESS.gbpYearly.toLocaleString("en-GB")}</b>`);
+    expect(card).toContain(`<b>£${ZEEN_BUSINESS.monthly.GBP}</b>`);
+    expect(card).toContain(`<b>£${(ZEEN_BUSINESS.monthly.GBP * 10).toLocaleString("en-GB")}</b>`);
     expect(card).toContain(`Up to ${ZEEN_BUSINESS.replies.toLocaleString("en-GB")} AI replies / month`);
     expect(card).toContain(`${ZEEN_BUSINESS.seats} team seats`);
     expect(card).toContain(`Up to ${ZEEN_BUSINESS.catalogue} live trips and group packages`);
@@ -78,8 +78,7 @@ describe("Zeen's public page", () => {
     expect(html).toContain('id="bill-m" checked');
     expect(html).toContain("Yearly, save 17%");
     for (const [plan, key] of [[starter, "STARTER"], [pro, "GROWTH"]] as const) {
-      const year = ZEEN_YEARLY_GBP[key];
-      expect(year).toBe(plan.price.GBP * 10);
+      const year = zeenYearlyPrice(key, "GBP");
       expect(html).toContain(`<b>£${year}</b><span>/ year</span>`);
       expect(html).toContain(`2 months free: £${plan.price.GBP * 12 - year} less`);
     }

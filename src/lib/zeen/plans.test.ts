@@ -22,10 +22,10 @@ vi.mock("@/lib/whatsapp-umrah/kb/ingest", () => ({ ingestDocument: async () => (
 import { MIN_MARGIN, PLANNING_COST_PER_REPLY_GBP, WHOP_FEE_FIXED_GBP, WHOP_FEE_RATE, EXTRA_PACK_MIN_MARGIN } from "@/lib/whatsapp-umrah/economics";
 import { planLimits, withinCap } from "@/lib/whatsapp-umrah/entitlements";
 import { saveDoc } from "./kb/store";
-import { ZEEN_PACK_GBP, zeenAiBudgetGbp, zeenPackBudgetGbp, zeenPlan, type SoldCurrency } from "./plans";
+import { SOLD_CURRENCIES, ZEEN_PACK_GBP, zeenAiBudgetGbp, zeenPackBudgetGbp, zeenPlan, zeenYearlyPrice } from "./plans";
 
 const fee = (price: number) => price * WHOP_FEE_RATE + WHOP_FEE_FIXED_GBP;
-const CURRENCIES: SoldCurrency[] = ["GBP", "USD", "EUR"];
+const CURRENCIES = SOLD_CURRENCIES;
 
 describe("Zeen's plans", () => {
   it("are the owner's: replies, seats, live trips and packages, and price", () => {
@@ -38,8 +38,16 @@ describe("Zeen's plans", () => {
       expect((gbp[c] - fee(gbp[c]) - infraGbp - zeenAiBudgetGbp(plan, c)) / gbp[c]).toBeGreaterThanOrEqual(floor);
     }
   });
+  // The owner accepted about 79% and 74% for a year in pounds (2 months free); the other currencies keep the same.
+  it.each([["STARTER", 0.78], ["GROWTH", 0.735]] as const)("%s keeps its yearly margin floor in every currency", (plan, floor) => {
+    for (const c of CURRENCIES) {
+      const { gbp, infraGbp, price } = zeenPlan(plan);
+      const month = (gbp[c] * zeenYearlyPrice(plan, c)) / price[c] / 12;
+      expect((month - month * WHOP_FEE_RATE - WHOP_FEE_FIXED_GBP / 12 - infraGbp - zeenAiBudgetGbp(plan, c)) / month, c).toBeGreaterThanOrEqual(floor);
+    }
+  });
   it("pause at these monthly AI budgets, in pounds", () => {
-    expect(CURRENCIES.map((c) => [zeenAiBudgetGbp("STARTER", c), zeenAiBudgetGbp("GROWTH", c)])).toEqual([[3.5, 11], [3, 9.5], [3.5, 10]]);
+    expect(CURRENCIES.map((c) => [zeenAiBudgetGbp("STARTER", c), zeenAiBudgetGbp("GROWTH", c)])).toEqual([[3.5, 11], [3, 9.5], [3.5, 10], [3, 9.5], [3, 9.5], [3, 9.5]]);
   });
   it("fit their replies inside the budget in pounds at the planning cost", () => {
     for (const plan of ["STARTER", "GROWTH"] as const) expect(zeenPlan(plan).replies * PLANNING_COST_PER_REPLY_GBP).toBeLessThanOrEqual(zeenAiBudgetGbp(plan, "GBP"));

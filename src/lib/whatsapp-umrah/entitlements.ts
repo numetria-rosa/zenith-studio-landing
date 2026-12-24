@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import type { WaPlan } from "@prisma/client";
-import { EXTRA_PACK_REPLIES, USD_TO_GBP, aiBudgetUsdCents, extraPackBudgetUsdCents, type PlanCurrency } from "./economics";
+import { EXTRA_PACK_REPLIES, USD_TO_GBP, aiBudgetUsdCents, extraPackBudgetUsdCents, type AgencyCurrency, type PlanCurrency } from "./economics";
 import { ZEEN_TRIAL, soldCurrency, zeenAiBudgetGbp, zeenPackBudgetGbp, zeenPlan } from "@/lib/zeen/plans";
 import { currencyForWhopPlanId } from "./whop-plans";
 
@@ -54,8 +54,8 @@ export function seatCapFor(plan: WaPlan): number {
 }
 
 /** The month's replies, AI budget and extra-pack budget for a plan. Zeen (travel) has its own prices and limits. */
-export function planLimits(vertical: string | null | undefined, plan: WaPlan, currency: PlanCurrency, trial = false) {
-  if (vertical !== "travel") return { replies: replyCapFor(plan), budgetUsdCents: aiBudgetUsdCents(plan, currency), packBudgetUsdCents: extraPackBudgetUsdCents(currency) };
+export function planLimits(vertical: string | null | undefined, plan: WaPlan, currency: AgencyCurrency, trial = false) {
+  if (vertical !== "travel") return { replies: replyCapFor(plan), budgetUsdCents: aiBudgetUsdCents(plan, currency as PlanCurrency), packBudgetUsdCents: extraPackBudgetUsdCents(currency as PlanCurrency) };
   const cents = (gbp: number) => (gbp / USD_TO_GBP) * 100;
   if (trial) return { replies: ZEEN_TRIAL.replies, budgetUsdCents: cents(ZEEN_TRIAL.budgetGbp), packBudgetUsdCents: cents(zeenPackBudgetGbp(soldCurrency(currency))) };
   return { replies: zeenPlan(plan).replies, budgetUsdCents: cents(zeenAiBudgetGbp(plan, soldCurrency(currency))), packBudgetUsdCents: cents(zeenPackBudgetGbp(soldCurrency(currency))) };

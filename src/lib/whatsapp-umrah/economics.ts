@@ -17,6 +17,8 @@ export const PLAN_PRICE_GBP: Record<WaPlan, number> = { STARTER: 49, GROWTH: 99,
     2.07 AUD, 22.5 ZAR, 1.20 EUR to the pound, rounded down to 50p), so the margin rule holds even if the pound is strong. The AI budget
     for a currency is worked out from its pound value, not from 49, because the other currencies are priced below it. */
 export type PlanCurrency = "GBP" | "USD" | "CAD" | "AUD" | "ZAR" | "EUR";
+/** What an agency can pay in: Zeen is also sold in dirhams and riyals (zeen/plans.ts), the Umrah agent is not. */
+export type AgencyCurrency = PlanCurrency | "AED" | "SAR";
 export const STARTER_PRICE_LOCAL: Record<PlanCurrency, number> = { GBP: 49, USD: 52, CAD: 83, AUD: 85, ZAR: 900, EUR: 45 };
 export const STARTER_PRICE_GBP_EQUIV: Record<PlanCurrency, number> = { GBP: 49, USD: 37.5, CAD: 43.5, AUD: 41, ZAR: 40, EUR: 37.5 };
 
