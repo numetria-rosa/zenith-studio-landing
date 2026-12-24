@@ -1,9 +1,9 @@
 import { languagesFor, loadVertical, offTopicRepliesFor, systemPromptFor } from "../vertical";
 import { loadKbChunks, type RetrievedChunk } from "../kb/retrieve";
 import { loadOccasions, occasionsPrompt } from "../occasions";
-import { isKnowledgeGap, withNamedPackages, withoutEmojis } from "@/lib/zeen/agent-rules";
+import { groupFrom, isKnowledgeGap, withNamedPackages, withoutEmojis } from "@/lib/zeen/agent-rules";
 import { loadTravelContext, teamReasonFor, type TravelContext } from "@/lib/zeen/agent-travel";
-import { asksGroupPrice, exactQuoteCheck, quotePrompt, quoteTrip, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
+import { asksGroupPrice, exactQuoteCheck, fillRequest, monthAsked, priceFollowUp, quotePrompt, quoteTrip, seasonPriceCheck, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
 import { loadQuotes } from "../kb/quotes";
 import { quoteRequest } from "../kb/quote-sentence";
 import { containsSensitiveData, isIdentityQuestion, isOptOutMessage } from "./pre-guards";
@@ -173,23 +173,29 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   }
   // The small model sometimes lists per-person prices and leaves the calculator out. It is asked once more, and told so.
   let calculatorSkipped = false;
-  if (travel && !first.draft.tripQuote && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) && asksGroupPrice(input.customerMessage)) {
-    const nudged = { ...draftInput, extraContext: [extraContext, QUOTE_REMINDER].filter(Boolean).join("\n\n") };
+  const asksNow = !!travel && !first.draft.tripQuote && asksGroupPrice(input.customerMessage);
+  // The date or the head count sent on its own, after a price question, is the same request spread over two messages.
+  const followUp = travel && !asksNow && !first.draft.tripQuote?.trip ? priceFollowUp(input.customerMessage, input.conversationHistory ?? "", travel.trips) : null;
+  if (travel && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) && (asksNow || followUp)) {
+    const reminder = followUp ? `${QUOTE_REMINDER} They are still asking about ${followUp}; use what they said earlier in the conversation too.` : QUOTE_REMINDER;
+    const nudged = { ...draftInput, extraContext: [extraContext, reminder].filter(Boolean).join("\n\n") };
     const again = await drafter.draft(nudged, []);
     // Each call is logged once, so its cost counts once: the one not kept here, the one kept after its checks below.
-    if (again.ok && again.draft.tripQuote) {
+    if (again.ok && (followUp ? again.draft.tripQuote?.trip : again.draft.tripQuote)) {
       promptRuns.push(toPromptRunRecord("DRAFT", drafter.model, first, ["quote_skipped"], prompt.version));
       first = again;
     } else {
       promptRuns.push(toPromptRunRecord("DRAFT", drafter.model, again, ["quote_skipped"], prompt.version));
       // Left out twice. A group package written for exactly this group is a real price; otherwise a person works it out,
       // because the reply can promise a check with the team that nothing would then carry out (seen with the real model).
-      calculatorSkipped = travel.matches.length === 0;
+      // (A follow-up keeps its first draft instead: the checks below still hold its prices to the right season.)
+      calculatorSkipped = asksNow && travel.matches.length === 0;
     }
   }
   // Travel: the model has read what the customer wants priced, and the sums are done here. A request that needs a person
   // never gets a total; one with a detail missing is told to ask for it.
-  const quote: QuoteOutcome = travel && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) ? quoteTrip(first.draft.tripQuote, travel.trips, travel.packages, travel.currency) : { kind: "none" };
+  const dateFor = (d: AgentDraft) => monthAsked(input.customerMessage) ?? (d.tripQuote?.travelDate || d.leadFields?.travelDates || input.knownFields?.travelDates || null);
+  const quote: QuoteOutcome = travel && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) ? quoteTrip(fillRequest(first.draft.tripQuote, dateFor(first.draft), groupFrom(input.customerMessage)), travel.trips, travel.packages, travel.currency) : { kind: "none" };
   const promptContext = [extraContext, quotePrompt(quote)].filter(Boolean).join("\n\n");
   const finalInput = { ...draftInput, extraContext: promptContext };
   const check = (draft: AgentDraft): GuardFailure[] => {
@@ -198,6 +204,8 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     const said = plainThousands(draft.reply, draft.language);
     const asked = plainThousands(input.customerMessage, draft.language);
     const figures = [writtenFiguresCheck(said, [kbContext, promptContext, asked, input.conversationHistory ?? ""]), exactQuoteCheck(said, quote, asked)];
+    // A calculated quote is already in its own season; any other price has to match the customer's date.
+    if (quote.kind !== "ok") figures.push(seasonPriceCheck(said, travel.trips, { date: dateFor(draft), history: input.conversationHistory ?? "", asked: draft.tripQuote?.trip, customerMessage: asked }));
     return [...failures, ...figures.filter((f): f is GuardFailure => f !== null)];
   };
 

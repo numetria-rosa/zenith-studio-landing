@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TripQuoteRequest } from "@/lib/whatsapp-umrah/agent/types";
 import { emptyPackage } from "./kb/package";
 import { emptyTrip, tripToText, type TripFields } from "./kb/trip";
-import { byName, childRange, asksGroupPrice, exactQuoteCheck, pricesIn, quotePrompt, quoteTrip, writtenFiguresCheck, type PricedPackage, type PricedTrip } from "./trip-quote";
+import { byName, childRange, asksGroupPrice, exactQuoteCheck, fillRequest, monthAsked, priceFollowUp, pricesIn, quotePrompt, quoteTrip, seasonPriceCheck, writtenFiguresCheck, type PricedPackage, type PricedTrip } from "./trip-quote";
 
 const bali: TripFields = {
   ...emptyTrip(), name: "Bali Escape", nights: 7,
@@ -195,5 +195,54 @@ describe("the live test of 2026-11-30: Marrakech for 2 adults and 2 children", (
     expect(exactQuoteCheck("The adult rate is £1,190 per person and the child rate is £830 per person.", q)?.guard).toBe("quote_question_missing");
     expect(exactQuoteCheck("To price it exactly I need the travel date. When would you like to go?", q)).toBeNull();
     expect(exactQuoteCheck("Pour calculer le prix, quelle est votre date de départ ?", q)).toBeNull();
+  });
+});
+
+describe("the season's own price", () => {
+  const dubai: PricedTrip = { id: "d1", fields: { ...emptyTrip(), name: "Dubai City & Desert", deposit: 150, seasons: [{ name: "Summer", dates: "1 May – 30 Sep", adult: 849, child: 620, single: 240 }, { name: "Winter", dates: "1 Oct – 30 Apr", adult: 1090, child: 790, single: 310 }] } };
+  const all = [dubai, ...trips];
+  const chat = "Customer: How much is Dubai?\nAI: *Dubai City & Desert* starts at £849 per person.";
+  const guard = (reply: string, date: string | null = "March 2027", history = chat) => seasonPriceCheck(reply, all, { date, history, customerMessage: "" })?.guard ?? null;
+
+  it("rejects another season's price for the date, and says the right one", () => {
+    // Word for word what the real model sent, 2026-12-24.
+    const f = seasonPriceCheck("The *Dubai City & Desert* package for 2 adults in March is £849 per person (adult, winter season).", all, { date: "March 2027", history: chat, customerMessage: "In March, 2 adults" });
+    expect(f).toMatchObject({ guard: "wrong_season_price", detail: expect.stringContaining("1090 per adult and 790 per child") });
+    expect(guard("It's £849 per person.")).toBe("wrong_season_price"); // the trip is only named earlier in the chat
+    expect(guard("Dubai City & Desert is £1,090 per adult and £620 per child.")).toBe("wrong_season_price");
+  });
+  it("reads each line of a list for its own trip", () => {
+    expect(guard("Options:\n- *Bali Escape*, £1,090 per person\n- *Dubai City & Desert*, £849 per person")).toBe("wrong_season_price");
+    expect(guard("Options:\n- *Bali Escape*, £1,090 per person\n- *Dubai City & Desert*, £1,090 per person")).toBeNull();
+  });
+  it("rejects a price given the wrong season's name", () => {
+    expect(guard("The *Dubai City & Desert* package starts at *£849 per person* (adult, winter season).", null)).toBe("wrong_season_price");
+    expect(guard("Dubai City & Desert is £849 per person in summer.", null)).toBeNull();
+  });
+  it.each([
+    ["Dubai City & Desert is £1,090 per adult and £790 per child, with a £150 deposit.", "March"],
+    ["Dubai City & Desert is £849 per person.", "June"],
+    ["Dubai City & Desert is £849 in summer and £1,090 in winter.", "March"],
+    ["Dubai City & Desert starts at £849 per person.", null],
+    ["Val Thorens Ski Week is £1,120 per person.", "March"],
+    ["Dubai City & Desert is £849 per person.", "next year"],
+  ])("allows: %s (%s)", (reply, date) => expect(guard(reply, date)).toBeNull());
+
+  it("reads the month in every language, and never the word may", () => {
+    expect(["In March, 2 adults", "en mars ?", "el 14 de junio", "am 14. Juni", "a marzo", "em março", "Mart ayında", "كم سعر رحلة دبي في شهر مارس", "مارچ میں", "in May", "14 may", "March please"].map(monthAsked)).toEqual(["march", "march", "14 june", "14 june", "march", "march", "march", "march", "march", "may", "14 may", "march"]);
+    expect(["May I ask the price?", "hotel cerca del mar", "March or July?", "2 adults"].map(monthAsked)).toEqual([null, null, null, null]);
+  });
+  it("fills in what the customer said and the model left empty, never over a child", () => {
+    const two = { adults: 2, children: 0, infants: 0 };
+    expect(fillRequest(req({ adults: null, childAges: [], travelDate: null }), "march", two)).toMatchObject({ adults: 2, travelDate: "march" });
+    expect(fillRequest(req({ adults: null, childAges: [6] }), "march", two)).toMatchObject({ adults: null, travelDate: "14 June" });
+    expect(fillRequest(null, "march", two)).toBeNull();
+  });
+  it("knows a price question that is finished in a second message", () => {
+    expect(priceFollowUp("In March, 2 adults", chat, all)).toBe("Dubai City & Desert");
+    expect(priceFollowUp("March", "Customer: How much is Dubai for 2 adults?\nAI: When would you like Dubai City & Desert?", all)).toBe("Dubai City & Desert");
+    expect(priceFollowUp("Is breakfast included?", chat, all)).toBeNull();
+    expect(priceFollowUp("In March, 2 adults", "Customer: Do you do Dubai?\nAI: Yes, Dubai City & Desert.", all)).toBeNull(); // no price asked
+    expect(priceFollowUp("In March, 2 adults", `${chat}\nAI: Or Bali Escape.`, all)).toBeNull(); // two trips: not certain
   });
 });

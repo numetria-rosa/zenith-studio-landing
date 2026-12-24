@@ -108,6 +108,22 @@ describe("when the model leaves the calculator out", () => {
   });
 });
 
+describe("a price question finished in a second message", () => {
+  // Seen with the real model (2026-12-24): "How much?" then "In May, 2 adults" gave a price without running the calculator.
+  const later = () => runAgentPipeline({ agencyId: "a1", customerMessage: "In May, 2 adults", conversationHistory: "Customer: How much is Bali?\nAI: Bali Escape starts at £1,190 per person." });
+  const skipped = () => draft("Adults are £1,190 per person.", { tripQuote: null });
+  it("runs the calculator and sends the total", async () => {
+    const two = { ...ask, childAges: [], travelDate: "May" };
+    model.groq = [skipped(), draft("Noted.", { tripQuote: two }), draft("Your total is £2,380.", { tripQuote: two })];
+    expect(await later()).toMatchObject({ action: "reply", text: "Your total is £2,380." });
+    expect(model.prompts[1]).toContain("still asking about Bali Escape");
+  });
+  it("keeps a correct first answer when the model leaves it out again", async () => {
+    model.groq = [skipped(), skipped()];
+    expect(await later()).toMatchObject({ action: "reply", text: "Adults are £1,190 per person." });
+  });
+});
+
 describe("when a detail is still missing", () => {
   const noAge = { ...ask, childAges: [], childrenWithoutAge: 1 };
   // Seen with the real model: it listed prices and asked about the airport instead of the child's age.

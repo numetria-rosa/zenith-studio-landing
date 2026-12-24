@@ -242,6 +242,84 @@ const HEAD_COUNT = /(?<![\d£$€.,])\d{1,2}\s*(?:adults?|people|persons?|pax|tr
 /** The customer asked what it costs for a stated number of travellers. */
 export const asksGroupPrice = (message: string) => ASKS_PRICE.test(message) && HEAD_COUNT.test(message);
 
+/* ---------- the right season's price ---------- */
+
+// Month names in Zeen's nine languages, by month number. Whole names only: "mar" is also the sea in Spanish.
+const MONTH_NAMES = new Map(["en", "fr", "es", "de", "it", "pt", "tr", "ur", "ar"].flatMap((l) => Array.from({ length: 12 }, (_, m): [string, number] => [new Intl.DateTimeFormat(l, { month: "long" }).format(new Date(2027, m, 15)).toLowerCase(), m])));
+const ENGLISH = [...MONTH_NAMES.keys()].slice(0, 12);
+
+/** The one month a customer's message names, in English and with its day if written ("14 June"); null for none or several. */
+export function monthAsked(message: string): string | null {
+  const found = new Map<number, string>();
+  for (const m of toAsciiDigits(message).toLowerCase().matchAll(/(?:(\d{1,2})(?:st|nd|rd|th|er|[.º])?\s+(?:of |de |d['’])?|(\p{L}+)\s+)?(?<!\p{L})(\p{L}+)/gu)) {
+    // The word before is read with it, so it may be a month itself ("March please").
+    for (const word of [m[2], m[3]!]) {
+      const month = MONTH_NAMES.get(word ?? "");
+      if (month === undefined) continue;
+      if (word === "may" && !m[1] && !/^(?:in|for|of|during|early|mid|late|next|this)$/.test(m[2] ?? "")) continue; // "may I ask"
+      found.set(month, m[1] && word === m[3] ? `${m[1]} ${ENGLISH[month]}` : ENGLISH[month]!);
+    }
+  }
+  return found.size === 1 ? [...found.values()][0]! : null;
+}
+
+/** The model's request with a date or a head count it left empty filled in from the chat, so nobody is asked twice. Adults
+    are only filled when neither the model nor the message mentions a child. */
+export function fillRequest(r: TripQuoteRequest | null | undefined, date: string | null, group: { adults: number; children: number; infants: number } | null): TripQuoteRequest | null | undefined {
+  if (!r?.trip) return r;
+  const adultsOnly = !!group && !group.children && !group.infants && !r.childAges?.length && !r.childrenWithoutAge;
+  return { ...r, travelDate: r.travelDate || date, adults: r.adults || (adultsOnly ? group.adults : null) };
+}
+
+/** The trips a text names in full. */
+const tripsNamed = (text: string, trips: PricedTrip[]) => trips.filter((t) => { const n = plain(t.fields.name); return n.length >= 3 && ` ${plain(text)} `.includes(` ${n} `); });
+
+/** A customer who asked a price and then sends the date or the head count on its own ("In March, 2 adults") is still asking
+    for it. Gives the trip being talked about, or null when that isn't certain (seen with the real model, 2026-12-24). */
+export function priceFollowUp(message: string, history: string, trips: PricedTrip[]): string | null {
+  const before = history.split("\n").filter((l) => l.startsWith("Customer:")).slice(-3).join("\n");
+  if (!HEAD_COUNT.test(message) && !monthAsked(message)) return null;
+  if (!ASKS_PRICE.test(`${before}\n${message}`) || !HEAD_COUNT.test(`${before}\n${message}`)) return null;
+  const named = tripsNamed(`${history}\n${message}`, trips);
+  return named.length === 1 ? named[0]!.fields.name : null;
+}
+
+/** A trip's price must be the one for the customer's date, and for the season the reply says it is. Every season's price is
+    written in the knowledge base, so writtenFiguresCheck lets the wrong one through ("£849 in March", the summer price).
+    A reply that also gives the right season's adult price is comparing the two, which is fine.
+    ponytail: the season label is only read in English ("winter season", "in winter"); the date check works in every language. */
+export function seasonPriceCheck(reply: string, trips: PricedTrip[], a: { date: string | null; history: string; asked?: string | null; customerMessage: string }): GuardFailure | null {
+  const inReply = tripsNamed(reply, trips);
+  const inChat = tripsNamed(a.history, trips);
+  const about = byName(a.asked, trips, (t) => t.fields.name) ?? (inChat.length === 1 ? inChat[0]! : null);
+  const lines = reply.split("\n");
+  for (const { fields: t } of inReply.length ? inReply : about ? [about] : []) {
+    if (t.seasons.length < 2) continue;
+    const texts = inReply.length > 1 ? lines.filter((l) => tripsNamed(l, trips).some((x) => x.fields === t)) : [reply];
+    const fixed = [t.deposit, t.infantPrice, ...t.rooms.map((r) => r.supplement), ...t.extras.map((e) => e.price)].map(String);
+    const wrong = (text: string, index: number) => {
+      const own = t.seasons[index]!;
+      const right = new Set([own.adult, own.child, own.single].map(String).concat(fixed, pricesIn(a.customerMessage)));
+      const others = t.seasons.filter((s) => s !== own);
+      const said = pricesIn(text);
+      const comparing = said.includes(String(own.adult)) && others.some((s) => s.adult !== own.adult && said.includes(String(s.adult)));
+      return comparing ? [] : said.filter((n) => !right.has(n) && others.some((s) => [s.adult, s.child, s.single].map(String).includes(n)));
+    };
+    const fail = (index: number, bad: string[], when: string): GuardFailure => {
+      const s = t.seasons[index]!;
+      return { guard: "wrong_season_price", detail: `${bad.join(", ")} is another season's price for ${t.name}. For ${when} (${s.name || "season"}, ${s.dates}) it is ${s.adult} per adult${s.child !== null ? ` and ${s.child} per child` : ""}. Give that price` };
+    };
+    const byDate = a.date ? seasonFor(t.seasons, a.date) : null;
+    if (byDate !== null) for (const text of texts) { const bad = wrong(text, byDate); if (bad.length) return fail(byDate, bad, a.date!); }
+    for (const line of texts.flatMap((x) => x.split("\n"))) {
+      const labels = t.seasons.flatMap((s, i) => { const n = plain(s.name); return n && new RegExp(`(?<!\\p{L})(?:${n} season|in (?:the )?${n}(?!\\p{L}))`, "u").test(plain(line)) ? [i] : []; });
+      const bad = labels.length === 1 ? wrong(line, labels[0]!) : [];
+      if (bad.length) return fail(labels[0]!, bad, `the ${t.seasons[labels[0]!]!.name} season`);
+    }
+  }
+  return null;
+}
+
 /** When the system has calculated a quote, the reply must give that total and no price from outside the quote. When it
     still needs a detail, the reply must ask for it: one that only lists per-person prices leaves the customer with no total
     and no question (seen live, 2026-11-30: "the total would be the sum of those amounts"). */
