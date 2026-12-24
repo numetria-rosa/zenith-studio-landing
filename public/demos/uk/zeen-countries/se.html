@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="sv-SE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI-reserådgivare för WhatsApp | Zeen</title>
+<meta name="description" content="Zeen är en AI-reserådgivare för din resebyrås WhatsApp. Den svarar utifrån dina egna resor och priser, räknar på grupper, kvalificerar förfrågningar och lämnar över chattar till ditt team.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;500&display=swap">
+<link rel="stylesheet" href="/brand/zenith-brand.css">
+<!--countries:head--><link rel="alternate" hreflang="en-GB" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor"><link rel="alternate" hreflang="en-US" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/us"><link rel="alternate" hreflang="en-CA" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/ca"><link rel="alternate" hreflang="es-ES" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/es"><link rel="alternate" hreflang="fr-FR" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/fr"><link rel="alternate" hreflang="it-IT" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/it"><link rel="alternate" hreflang="de-DE" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/de"><link rel="alternate" hreflang="sv-SE" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/se"><link rel="alternate" hreflang="en-AE" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/ae"><link rel="alternate" hreflang="en-SA" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/sa"><link rel="alternate" hreflang="ar-AE" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/ae-ar"><link rel="alternate" hreflang="ar-SA" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor/sa-ar"><link rel="alternate" hreflang="x-default" href="https://www.zenith-studio.site/demo/uk/zeen-travel-advisor"><!--/countries:head-->
+</head>
+<body style="margin:0">
+<style>
+:root{
+  color-scheme: dark;
+  --void:#05060A; --ink:#0A0B10; --ink-2:#0C0E14; --steel:#2A2E3A;
+  --mist:#A9AEBA; --soft:#C9CCD4; --dim:#7D8392; --frost:#F5F6F8;
+  --cyan:#5CC8FF; --cyan-text:#9BDDFF; --cobalt:#3B6BFF; --violet:#8B5CF6; --violet-text:#C7B0FF; --orchid:#E052F0;
+  --mint:#3DDC97; --mint-text:#7FF0BD; --ember:#FF5C7A;
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16); --glass:rgba(255,255,255,.04); --glass-2:rgba(255,255,255,.07);
+  --hl:inset 0 1px 0 rgba(255,255,255,.10);
+  --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --gutter:clamp(16px,4vw,48px);
+}
+html{scroll-behavior:smooth;background:var(--void);overflow-x:clip}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.hero-flow{display:none}}
+body{background:var(--void);color:var(--frost);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{position:relative}
+main > section,.wrap{position:relative}
+*{box-sizing:border-box}
+a{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:var(--gutter)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.muted{color:var(--mist)}
+section[id]{scroll-margin-top:96px}
+
+/* ---------- Nav ---------- */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;padding-block:14px;background:linear-gradient(180deg,rgba(5,6,10,.94) 0%,rgba(5,6,10,.80) 100%);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;background:linear-gradient(180deg,rgba(5,6,10,.80),rgba(5,6,10,0));pointer-events:none;opacity:0;transition:opacity .3s}
+.nav.scrolled::after{opacity:1}
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.zicon{width:36px;height:36px;border-radius:16px;box-shadow:0 0 30px rgba(110,95,255,.55);flex-shrink:0}
+.zword{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:18px;letter-spacing:-.025em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:10px;color:var(--frost);text-decoration:none;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.pill{display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:var(--hl)}
+.pill a{position:relative;padding:9px 16px;border-radius:999px;font-size:14px;color:var(--mist);text-decoration:none;transition:color .2s,background .2s}
+.pill a:hover{color:var(--frost)}
+.pill a.active{color:var(--frost);background:rgba(255,255,255,.07)}
+.pill a.active::after{content:"";position:absolute;left:50%;bottom:3px;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 22px;border-radius:999px;font:500 15px/1 var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:box-shadow .25s,background .25s,transform .25s;white-space:nowrap;min-height:44px}
+.btn-primary{background:var(--frost);color:var(--void)}
+.btn-primary:hover{box-shadow:0 0 30px rgba(166,225,255,.45)}
+.btn-glass{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16);box-shadow:var(--hl);color:var(--frost)}
+.btn-glass:hover{background:rgba(255,255,255,.09)}
+.btn-sm{padding:10px 18px;font-size:14px}
+.menu-btn{display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:var(--glass);color:var(--frost);align-items:center;justify-content:center;cursor:pointer}
+.mobile-menu{display:none}
+@media (max-width: 900px){
+  .nav .pill,.nav .nav-cta{display:none}
+  .menu-btn{display:inline-flex}
+  .mobile-menu{display:flex;flex-direction:column;gap:4px;padding:12px;margin-top:12px;border-radius:22px;background:rgba(12,14,20,.96);border:1px solid var(--line-2)}
+  .mobile-menu[hidden]{display:none!important}
+  .mobile-menu a{padding:12px 14px;border-radius:14px;color:var(--frost);text-decoration:none;font-size:16px}
+  .mobile-menu a.active{background:rgba(255,255,255,.06)}
+}
+
+/* ---------- Sections ---------- */
+.section{padding-block:clamp(72px,10vw,128px);position:relative}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+.sec-head h2{font-size:clamp(34px,5vw,56px);line-height:1.04;font-weight:500;letter-spacing:-.04em;max-width:15ch;margin-top:14px}
+.sec-head p{max-width:440px;color:var(--mist);font-size:17px}
+.divider{height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.07) 50%,rgba(255,255,255,0))}
+
+/* ---------- FAQ ---------- */
+.faq{max-width:860px;display:flex;flex-direction:column}
+.faq details{background:linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,.10) 60%,rgba(255,255,255,0)) bottom left/100% 1px no-repeat}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:22px;font-size:19px;font-weight:500;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .pm{width:32px;height:32px;flex-shrink:0;border-radius:50%;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;transition:transform .25s}
+.faq details[open] .pm{transform:rotate(45deg)}
+.faq details p{padding-bottom:24px;color:var(--mist);max-width:64ch}
+
+/* ---------- CTA / footer ---------- */
+.cta{position:relative;overflow:hidden;border-radius:36px;padding:clamp(40px,7vw,88px) clamp(24px,5vw,72px);border:1px solid var(--line);background:#070810;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.cta-glow{position:absolute;right:-160px;bottom:-260px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(59,107,255,.4),rgba(5,6,10,0) 64%);pointer-events:none}
+.cta h2{position:relative;font-size:clamp(36px,5.5vw,64px);line-height:1.02;font-weight:500;letter-spacing:-.045em;max-width:14ch}
+.cta p{position:relative;color:var(--mist);font-size:18px;max-width:48ch}
+.cta .row{position:relative;display:flex;gap:12px;flex-wrap:wrap}
+footer{padding-block:48px 64px;color:var(--dim);font-size:14px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.08) 50%,rgba(255,255,255,0)) top/100% 1px no-repeat;padding-top:28px}
+.foot nav{display:flex;gap:20px;flex-wrap:wrap}
+.foot a{color:var(--mist);text-decoration:none}
+.foot a:hover{color:var(--frost)}
+/*zt*/
+[hidden]{display:none!important}
+.pill a,.brand{white-space:nowrap}
+@media (max-width: 1180px) and (min-width: 901px){.pill a{padding:9px 12px}}
+@media (max-width: 1020px) and (min-width: 901px){.pill a{padding:9px 9px;font-size:13px}.nav-cta{padding:11px 16px;font-size:14px}}
+:root{--wa:#3DDC97;--wa-t:#7FF0BD;--bub-in:#171A22;--bub-out:#0F3B2C}
+.eyebrow.m{color:var(--wa-t)}
+
+/* hero */
+.wh{position:relative;padding-top:clamp(128px,14vw,176px);padding-bottom:clamp(56px,7vw,96px);overflow:hidden}
+.wh-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 50% at 74% 42%,rgba(61,220,151,.20),rgba(5,6,10,0) 70%),radial-gradient(30% 40% at 96% 90%,rgba(92,200,255,.10),rgba(5,6,10,0) 70%)}
+.wh-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass);box-shadow:var(--hl);font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--wa);box-shadow:0 0 12px var(--wa)}
+.wh h1{font-size:clamp(40px,5vw,68px);line-height:1.02;font-weight:500;letter-spacing:-.045em;margin-top:24px;max-width:15ch}
+.wh h1 span{background:linear-gradient(100deg,#F5F6F8 0%,#7FF0BD 55%,#9BDDFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wh .lede{color:var(--mist);font-size:clamp(17px,1.6vw,19px);max-width:50ch;margin-top:22px}
+.wh .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.proof{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.proof span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass);font-size:14px;color:var(--soft)}
+.proof span i{width:6px;height:6px;border-radius:50%;background:var(--wa)}
+
+.hv-fit{position:relative;width:100%;max-width:560px;aspect-ratio:560/560;justify-self:end}
+.hv{position:absolute;left:0;top:0;width:560px;height:560px;transform-origin:0 0;transform:scale(var(--hs,1))}
+.hcard{position:absolute;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),#0B0D12;border:1px solid rgba(255,255,255,.14);box-shadow:var(--hl),0 40px 80px -30px rgba(0,0,0,.9)}
+.chatc{left:90px;top:40px;width:380px;padding:18px;animation:flt 7s ease-in-out infinite}
+.chatc .top{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.45);color:var(--wa-t);font-weight:600;font-size:14px;flex-shrink:0}
+.chatc .top b{display:block;font-size:15px;font-weight:500}
+.chatc .top small{font-size:12.5px;color:var(--wa-t)}
+.bb{max-width:84%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;margin-top:10px}
+.bb.in{background:var(--bub-in);border:1px solid var(--line);border-top-left-radius:6px}
+.bb.out{margin-left:auto;background:var(--bub-out);border:1px solid rgba(61,220,151,.30);border-top-right-radius:6px}
+.bb[dir="rtl"]{font-family:'Noto Sans Arabic',var(--sans)}
+.bb small{display:block;margin-top:4px;font-size:11px;color:var(--mist);text-align:right}
+.bb .ai{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--wa-t);text-transform:uppercase;margin-bottom:4px}
+.leadc{left:0;top:330px;width:270px;padding:18px;animation:flt 8s ease-in-out infinite -2s}
+.leadc .h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.leadc .h b{font-size:15px;font-weight:500}
+.hot{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;color:var(--amber-t,#FFD27A);background:rgba(245,184,61,.10);border:1px solid rgba(245,184,61,.45)}
+.hot i{width:6px;height:6px;border-radius:50%;background:#F5B83D}
+.kv2{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font-size:13px}
+.kv2 dt{color:var(--mist)}
+.kv2 dd{margin:0;text-align:right;font-weight:500}
+.langc{right:0;top:380px;width:250px;padding:16px;animation:flt 9s ease-in-out infinite -4s}
+.langc .eyebrow{font-size:11px}
+.langs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.langs span{padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);font-size:12.5px;color:var(--soft)}
+.langs span.on{border-color:rgba(61,220,151,.55);color:var(--wa-t);background:rgba(61,220,151,.08)}
+@keyframes flt{50%{transform:translateY(-10px)}}
+
+/* demo */
+.dm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,300px);gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(20px,3vw,40px);border-radius:36px;border:1px solid var(--line);background:rgba(10,11,16,.6);box-shadow:var(--hl);position:relative;overflow:hidden}
+.dm-glow{position:absolute;left:30%;top:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(61,220,151,.16),rgba(5,6,10,0) 64%);pointer-events:none}
+.steps{position:relative;display:flex;flex-direction:column;gap:8px}
+.st{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid transparent;background:none;color:var(--mist);font:inherit;cursor:pointer;position:relative;overflow:hidden}
+.st:hover{background:rgba(255,255,255,.03)}
+.st[aria-current="step"]{border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.06);color:var(--frost)}
+.st .n{font-family:var(--mono);font-size:13px;color:var(--dim);padding-top:2px}
+.st[aria-current="step"] .n{color:var(--wa-t)}
+.st b{display:block;font-weight:500;font-size:16px;color:inherit}
+.st span.d{display:block;font-size:13.5px;color:var(--mist);margin-top:3px;line-height:1.45}
+.st .pb{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--wa);box-shadow:0 0 10px var(--wa)}
+.ctrl{display:flex;gap:10px;align-items:center;margin-top:8px}
+.play{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--line-2);background:var(--glass);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ctrl small{color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+
+.phone{position:relative;width:100%;max-width:380px;aspect-ratio:380/760;margin:0 auto;border-radius:54px;padding:12px;background:linear-gradient(160deg,#2A2E38,#101218 40%,#1B1E26);box-shadow:0 0 0 1px rgba(255,255,255,.14),0 60px 120px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.18)}
+.screen{position:relative;width:100%;height:100%;border-radius:43px;overflow:hidden;background:#07090C;display:flex;flex-direction:column}
+.island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:104px;height:30px;border-radius:20px;background:#000;z-index:3}
+.wbar{display:flex;align-items:center;gap:10px;padding:48px 14px 12px;background:#0E1117;border-bottom:1px solid var(--line)}
+.wbar b{display:block;font-size:14.5px;font-weight:500}
+.wbar small{display:block;font-size:12px;color:var(--wa-t)}
+.wbar .av{width:36px;height:36px;font-size:13px}
+.msgs{flex:1;overflow:hidden;padding:12px 12px 8px;display:flex;flex-direction:column;justify-content:flex-end;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:18px 18px}
+.msgs .bb{margin-top:8px;font-size:13.5px;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+.msgs .sys{align-self:center;margin-top:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11.5px;color:var(--soft);animation:pop .35s ease;text-align:center}
+.msgs .sys.warn{color:#FFD27A;border-color:rgba(245,184,61,.45);background:rgba(245,184,61,.08)}
+.msgs .sys.ok{color:var(--wa-t);border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.08)}
+.bb.agent{background:#10243B;border-color:rgba(92,200,255,.35)}
+.bb.agent .ai{color:var(--cyan-text,#9BDDFF)}
+.typing{display:inline-flex;gap:4px;padding:12px 14px;border-radius:16px;background:var(--bub-out);border:1px solid rgba(61,220,151,.30);margin-left:auto;margin-top:8px;border-top-right-radius:6px}
+.typing.in{margin-left:0;background:var(--bub-in);border-color:var(--line);border-top-right-radius:16px;border-top-left-radius:6px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--mist);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.wcomp{display:flex;align-items:center;gap:8px;padding:10px 12px 22px;background:#0E1117;border-top:1px solid var(--line)}
+.wcomp div{flex:1;height:36px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12.5px;color:var(--dim);display:flex;align-items:center;padding:0 14px}
+.wcomp span{width:36px;height:36px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center}
+.side{display:flex;flex-direction:column;gap:14px}
+.sc{padding:16px 18px;border-radius:20px;border:1px solid var(--line);background:#0B0D12;box-shadow:var(--hl);opacity:.35;transform:translateY(6px);transition:opacity .45s,transform .45s,border-color .45s}
+.sc.on{opacity:1;transform:none;border-color:rgba(61,220,151,.45)}
+.sc .eyebrow{font-size:11px}
+.sc b{display:block;font-size:15px;font-weight:500;margin-top:8px}
+.sc p{font-size:13px;color:var(--mist);margin-top:4px}
+.sc .kv2{font-size:12.5px}
+.sc .kv2 dd{transition:color .3s}
+.sc .kv2 dd.empty{color:var(--dim);font-weight:400}
+
+/* features */
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fc{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:28px;border:1px solid rgba(255,255,255,.10);background:var(--glass);box-shadow:var(--hl)}
+.fc.big{grid-column:span 2}
+.fc .ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.35)}
+.fc h3{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.fc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.fc li{display:flex;gap:10px;color:var(--soft);font-size:15px;line-height:1.5}
+.fc li svg{flex-shrink:0;margin-top:3px}
+.fc li b{color:var(--frost);font-weight:500}
+
+/* languages */
+.lgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.lg{padding:20px;border-radius:22px;border:1px solid var(--line);background:rgba(10,11,16,.6);display:flex;flex-direction:column;gap:10px;min-height:150px}
+.lg .gr{font-size:24px;font-weight:500;letter-spacing:-.01em}
+.lg .gr[dir="rtl"]{font-family:'Noto Sans Arabic',var(--sans);text-align:right}
+.lg b{font-size:15px;font-weight:500;margin-top:auto}
+.lg small{font-size:12.5px;color:var(--mist)}
+
+/* setup */
+.setup{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;position:relative}
+.sp{position:relative;padding:22px;border-radius:24px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--hl)}
+.sp .n{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;border:1px solid rgba(61,220,151,.5);color:var(--wa-t);background:rgba(61,220,151,.06)}
+.sp b{display:block;font-size:17px;font-weight:500;margin-top:16px}
+.sp p{font-size:14px;color:var(--mist);margin-top:6px}
+.sp.live{border-color:rgba(61,220,151,.5);background:linear-gradient(160deg,rgba(61,220,151,.10),rgba(10,11,16,.6) 60%)}
+
+/* dashboard preview */
+.dash{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.dcard{padding:22px;border-radius:26px;border:1px solid var(--line);background:rgba(10,11,16,.72);box-shadow:var(--hl)}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kp div{padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.kp span{display:block;font-size:13px;color:var(--mist)}
+.kp b{display:block;font-size:32px;font-weight:600;letter-spacing:-.03em;margin-top:4px}
+.lt{width:100%;border-collapse:collapse;font-size:14px}
+.lt th{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:400;text-align:left;padding:10px 10px;border-bottom:1px solid var(--line)}
+.lt td{padding:12px 10px;border-bottom:1px solid var(--line)}
+.lt tr:last-child td{border-bottom:none}
+.lt td small{display:block;color:var(--mist);font-size:12px}
+.pl{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;white-space:nowrap}
+.pl i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pl.hotp{color:#FFD27A;background:rgba(245,184,61,.1);border:1px solid rgba(245,184,61,.45)}
+.pl.ai{color:var(--wa-t);background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.4)}
+.pl.hum{color:#9BDDFF;background:rgba(92,200,255,.1);border:1px solid rgba(92,200,255,.4)}
+
+/* pricing */
+.price-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.pc{padding:clamp(26px,4vw,44px);border-radius:32px;border:1px solid rgba(61,220,151,.45);background:linear-gradient(160deg,rgba(61,220,151,.08),rgba(10,11,16,.8) 55%);box-shadow:0 0 0 4px rgba(61,220,151,.05),0 0 60px rgba(61,220,151,.12),var(--hl);display:flex;flex-direction:column;gap:18px}
+.pc .amt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pc .amt b{font-size:clamp(48px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-height:1}
+.pc .amt span{color:var(--mist);font-size:18px}
+.pay{display:flex;gap:8px;flex-wrap:wrap}
+.pay span{padding:7px 12px;border-radius:10px;border:1px solid var(--line-2);font-size:13px;color:var(--soft);font-family:var(--mono);letter-spacing:.06em}
+.incl2{padding:clamp(26px,4vw,44px);border-radius:32px;border:1px solid var(--line);background:var(--glass)}
+.incl2 ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.incl2 li{display:flex;gap:10px;font-size:15px;color:var(--soft)}
+.incl2 li svg{flex-shrink:0;margin-top:3px}
+.pc .pfor{margin:0;font-size:15px;color:var(--mist)}
+.pc .plead{margin:4px 0 0;font-size:15px;font-weight:600}
+.cmp{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px;table-layout:fixed}
+.cmp th,.cmp td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mist);font-weight:500;text-align:center;width:120px}
+.cmp thead th:first-child{text-align:left;width:auto}
+.cmp thead th{position:sticky;top:76px;background:#0b0c11;z-index:2}
+.cmp tbody th{text-align:left;font-weight:400;color:var(--soft)}
+.cmp td{text-align:center;font-weight:600}
+.cmp .cg th{padding-top:26px;font-weight:600;color:var(--wa-t);font-size:16px}
+.cmp .cd th,.cmp .cd td{background:rgba(61,220,151,.07)}
+.cmp .cy svg{display:inline-block}
+.cmp .cn{color:var(--mist);font-weight:400;font-size:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){.cmp{font-size:13px}.cmp th,.cmp td{padding:10px 4px}.cmp thead th{width:68px;letter-spacing:0;font-size:10px}}
+
+@media (prefers-reduced-motion: reduce){.chatc,.leadc,.langc{animation:none}.msgs .bb,.msgs .sys{animation:none}.typing i{animation:none}}
+@media (max-width: 1180px){
+  .dm{grid-template-columns:minmax(0,1fr) minmax(0,380px)}
+  .side{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .setup{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width: 1000px){
+  .wh-grid,.dash,.price-wrap{grid-template-columns:minmax(0,1fr)}
+  .hv-fit{justify-self:center}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 760px){
+  .dm{grid-template-columns:minmax(0,1fr)}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .fgrid,.setup{grid-template-columns:minmax(0,1fr)}
+  .fc.big{grid-column:auto}
+  .lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phone{max-width:320px}
+  .dm > div:first-of-type{order:2}
+  .dm .side{order:3}
+}
+/* ==== WA hero v2 ==== */
+/* ---------- Inbox hero ---------- */
+.ih{position:relative;padding-block:clamp(28px,3.5vw,48px) clamp(56px,8vw,110px)}
+.ih-glow{position:absolute;border-radius:50%;pointer-events:none}
+.ih-glow-a{right:-6%;top:-10%;width:900px;height:900px;max-width:120vw;background:radial-gradient(circle,rgba(61,220,151,.30) 0%,rgba(43,163,122,.10) 38%,rgba(5,6,10,0) 66%)}
+.ih-glow-b{left:-240px;bottom:-320px;width:680px;height:680px;background:radial-gradient(circle,rgba(59,107,255,.20),rgba(5,6,10,0) 62%)}
+.ih-word{position:absolute;left:50%;top:clamp(10px,3vw,40px);transform:translateX(-50%);font-size:clamp(140px,22vw,320px);line-height:1;font-weight:600;letter-spacing:-.06em;white-space:nowrap;background:linear-gradient(180deg,rgba(61,220,151,.36) 0%,rgba(61,220,151,.03) 78%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;user-select:none}
+.ih-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:24px;align-items:start}
+.ih-copy{display:flex;flex-direction:column;gap:24px;max-width:560px;padding-top:clamp(8px,1.5vw,24px)}
+.ih-eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+.ih-eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px rgba(61,220,151,.9)}
+.ih h1{font-size:clamp(40px,5.2vw,68px);line-height:1.02;font-weight:500;letter-spacing:-.045em}
+.ih-lede{font-size:clamp(17px,1.4vw,19px);color:var(--mist);max-width:50ch}
+.ih-facts{display:flex;gap:10px;flex-wrap:wrap}
+.fact{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:var(--hl);font-size:14px;color:var(--soft);white-space:nowrap}
+.fact b{color:var(--frost);font-weight:600}
+.fact .plus{color:var(--dim)}
+.fact.live{border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.08);color:var(--mint-text)}
+.fact.live i{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:obPulse 1.6s ease-out infinite}
+.ih-cta{display:flex;gap:12px;flex-wrap:wrap}
+.providers{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px}
+.providers-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.prov{display:inline-flex;align-items:center;gap:8px;padding:7px 13px 7px 9px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);font-size:13px;color:var(--soft);white-space:nowrap}
+.prov .pi{width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.prov small{color:var(--dim);font-size:12px}
+.prov-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+
+.stack-fit{position:relative;width:100%;max-width:640px;aspect-ratio:1/1;justify-self:end}
+.stack{position:absolute;left:0;top:0;width:640px;height:640px;transform-origin:top left;transform:scale(var(--ks,1))}
+.plane{position:absolute;left:70px;width:320px;height:320px;box-sizing:border-box;transform:rotateX(58deg) rotateZ(-45deg);animation:bob 6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:rotateX(58deg) rotateZ(-45deg) translateZ(0)}50%{transform:rotateX(58deg) rotateZ(-45deg) translateZ(12px)}}
+.p1{top:320px;border:1px solid rgba(255,255,255,.20);background:rgba(5,6,10,.7);border-radius:12px;animation-delay:0s}
+.p1-rows{position:absolute;inset:22px;display:flex;flex-direction:column;gap:9px}
+.p1-rows i{display:block;height:13px;border-radius:4px;background:rgba(255,255,255,.10)}
+.p1-rows i:nth-child(3n){background:rgba(255,255,255,.16);width:78%}
+.p1-rows i:nth-child(4n){width:62%}
+.p2{top:215px;border:1px solid rgba(255,255,255,.18);background:rgba(12,14,20,.92);border-radius:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px;animation-delay:-1.5s}
+.p3{top:110px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation-delay:-3s}
+.p4{top:0;border:1.5px solid rgba(61,220,151,.85);background:rgba(61,220,151,.06);box-shadow:0 0 48px rgba(61,220,151,.38),inset 0 0 60px rgba(61,220,151,.14);border-radius:26px;animation-delay:-4.5s}
+.dec{position:absolute;left:28px;top:28px;display:flex;gap:10px}
+.dec span{width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(189,245,221,.8);box-shadow:0 0 14px rgba(61,220,151,.35)}
+.dec-core{position:absolute;left:110px;top:110px;width:100px;height:100px;border-radius:24px;border:1.5px solid rgba(189,245,221,.9);box-shadow:0 0 30px rgba(61,220,151,.6);display:flex;align-items:center;justify-content:center}
+.beam{position:absolute;left:229px;top:150px;width:2px;height:330px;background:linear-gradient(180deg,rgba(61,220,151,0),rgba(61,220,151,.38),rgba(61,220,151,0));z-index:0}
+.beam i{position:absolute;left:-2px;width:6px;height:6px;border-radius:50%;background:#F5F6F8;box-shadow:0 0 10px #3DDC97;animation:rise 3.2s linear infinite;opacity:0}
+.beam i:nth-child(2){animation-delay:.8s}.beam i:nth-child(3){animation-delay:1.6s}.beam i:nth-child(4){animation-delay:2.4s}
+@keyframes rise{0%{top:100%;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:0%;opacity:0}}
+.ltag{position:absolute;left:470px;display:flex;align-items:flex-start;gap:14px}
+.ltag .tick{width:1px;height:58px;background:rgba(255,255,255,.35)}
+.ltag div{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.ltag b{font-weight:500;color:var(--frost)}
+.ltag span{color:var(--mist)}
+.t4{top:110px}.t4 b{color:var(--mint)}
+.t3{top:225px}.t2{top:330px}.t1{top:440px}
+@media (max-width: 1060px){
+  .ih-grid{grid-template-columns:minmax(0,1fr)}
+  .ih-copy{padding-top:clamp(8px,3vw,24px)}
+  .stack-fit{justify-self:center;max-width:560px}
+}
+@media (prefers-reduced-motion: reduce){.plane,.beam i,.float{animation:none!important}}
+/* WA hero plane contents */
+.p1-rows i.l{width:66%;background:rgba(255,255,255,.12)}
+.p1-rows i.r{width:58%;align-self:flex-end;background:rgba(61,220,151,.42)}
+.p1-rows i.s{width:40%}
+.pkg{position:relative;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);padding:14px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.pkg em{display:block;width:55%;height:8px;border-radius:4px;background:rgba(255,255,255,.38)}
+.pkg b{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.18)}
+.pkg b.s{width:65%}
+.pkg u{position:absolute;right:9px;top:9px;text-decoration:none;font:600 9px var(--mono);letter-spacing:.06em;color:#04140C;background:#7FF0BD;padding:2px 5px;border-radius:5px}
+.p3{justify-content:center}
+.lf{display:grid;grid-template-columns:34% minmax(0,1fr);gap:12px;align-items:center;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.lf span{height:6px;border-radius:4px;background:rgba(255,255,255,.22)}
+.lf i{height:8px;border-radius:4px;background:rgba(255,255,255,.40)}
+.lf.hot{border-color:rgba(245,184,61,.6);background:rgba(245,184,61,.08)}
+.lf.hot i{background:rgba(255,210,122,.8)}
+.prov .pi{font:600 10px var(--mono);color:var(--mint-text)}
+.fact.live i{flex-shrink:0}
+
+/* ===== Zenith dashboard tour · self-contained (scoped to #tour) ===== */
+#tour{--zt-void:#05060A;--zt-frost:#F5F6F8;--zt-mist:#A9AEBA;--zt-dim:#7D8392;--zt-cyan:#5CC8FF;--zt-mint:#3DDC97;--zt-mint-t:#7FF0BD;
+  --zt-line:rgba(255,255,255,.10);--zt-line2:rgba(255,255,255,.16);--zt-glass:rgba(255,255,255,.04);--zt-hl:inset 0 1px 0 rgba(255,255,255,.10);
+  --zt-sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;--zt-mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  position:relative;padding-block:clamp(72px,10vw,128px);color:var(--zt-frost);font-family:var(--zt-sans);scroll-margin-top:80px}
+#tour *{box-sizing:border-box}
+#tour h2,#tour h3,#tour p{margin:0}
+#tour .zt-wrap{max-width:1280px;margin:0 auto;padding-inline:clamp(16px,4vw,48px)}
+#tour .zt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+#tour .zt-eyebrow{font-family:var(--zt-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--zt-cyan)}
+#tour .zt-head h2{font-size:clamp(34px,5vw,56px);line-height:1.04;font-weight:500;letter-spacing:-.04em;max-width:15ch;margin-top:14px;text-wrap:balance}
+#tour .zt-head p{max-width:440px;color:var(--zt-mist);font-size:17px;line-height:1.6}
+#tour .zt-inc{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 14px 7px 10px;border-radius:999px;border:1px solid rgba(61,220,151,.35);background:rgba(61,220,151,.07);color:var(--zt-mint-t);font-size:13px}
+#tour .zt-inc i{width:7px;height:7px;border-radius:50%;background:var(--zt-mint);box-shadow:0 0 10px var(--zt-mint)}
+#tour .zt-play{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--zt-line2);background:var(--zt-glass);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:2px}
+#tour .zt-chips{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#tour .zt-chip{display:flex;flex-direction:column;gap:12px;padding:14px 4px 4px;border:none;background:transparent;text-align:left;color:var(--zt-dim);font-family:var(--zt-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;min-height:44px}
+#tour .zt-chip[aria-current="step"]{color:var(--zt-frost)}
+#tour .zt-chip .bar{position:relative;display:block;width:100%;height:2px;border-radius:2px;background:rgba(255,255,255,.10);overflow:hidden}
+#tour .zt-chip .bar i{position:absolute;left:0;top:0;height:100%;width:0;background:rgba(255,255,255,.35)}
+#tour .zt-chip[aria-current="step"] .bar i{background:var(--zt-cyan);box-shadow:0 0 10px var(--zt-cyan)}
+#tour .zt-play:focus-visible,#tour .zt-chip:focus-visible{outline:2px solid var(--zt-cyan);outline-offset:3px}
+#tour .zt-shell{position:relative;isolation:isolate;overflow:hidden;border-radius:36px;border:1px solid var(--zt-line);padding:clamp(12px,3.4vw,48px) clamp(10px,5.4vw,80px) clamp(12px,2.6vw,32px)}
+#tour .zt-bg{position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(52% 62% at 8% 12%,rgba(139,92,246,.78),rgba(139,92,246,0) 70%),
+  radial-gradient(50% 60% at 94% 8%,rgba(59,107,255,.82),rgba(59,107,255,0) 70%),
+  radial-gradient(55% 55% at 78% 100%,rgba(92,200,255,.55),rgba(92,200,255,0) 70%),
+  radial-gradient(42% 48% at 14% 96%,rgba(224,82,240,.40),rgba(224,82,240,0) 70%),
+  linear-gradient(160deg,#17113A 0%,#0B1030 48%,#07162C 100%)}
+#tour .zt-bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 70% at 50% 45%,#000,transparent 85%);mask-image:radial-gradient(70% 70% at 50% 45%,#000,transparent 85%)}
+#tour .zt-bg::after{content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#tour .zt-fit{position:relative;width:100%}
+#tour .zt-mac{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:16px;overflow:hidden;background:#05060A;border:1px solid rgba(255,255,255,.18);box-shadow:0 60px 140px -30px rgba(3,4,12,.9),0 24px 60px -20px rgba(20,16,60,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+#tour .zt-bar{position:relative;height:44px;display:flex;align-items:center;padding:0 18px;background:linear-gradient(180deg,#1B1E28,#12141B);border-bottom:1px solid rgba(255,255,255,.08)}
+#tour .zt-dots{display:flex;gap:9px}
+#tour .zt-dots i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.35)}
+#tour .zt-dots i:nth-child(1){background:#FF5F57}#tour .zt-dots i:nth-child(2){background:#FEBC2E}#tour .zt-dots i:nth-child(3){background:#28C840}
+#tour .zt-url{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;height:28px;padding:0 16px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);color:var(--zt-mist);font-size:13px;white-space:nowrap}
+#tour .zt-url svg{opacity:.7}
+#tour .zt-view{position:relative;background:#05060A}
+#tour .zt-view iframe{display:block;width:100%;height:100%;border:0;background:#05060A}
+#tour .zt-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--zt-dim);font-family:var(--zt-mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+#tour .zt-foot{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);align-items:center;margin-top:clamp(14px,2.4vw,30px);padding:18px 22px;border-radius:24px;background:rgba(5,6,10,.55);border:1px solid rgba(255,255,255,.10);box-shadow:var(--zt-hl);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#tour .zt-cap{min-height:96px;display:flex;flex-direction:column;justify-content:center}
+#tour .zt-cap .n{font-family:var(--zt-mono);font-size:12px;letter-spacing:.14em;color:var(--zt-cyan);text-transform:uppercase}
+#tour .zt-cap h3{font-size:clamp(20px,2vw,24px);font-weight:500;letter-spacing:-.02em;line-height:1.15;margin:8px 0 6px}
+#tour .zt-cap p{color:var(--zt-mist);font-size:14.5px;line-height:1.5;max-width:52ch}
+#tour .zt-ctrl{display:flex;align-items:flex-start;gap:10px}
+#tour .zt-chips{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width: 900px){#tour .zt-foot{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}#tour .zt-cap{min-height:0}}
+@media (max-width: 700px){#tour .zt-chips{grid-template-columns:repeat(3,minmax(0,1fr))}#tour .zt-shell{border-radius:24px}#tour .zt-mac{border-radius:10px}}
+
+#tour .zt-eyebrow,#tour .zt-cap .n{color:var(--zt-mint)}
+#tour .zt-chip[aria-current="step"] .bar i{background:var(--zt-mint);box-shadow:0 0 10px var(--zt-mint)}
+#tour .zt-bg{background:radial-gradient(60% 70% at 18% 20%,rgba(61,220,151,.55),rgba(61,220,151,0) 70%),radial-gradient(55% 65% at 85% 30%,rgba(59,107,255,.55),rgba(59,107,255,0) 70%),radial-gradient(60% 60% at 60% 100%,rgba(43,163,122,.45),rgba(43,163,122,0) 70%),linear-gradient(135deg,#06231A,#0A1433 60%,#05060A)}
+
+
+</style>
+<style>
+.msgs .bb{white-space:pre-line}
+/* Zeen: nine languages, six setup steps, two plans and an eight-part tour of real screenshots. */
+.lgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lgrid .lg{min-height:118px}
+.setup{grid-template-columns:repeat(6,minmax(0,1fr))}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.bill{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto 18px;padding:4px;border:1px solid var(--line-2);border-radius:999px;background:var(--glass)}
+.bill label{position:relative;cursor:pointer}
+.bill input{position:absolute;opacity:0}
+.bill span{display:block;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mist);text-align:center}
+.bill input:checked+span{background:rgba(61,220,151,.14);color:var(--wa-t)}
+.bill input:focus-visible+span{outline:2px solid var(--wa-t);outline-offset:2px}
+#pricing:not(:has(#bill-y:checked)) .by,#pricing:has(#bill-y:checked) .bm{display:none!important}
+.plans .pc{display:flex;flex-direction:column;gap:12px}
+.plans .pc:not(.alt){border-color:var(--line-2);box-shadow:none;background:var(--glass)}
+.rec{font-style:normal;margin-left:8px;padding:3px 9px;border-radius:999px;background:var(--wa-t);color:#05060A;font-size:11px}
+.plans .pc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
+.plans .pc li{display:flex;gap:10px;font-size:15px;color:var(--soft)}
+.plans .pc li svg{flex-shrink:0;margin-top:3px}
+.trial-tag{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid rgba(61,220,151,.45);color:var(--wa-t);background:rgba(61,220,151,.08)}
+.trial{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(22px,3.5vw,40px);margin-bottom:16px;border-radius:32px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--hl)}
+.trial h3{margin:10px 0 0;font-size:clamp(24px,3vw,32px);font-weight:500;letter-spacing:-.03em;line-height:1.1}
+.trial ol{list-style:none;margin:24px 0 0;padding:0}
+.trial li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;position:relative;padding-bottom:22px}
+.trial li:last-child{padding-bottom:0}
+.trial li:not(:last-child)::before{content:"";position:absolute;left:17px;top:38px;bottom:2px;width:2px;background:linear-gradient(var(--mint),rgba(61,220,151,.15))}
+.trial .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:13px;border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.08);color:var(--mint-text)}
+.trial li b{display:block;font-size:16px;font-weight:600;color:var(--frost)}
+.trial li .d{display:block;font-size:14.5px;color:var(--mist);margin-top:2px}
+.trial figure{margin:0}
+.trial .shot{border-radius:20px;overflow:hidden;border:1px solid var(--line-2);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.trial .shot img{display:block;width:100%;height:auto}
+.trial figcaption{margin-top:12px;font-size:13px;color:var(--dim)}
+@media (max-width:900px){.trial{grid-template-columns:minmax(0,1fr)}}
+#tour .zt-chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 12px}
+#tour .zt-chip{padding-top:6px;gap:8px;letter-spacing:.08em;white-space:nowrap}
+#tour .zt-view img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;transition:opacity .45s ease}
+#tour .zt-view img.on{opacity:1}
+#tour .zt-hot{position:absolute;border:0;padding:0;background:transparent;border-radius:14px;cursor:pointer}
+#tour .zt-hot:hover{background:rgba(255,255,255,.06)}
+#tour .zt-hot:focus-visible{outline:2px solid var(--zt-cyan);outline-offset:2px}
+#tour .zt-note{margin-top:12px;font-size:12.5px;color:var(--zt-dim);text-align:center}
+.plans .pc .amt b{font-size:clamp(40px,4.2vw,64px)}
+.zb{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;padding:24px;border:1px solid var(--line-2);border-radius:24px;background:#0b0d14;color:var(--frost)}
+.zb::backdrop{background:rgba(0,0,0,.7)}
+.zb h3{margin:0 0 6px;font-size:24px;font-weight:500}
+.zb p{margin:0 0 14px;font-size:14px;color:var(--mist)}
+.zb label{display:block;margin-bottom:12px;font-size:13px;color:var(--soft)}
+.zb input,.zb select{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:11px 12px;font:inherit;font-size:16px;color:var(--frost);background:#141722;border:1px solid var(--line-2);border-radius:10px}
+.zb input:focus-visible,.zb select:focus-visible{outline:2px solid var(--wa-t);outline-offset:1px}
+.zb .hp{position:absolute;left:-9999px}
+.zb .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+/* Country menu: filled in by scripts/build-zeen-country-pages.mjs, like the pages it links to. */
+.cc{position:relative;flex-shrink:0}
+.cc summary{display:flex;align-items:center;gap:7px;min-height:44px;box-sizing:border-box;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass);color:var(--frost);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;list-style:none}
+.cc summary::-webkit-details-marker{display:none}
+.cc summary:focus-visible,.ccp a:focus-visible{outline:2px solid var(--wa-t);outline-offset:2px}
+.cc[open] .chev{transform:rotate(180deg)}
+.ccp{position:absolute;inset-inline-end:0;top:calc(100% + 10px);z-index:60;width:264px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 110px);overflow:auto;box-sizing:border-box;padding:8px;border-radius:20px;border:1px solid var(--line-2);background:#0b0d14;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.ccp a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;box-sizing:border-box;padding:8px 12px;border-radius:12px;color:var(--soft);font-size:15px;text-decoration:none}
+.ccp a:hover,.ccp a[aria-current]{background:rgba(255,255,255,.07);color:var(--frost)}
+.ccp a small{font-size:12.5px;color:var(--mist)}
+.ccp a[aria-current] small{color:var(--wa-t)}
+.ccp .sep{display:block;margin:8px 12px 2px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mist)}
+.foot-legal{margin-top:18px;font-size:12.5px;color:var(--dim)}
+@media (max-width: 1180px){.lgrid,.setup{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width: 1000px){.plans{grid-template-columns:minmax(0,1fr)}}
+@media (max-width: 600px){#tour .zt-chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width: 760px){.setup{grid-template-columns:minmax(0,1fr)}.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion: reduce){#tour .zt-view img{transition:none}}
+</style>
+<style>#tour .zt-chip{white-space:normal;letter-spacing:0;overflow-wrap:anywhere}.fact{white-space:normal}@media (max-width:1240px){.nav .pill,.nav .nav-cta{display:none}.menu-btn{display:inline-flex}.mobile-menu{display:flex;flex-direction:column;gap:4px;padding:12px;margin-top:12px;border-radius:22px;background:rgba(12,14,20,.96);border:1px solid var(--line-2)}.mobile-menu a{padding:12px 14px;border-radius:14px;color:var(--frost);text-decoration:none;font-size:16px}.cc{margin-inline-start:auto}}</style>
+<style>.plans .pc .amt b{font-size:clamp(32px,2.9vw,40px)}</style>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <div class="nav-row">
+      <a class="brand" href="#top" aria-label="Zenith Studio, tillbaka till toppen">
+        <img class="zicon" src="/brand/zenith-mark.png" alt="" width="36" height="36">
+        <span class="zword">Zenith Studio</span>
+      </a>
+      <nav class="pill" aria-label="Avsnitt"><a href="#demo" data-nav="demo">Demo</a><a href="#tour" data-nav="tour">Panel</a><a href="#features" data-nav="features">Funktioner</a><a href="#languages" data-nav="languages">Språk</a><a href="#setup" data-nav="setup">Kom i gång</a><a href="#pricing" data-nav="pricing">Priser</a><a href="#faq" data-nav="faq">Vanliga frågor</a></nav>
+      <!--countries:menu--><details class="cc" id="cc"><summary aria-label="Land: Sverige"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"></path></svg>SE<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><nav class="ccp" aria-label="Land"><a href="/demo/uk/zeen-travel-advisor">Storbritannien<small>GBP</small></a><a href="/demo/uk/zeen-travel-advisor/us">USA<small>USD</small></a><a href="/demo/uk/zeen-travel-advisor/ca">Kanada<small>CAD</small></a><span class="sep">Europa</span><a href="/demo/uk/zeen-travel-advisor/es">Spanien<small>EUR</small></a><a href="/demo/uk/zeen-travel-advisor/fr">Frankrike<small>EUR</small></a><a href="/demo/uk/zeen-travel-advisor/it">Italien<small>EUR</small></a><a href="/demo/uk/zeen-travel-advisor/de">Tyskland<small>EUR</small></a><a href="/demo/uk/zeen-travel-advisor/se" aria-current="page">Sverige<small>SEK</small></a><span class="sep" style="padding:0" aria-hidden="true"></span><a href="/demo/uk/zeen-travel-advisor/ae">Förenade Arabemiraten<small>English</small></a><a href="/demo/uk/zeen-travel-advisor/ae-ar">Förenade Arabemiraten<small>العربية</small></a><a href="/demo/uk/zeen-travel-advisor/sa">Saudiarabien<small>English</small></a><a href="/demo/uk/zeen-travel-advisor/sa-ar">Saudiarabien<small>العربية</small></a></nav></details><!--/countries:menu-->
+      <a class="btn btn-primary btn-sm nav-cta js-start" href="#pricing">Börja nu</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Öppna menyn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg>
+      </button>
+    </div>
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Avsnitt" hidden><a href="#demo" data-nav="demo">Demo</a><a href="#tour" data-nav="tour">Panel</a><a href="#features" data-nav="features">Funktioner</a><a href="#languages" data-nav="languages">Språk</a><a href="#setup" data-nav="setup">Kom i gång</a><a href="#pricing" data-nav="pricing">Priser</a><a href="#faq" data-nav="faq">Vanliga frågor</a><a href="#pricing" class="js-start" data-nav="pricing">Börja nu</a></nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="ih" aria-labelledby="hero-title">
+  <div class="ih-glow ih-glow-a"></div>
+  <div class="ih-glow ih-glow-b"></div>
+  <div class="ih-word" aria-hidden="true">Resor</div>
+  <div class="wrap ih-grid">
+    <div class="ih-copy">
+      <span class="ih-eyebrow"><i></i>För svenska resebyråer · WhatsApp</span>
+      <h1 id="hero-title">Möt Zeen, din AI-reserådgivare på WhatsApp.</h1>
+      <p class="ih-lede">Zeen svarar på din resebyrås WhatsApp utifrån dina egna resor och priser, räknar ut gruppriser, kvalificerar varje förfrågan och kopplar in ditt team när det behövs en människa. Kan den inte räkna på eller svara på något lämnar den över chatten.</p>
+      <div class="ih-facts">
+        <span class="fact">Från <b>549 kr</b>/månad</span>
+        <span class="fact live"><i></i>3 dagar gratis</span>
+        <span class="fact">Du kommer i gång själv, utan samtal</span>
+        <span class="fact">Svarar dygnet runt</span>
+        <span class="fact live"><i></i>Företag verifierat av Meta · godkänd Tech Provider</span>
+      </div>
+      <div class="ih-cta">
+        <a class="btn btn-primary js-start" href="#pricing">Börja nu <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#05060A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+        <a class="btn btn-glass" href="#demo">Se demon</a>
+      </div>
+      <div class="providers" aria-label="Svarar på">
+        <span class="providers-label">Svarar på</span><span class="prov"><span class="pi">EN</span>English</span><span class="prov"><span class="pi">FR</span>Français</span><span class="prov"><span class="pi">ES</span>Español</span><span class="prov"><span class="pi">AR</span>العربية</span><span class="prov"><span class="pi">DE</span>Deutsch</span><span class="prov"><span class="pi">IT</span>Italiano</span><span class="prov"><span class="pi">PT</span>Português</span><span class="prov"><span class="pi">TR</span>Türkçe</span><span class="prov"><span class="pi">SV</span>Svenska</span><span class="prov"><span class="pi">UR</span>اردو</span>
+      </div>
+    </div>
+
+    <div class="stack-fit" id="stackFit" aria-hidden="true">
+      <div class="stack" id="stack">
+        <div class="beam"><i></i><i></i><i></i><i></i></div>
+        <div class="plane p1"><div class="p1-rows"><i class="l"></i><i class="r"></i><i class="l s"></i><i class="l"></i><i class="r s"></i><i class="l"></i><i class="r"></i><i class="l s"></i><i class="r"></i><i class="l"></i></div></div>
+        <div class="plane p2"><div class="pkg"><em></em><b></b><b class="s"></b><u>kr</u></div><div class="pkg"><em></em><b></b><b class="s"></b><u>kr</u></div><div class="pkg"><em></em><b></b><b class="s"></b><u>kr</u></div><div class="pkg"><em></em><b></b><b class="s"></b><u>kr</u></div></div>
+        <div class="plane p3"><div class="lf"><span></span><i></i></div><div class="lf"><span></span><i></i></div><div class="lf"><span></span><i></i></div><div class="lf"><span></span><i></i></div><div class="lf hot"><span></span><i></i></div></div>
+        <div class="plane p4"><div class="dec"><span></span><span></span><span></span></div><div class="dec-core"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#BDF5DD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 00-4 0v5M14 10V4a2 2 0 00-4 0v6M10 10.5V6a2 2 0 00-4 0v8c0 4.4 3.6 8 8 8h1a7 7 0 007-7v-3a2 2 0 00-4 0"></path></svg></div></div>
+        <div class="ltag t4"><span class="tick"></span><div><b>04 · Ditt team</b><span>Tar över vid behov</span></div></div>
+        <div class="ltag t3"><span class="tick"></span><div><b>03 · Förfrågan fångad</b><span>Kvalificerad och sparad</span></div></div>
+        <div class="ltag t2"><span class="tick"></span><div><b>02 · Dina resor</b><span>Svarar med dina priser</span></div></div>
+        <div class="ltag t1"><span class="tick"></span><div><b>01 · WhatsApp</b><span>Varje meddelande, alla tider</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="demo" aria-labelledby="demo-title" style="padding-top:clamp(32px,4vw,56px)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">Demo</span><h2 id="demo-title">Allt som Zeen gör i en chatt.</h2></div>
+      <p>Nio ögonblick från en resebyrås WhatsApp. Välj ett, eller låt det spela. En exempelbyrå med exempelresor och exempelpriser.</p>
+    </div>
+    <div class="dm">
+      <div class="dm-glow" aria-hidden="true"></div>
+      <div>
+        <div class="steps" id="steps" role="group" aria-label="Demons steg"><button class="st" type="button" data-s="0"><span class="n">01</span><span><b>Svarar utifrån dina resor</b><span class="d">Hotell, måltider, vad som ingår, villkor.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="1"><span class="n">02</span><span><b>Räknar ut priset</b><span class="d">Vuxna, barnens åldrar, säsong, tillval, handpenning och restbelopp.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="2"><span class="n">03</span><span><b>Erbjuder ditt gruppaket</b><span class="d">Ett paket med pris för just den gruppen kommer först.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="3"><span class="n">04</span><span><b>Frågar efter det som saknas</b><span class="d">Inget totalpris förrän alla uppgifter finns.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="4"><span class="n">05</span><span><b>Svarar på kundens språk</b><span class="d">Tio språk, avlästa från varje meddelande.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="5"><span class="n">06</span><span><b>Fångar bokningsförfrågan</b><span class="d">Sparas i din pipeline, och ditt team får veta.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="6"><span class="n">07</span><span><b>Lämnar över det den inte kan svara på</b><span class="d">Frågan sparas så att du bara behöver svara en gång.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="7"><span class="n">08</span><span><b>Håller dokument utanför</b><span class="d">Pass- och kortnummer tas aldrig emot.</span></span><span class="pb"></span></button><button class="st" type="button" data-s="8"><span class="n">09</span><span><b>Ditt team tar över</b><span class="d">Klagomål går till en människa, och Zeen slutar svara.</span></span><span class="pb"></span></button></div>
+        <div class="ctrl"><button class="play" id="playBtn" type="button" aria-label="Pausa demon"></button><small>Exempeldata</small></div>
+      </div>
+      <div class="phone" aria-label="Förhandsvisning av en WhatsApp-konversation">
+        <div class="screen">
+          <span class="island" aria-hidden="true"></span>
+          <div class="wbar"><span class="av">EC</span><div><b>Emma Clarke</b><small id="wstat">online</small></div></div>
+          <div class="msgs" id="msgs" aria-live="polite"></div>
+          <div class="wcomp" aria-hidden="true"><div>Meddelande</div><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#04140C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"></path></svg></span></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="sc" id="sc0"><span class="eyebrow m">Kunskapsbas</span><b id="kbT">Väntar på en fråga</b><p id="kbD">Svaren kommer från resorna, paketen och de vanliga frågorna du lägger in.</p></div>
+        <div class="sc" id="sc1"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow m">Förfrågan fångad</span><span class="hot" id="hotTag" hidden><i></i>Het</span></div>
+          <dl class="kv2" id="leadKV"><dt>Resenärer</dt><dd class="empty">–</dd><dt>Avreseort</dt><dd class="empty">–</dd><dt>Datum</dt><dd class="empty">–</dd><dt>Resa</dt><dd class="empty">–</dd><dt>Budget</dt><dd class="empty">–</dd></dl></div>
+        <div class="sc" id="sc2"><span class="eyebrow m" id="alT">Ditt team</span><b id="alH">Inget att göra</b><p id="alD">Ditt team får ett mejl när en chatt behöver en människa.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tour" aria-labelledby="tour-title">
+  <div class="zt-wrap">
+    <div class="zt-head">
+      <div><span class="zt-eyebrow">Din panel</span><h2 id="tour-title">Din panel, på en guidad tur.</h2></div>
+      <div><p>Det här är panelen som ditt team använder. Ta turen, eller klicka i menyn och se dig omkring. Skärmarna visar en exempelbyrå med exempeldata.</p><span class="zt-inc"><i></i>Ingår i ditt abonnemang</span></div>
+    </div>
+    <div class="zt-shell">
+      <div class="zt-bg" aria-hidden="true"></div>
+      <div class="zt-fit" id="ztFit"><div class="zt-mac" id="ztMac"><div class="zt-bar"><div class="zt-dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="zt-url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg>Zeen · Panel</div></div><div class="zt-view" id="ztView"><img class="on" src="/demos/uk/zeen/overview.webp" width="2160" height="1350" loading="lazy" alt="Zeens panel, Översikt: börja dagen med det som behöver dig"><img src="/demos/uk/zeen/inbox.webp" width="2160" height="1350" loading="lazy" alt="Zeens panel, Inkorg: varje chatt, med resan sammanfattad"><img src="/demos/uk/zeen/leads.webp" width="2160" height="1350" loading="lazy" alt="Zeens panel, Leads: från första meddelandet till bokning"><img src="/demos/uk/zeen/knowledge.webp" width="2160" height="1350" loading="lazy" alt="Zeens panel, Kunskapsbas: vad Zeen får säga"><img src="/demos/uk/zeen/unanswered.webp" width="2160" height="1350" loading="lazy" alt="Zeens panel, Obesvarade: lär Zeen en gång"><img src="/demos/uk/zeen/simulator.webp" width="2160" height="1350" loading="lazy" alt="Zeens panel, Simulator: prova innan kunderna gör det"><img src="/demos/uk/zeen/analytics.webp" width="2160" height="1350" loading="lazy" alt="Zeens panel, Analys: se vad Zeen ger"><img src="/demos/uk/zeen/settings.webp" width="2160" height="1350" loading="lazy" alt="Zeens panel, Inställningar: dina regler, ditt team"><button type="button" class="zt-hot" data-go="0" data-view="overview" aria-label="Visa Översikt" style="left:1.111%;top:17.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="1" data-view="inbox" aria-label="Visa Inkorg" style="left:1.111%;top:22.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="2" data-view="leads" aria-label="Visa Leads" style="left:1.111%;top:27.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="3" data-view="knowledge" aria-label="Visa Kunskapsbas" style="left:1.111%;top:32.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="5" data-view="simulator" aria-label="Visa Simulator" style="left:1.111%;top:37.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="6" data-view="analytics" aria-label="Visa Analys" style="left:1.111%;top:42.556%;width:15.486%;height:4.667%"></button><button type="button" class="zt-hot" data-go="7" data-view="settings" aria-label="Visa Inställningar" style="left:1.111%;top:47.556%;width:15.486%;height:4.667%"></button></div></div></div>
+      <div class="zt-foot">
+        <div class="zt-cap" id="ztCap" aria-live="polite"></div>
+        <div class="zt-ctrl"><button class="zt-play" id="ztPlay" type="button" aria-label="Pausa turen"></button><div class="zt-chips" id="ztChips" role="group" aria-label="Turens kapitel"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<section class="section" id="features" aria-labelledby="feat-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">Vad den gör</span><h2 id="feat-title">Byggd för hur resebyråer säljer.</h2></div>
+      <p>En rådgivare som svarar, räknar, kvalificerar och lämnar över, med en panel för ditt team.</p>
+    </div>
+    <div class="fgrid"><div class="fc big"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 01-11.5 7.2L4 21l1.8-5.5A8 8 0 1121 12z"></path></svg></span><h3>Din reserådgivare</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Svarar utifrån din kunskapsbas:</b> resor, hotell, måltider, avresor, vad som ingår, vanliga frågor och villkor.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Svarar på tio språk,</b> efter språket i varje meddelande.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Svarar dygnet runt,</b> med tonen och avslutningen du väljer.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Gissar inte.</b> Finns svaret inte där går chatten till ditt team.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path></svg></span><h3>Offerter</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Totalpriser uträknade av kod</b> från dina säsonger, barn- och spädbarnspriser, tillägg och tillval.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Gruppaket först,</b> med resans eget pris när det är billigare.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Föreslår resor inom en budget,</b> upp till fem av dina egna som passar, utifrån dina säsonger, platser kvar och skollov.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Frågar efter uppgifter som saknas,</b> till exempel ett barns ålder eller resedatumet.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 11l2 2 4-4"></path></svg></span><h3>Förfrågningar och försäljning</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Fångar</b> resmål, datum, resenärer, budget och avreseort.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Pipelinetavla</b> från Ny till Bokad, med värden och uppföljningar.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Offertverktyg och din egen betallänk</b> för ditt team, direkt i chatten.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 00-4 0v5M14 10V4a2 2 0 00-4 0v6M10 10.5V6a2 2 0 00-4 0v8c0 4.4 3.6 8 8 8h1a7 7 0 007-7v-3a2 2 0 00-4 0"></path></svg></span><h3>Överlämning till en människa</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Lämnar över</b> när någon ber om en person, klagar eller när Zeen inte kan svara.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Dina regler:</b> resans värde eller gruppstorlek över dina gränser.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Ta över</b> från panelen eller din WhatsApp Business-app. Zeen pausar.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Aviseringar via e-post,</b> till hela teamet eller i turordning.</span></li></ul></div><div class="fc"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4"></path></svg></span><h3>Vardagen</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Kontorstider</b> och ett meddelande vid överlämning utanför kontorstid.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Datum för tillfällen</b> som du anger, till exempel skollov.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Obesvarade frågor och analys</b> visar vad som kan bli bättre.</span></li></ul></div><div class="fc big"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg></span><h3>Kom i gång själv</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Anslut ditt eget WhatsApp-nummer</b> via Metas inloggning.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Lägg till resor och paket</b> i formulär steg för steg, eller importera ett kalkylark i CSV.</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span><b>Testa i simulatorn,</b> och gå sedan live.</span></li></ul></div><div class="fc" style="border-color:rgba(245,184,61,.35)"><span class="ic" style="background:rgba(245,184,61,.08);border-color:rgba(245,184,61,.4)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><h3>Vad den är byggd för att aldrig göra</h3><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Hitta på ett pris, ett datum eller en plats</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Säga att en bokning är bekräftad. Det kan bara ditt team</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Be om eller ta emot pass- eller kortnummer</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Ge visum- eller juridiska råd utöver det du har skrivit</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Prata om sådant som inte rör ditt företag</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>Fortsätta skriva när ditt team har klivit in</span></li></ul></div></div>
+  </div>
+</section>
+
+<section class="section" id="languages" aria-labelledby="lang-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">Språk</span><h2 id="lang-title">Svarar på kundens språk.</h2></div>
+      <p>Zeen svarar på språket som kunden skriver på, avläst från varje meddelande. Du väljer vilka av de tio som ska vara på.</p>
+    </div>
+    <div class="lgrid"><div class="lg"><span class="gr" dir="ltr" lang="en">Welcome</span><b>Engelska</b></div><div class="lg"><span class="gr" dir="ltr" lang="fr">Bienvenue</span><b>Franska</b></div><div class="lg"><span class="gr" dir="ltr" lang="es">Bienvenido</span><b>Spanska</b></div><div class="lg"><span class="gr" dir="rtl" lang="ar">أهلاً وسهلاً</span><b>Arabiska</b></div><div class="lg"><span class="gr" dir="ltr" lang="de">Willkommen</span><b>Tyska</b></div><div class="lg"><span class="gr" dir="ltr" lang="it">Benvenuti</span><b>Italienska</b></div><div class="lg"><span class="gr" dir="ltr" lang="pt">Bem-vindo</span><b>Portugisiska</b></div><div class="lg"><span class="gr" dir="ltr" lang="tr">Hoş geldiniz</span><b>Turkiska</b></div><div class="lg"><span class="gr" dir="ltr" lang="sv">Välkommen</span><b>Svenska</b></div><div class="lg"><span class="gr" dir="rtl" lang="ur">خوش آمدید</span><b>Urdu</b></div></div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<section class="section" id="setup" aria-labelledby="setup-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">Kom i gång på egen hand</span><h2 id="setup-title">Live utan ett enda samtal.</h2></div>
+      <p>Starta din provperiod, anslut ditt WhatsApp-nummer, lägg till dina resor, testa Zeen och gå live.</p>
+    </div>
+    <div class="setup"><div class="sp"><span class="n">01</span><b>Starta din provperiod</b><p>Välj ett abonnemang. Ditt konto skapas och vi mejlar din inloggningslänk.</p></div><div class="sp"><span class="n">02</span><b>Anslut WhatsApp</b><p>Koppla ditt nummer via Metas egen inloggning.</p></div><div class="sp"><span class="n">03</span><b>Lägg till dina resor</b><p>Använd formulären eller vår CSV-mall. Med Agency Pro kan du ladda upp ditt eget kalkylark.</p></div><div class="sp"><span class="n">04</span><b>Ange dina regler</b><p>Ton, språk, tider och när chattar ska lämnas över.</p></div><div class="sp"><span class="n">05</span><b>Testa den</b><p>Chatta med Zeen i simulatorn.</p></div><div class="sp live"><span class="n">06</span><b>Gå live</b><p>Kunderna får svar, dag som natt.</p></div></div>
+  </div>
+</section>
+
+
+<div class="wrap"><div class="divider"></div></div>
+
+<section class="section" id="pricing" aria-labelledby="price-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow m">Priser</span><h2 id="price-title">Prova Starter eller Agency Pro gratis i 3 dagar.</h2></div>
+      <p>Priser i svenska kronor. Du anger ditt kort i kassan, och den första betalningen dras när de 3 dagarna är slut. Avsluta när du vill. Zeen Business ställs in på förfrågan.</p>
+    </div>
+    <div class="trial" id="trial"><div><span class="eyebrow m">Så fungerar provperioden</span><h3>3 dagar, 20 gratis AI-svar, sedan bestämmer du.</h3><ol><li><span class="n">1</span><div><b>Starta din provperiod</b><span class="d">Ange ditt kort i kassan. Inget dras förrän de 3 dagarna är slut. Anslut ditt WhatsApp-nummer och lägg till dina resor.</span></div></li><li><span class="n">2</span><div><b>Testa Zeen på riktiga frågor</b><span class="d">Du får upp till 20 gratis AI-svar. Panelen räknar varje svar, så du ser alltid hur många som är kvar.</span></div></li><li><span class="n">3</span><div><b>Behåll eller avsluta</b><span class="d">När de 3 dagarna är slut dras den första betalningen. Avslutar du innan dess betalar du ingenting.</span></div></li></ol></div><figure><div class="shot"><img src="/demos/uk/zeen/trial-counter.webp" width="2160" height="1350" loading="lazy" alt="Zeens panel under en gratis provperiod: 12 av 20 svar använda, visas i sidomenyn och i Inställningar, med märket Free trial under fakturering"></div><figcaption>Den riktiga panelen, med demodata. Räknaren i sidomenyn och i Inställningar visar använda svar av dina 20. Zeen pausar vid 20, sparar nya meddelanden och mejlar dig.</figcaption></figure></div>
+    <fieldset class="bill"><legend class="sr">Så betalar du</legend><label><input type="radio" name="bill" id="bill-m" checked><span>Per månad</span></label><label><input type="radio" name="bill" id="bill-y"><span>Per år, spara 17 %</span></label></fieldset>
+    <div class="plans"><div class="pc"><span class="eyebrow m">Starter</span><div class="amt bm"><b>549 kr</b><span>/ månad</span></div><div class="amt by"><b>5 490 kr</b><span>/ år</span></div><p class="pfor by">2 månader gratis: 1 098 kr mindre än att betala per månad. Dina svar förnyas ändå varje månad.</p><span class="trial-tag">3 dagar gratis · 20 AI-svar</span><p class="pfor">För egna reserådgivare eller mindre resebyråer där en person sköter förfrågningarna.</p><p class="plead">Allt du behöver för att automatisera prisuppgifter:</p><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Upp till 1 000 AI-svar per månad på ditt eget WhatsApp Business-nummer</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>1 användare med full tillgång till panelen</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Upp till 15 publicerade resor och gruppaket i din kunskapsbas</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Rådgivare dygnet runt på 10 språk, med din ton och resebyråns vanliga frågor</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Familje- och gruppriser uträknade av kod (AI:n gör ingen matematik)</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Inbyggt CRM för resor, delad inkorg och offertverktyg med din egen betallänk</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Smarta regler för överlämning, analys och en privat simulator för tester</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Enkel uppladdning av kalkylark med vår färdiga CSV-mall</span></li></ul><a class="btn btn-glass bm" data-plan="Starter" href="https://whop.com/checkout/ch_4zodYkfiRwudYy6/" target="_blank" rel="noopener" style="align-self:flex-start">Starta 3 dagars gratis provperiod <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></a><a class="btn btn-glass by" data-plan="Starter yearly" href="https://whop.com/checkout/ch_TZF6QjZ3GhbmY1w/" target="_blank" rel="noopener" style="align-self:flex-start">Starta 3 dagars gratis provperiod <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></a></div><div class="pc alt"><span class="eyebrow m">Agency Pro <em class="rec">Rekommenderas</em></span><div class="amt bm"><b>1 090 kr</b><span>/ månad</span></div><div class="amt by"><b>10 900 kr</b><span>/ år</span></div><p class="pfor by">2 månader gratis: 2 180 kr mindre än att betala per månad. Dina svar förnyas ändå varje månad.</p><span class="trial-tag">3 dagar gratis · 20 AI-svar</span><p class="pfor">För växande resebyråer med säljteam, större utbud och egna kalkylark.</p><p class="plead">Allt i Starter, plus:</p><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Upp till 2 500 AI-svar per månad (2,5 gånger så många för högsäsongen)</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>3 användare med delad inkorg eller automatisk turordning för förfrågningar</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Tilldela chattar och förfrågningar direkt till en viss reserådgivare</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Upp till 30 publicerade resor och gruppaket (dubbelt så stort utbud)</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Smart import med AI till kunskapsbasen: ladda upp din egen CSV med resor eller paket som den är (spara Excel-ark som CSV). AI matchar dina kolumner</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Du godkänner varje kolumn, och priserna kopieras ord för ord från din fil, de skrivs aldrig av AI</span></li></ul><a class="btn btn-primary bm" data-plan="Agency Pro" href="https://whop.com/checkout/ch_je8S6MIpv1BI73g/" target="_blank" rel="noopener" style="align-self:flex-start">Starta Agency Pro gratis <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></a><a class="btn btn-primary by" data-plan="Agency Pro yearly" href="https://whop.com/checkout/ch_aAHKHayhf1wzjXm/" target="_blank" rel="noopener" style="align-self:flex-start">Starta Agency Pro gratis <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></a></div><div class="pc"><span class="eyebrow m">Zeen Business</span><div class="amt bm"><b>3 990 kr</b><span>/ månad</span></div><div class="amt by"><b>39 900 kr</b><span>/ år</span></div><p class="pfor by">2 månader gratis: 7 980 kr mindre än att betala per månad. Dina svar förnyas ändå varje månad.</p><span class="trial-tag">På förfrågan</span><p class="pfor">För större resebyråer och byråer med flera kontor som behöver fler svar, användare och resor.</p><p class="plead">Allt i Agency Pro, plus:</p><ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Upp till 6 000 AI-svar per månad</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>10 användare för ett större säljteam</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Upp till 100 publicerade resor och gruppaket</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Ett WhatsApp Business-nummer för din resebyrå</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Vi ställer in det tillsammans innan du betalar</span></li></ul><button type="button" class="btn btn-glass" id="zbOpen" style="align-self:flex-start">Fråga om Zeen Business</button></div></div>
+    <div class="incl2" style="margin-top:16px"><span class="eyebrow" style="color:var(--mist)">Jämför abonnemangen</span><table class="cmp"><caption class="sr">Vad som ingår i Starter och Agency Pro</caption><thead><tr><th scope="col">Vad du får</th><th scope="col">Starter</th><th scope="col">Agency Pro</th></tr></thead><tbody><tr class="cg"><th scope="colgroup" colspan="3">Abonnemangets gränser</th></tr><tr class="cd"><th scope="row">AI-svar per månad</th><td>1 000</td><td>2 500</td></tr><tr class="cd"><th scope="row">Användare i teamet</th><td>1</td><td>3</td></tr><tr class="cd"><th scope="row">Publicerade resor och gruppaket</th><td>15</td><td>30</td></tr><tr><th scope="row">Extra svar i ett betalt abonnemang: 500 för 199 kr, de upphör inte</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">Svara dina kunder</th></tr><tr><th scope="row">Zeen på ditt eget WhatsApp-nummer, anslutet via Metas inloggning</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Svar utifrån dina resor, gruppaket, vanliga frågor och uppgifter om resebyrån</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Tio språk: välj vilka i Inställningar</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Dygnet runt, eller bara under kontorstid med ditt eget frånvaromeddelande</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Varm eller formell ton, med valfri avslutning</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Lämnar över chatten till ditt team i stället för att gissa</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">Prisuppgifter</th></tr><tr><th scope="row">Totalpriser för grupper uträknade av kod från dina säsonger, barn- och spädbarnspriser, tillägg och tillval</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Erbjuder ett gruppaket som passar, eller enbart resan när den är billigare</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Föreslår upp till fem av dina egna resor som passar kundens budget, aldrig en resa du inte har</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Frågar efter det som saknas, till exempel ett barns ålder eller resedatumet</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Skickar en avresa utan tillräckligt med platser till ditt team i stället för att lämna pris</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">Förfrågningar och försäljning</th></tr><tr><th scope="row">Fångar resmål, datum, resenärer, budget och avreseort</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Pipelinetavla från Ny till Bokad, med värden och datum för uppföljning</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Flaggar för uppföljningar, offerter som snart går ut och förfrågningar som tystnat</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Lägg till förfrågningar för hand</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Offertverktyg med sista giltighetsdag och din egen betallänk, direkt i chatten</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">Inkorg, överlämning och team</th></tr><tr><th scope="row">Inkorg med övertagande, återlämning till Zeen och privata anteckningar</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Öppna en chatt i din WhatsApp Business-app så pausar Zeen i den</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Lämnar över när någon ber om en person, klagar eller ställer en fråga den inte kan svara på</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Dina egna regler: resans värde, gruppstorlek och svar eller resor som alltid går till ditt team</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Aviseringar via e-post när en chatt behöver en människa</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr class="cd"><th scope="row">Tilldela chattar och förfrågningar till kollegor</th><td><span class="cn">Ingår inte</span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr class="cd"><th scope="row">Överlämningar till hela teamet eller i turordning</th><td><span class="cn">Ingår inte</span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">Din kunskapsbas</th></tr><tr><th scope="row">Formulär steg för steg för resor, gruppaket, vanliga frågor och uppgifter om resebyrån</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Obesvarade frågor som du kan göra om till svar</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Import med kalkylarksmall, även europeiska filer, som du kontrollerar innan något går live</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Dina egna datum för tillfällen, till exempel skollov</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr class="cd"><th scope="row">Smart import: ditt eget kalkylark med egna kolumnnamn, matchat av AI och godkänt av dig (CSV, en typ per fil)</th><td><span class="cn">Ingår inte</span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">Insikter och tester</th></tr><tr><th scope="row">Översikt över vad som behöver dig och vad som hände medan du var borta</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Analys över 7, 30 eller 90 dagar: från förfrågan till bokning, restyper, tider med mest att göra och vanligaste obesvarade frågorna</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Simulator för att testa Zeen utan att skicka något till WhatsApp</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr></tbody><tbody><tr class="cg"><th scope="colgroup" colspan="3">Data och integritet</th></tr><tr><th scope="row">Ber aldrig om pass- eller kortnummer, och skickar chatten till ditt team om en kund delar dem</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Välj hur länge kunddata sparas</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Exportera eller radera en kunds data</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr><tr><th scope="row">Personuppgiftsbiträdesavtal</th><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td><td><span class="cy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Ingår</span></span></td></tr></tbody></table>
+      <p class="muted" style="font-size:14px;margin-top:18px">Behöver du fler svar i ett betalt abonnemang? Lägg till 500 för 199 kr från din panel. En betalning, och de upphör inte. Du kan också ange en egen, lägre månadsgräns.</p>
+      <p class="muted" style="font-size:13px;margin-top:8px">Vårt pris gäller bara programvaran. WhatsApps egna meddelandeavgifter fakturerar Meta till resebyråns WhatsApp Business-konto.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="eyebrow m">Vanliga frågor</span><h2 id="faq-title">Frågor som resebyråer ställer.</h2></div></div>
+    <div class="faq"><details><summary>Vad är Zeen?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Zeen är en AI-reserådgivare för resebyråer. Den svarar dina kunder på ditt WhatsApp-nummer utifrån dina egna resor, priser och villkor, och lämnar över chattar till ditt team. Den är till för resebyråns kunder och är ingen allmän chattbot.</p></details><details><summary>Är detta godkänt av Meta?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Ja. Zenith Studio är ett företag som Meta har verifierat, och vår app har gått igenom Metas App Review och godkänts för behörigheterna för meddelanden och administration i WhatsApp Business. Det är det som gör oss till en godkänd Tech Provider. Därför kan du ansluta ditt eget nummer via Metas egen inloggning, på ditt eget WhatsApp Business-konto som förblir ditt.</p></details><details><summary>Kan den ange fel pris?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Zeen svarar utifrån det du lägger in, och totalpriser för grupper räknas ut av kod från dina priser, inte av AI:n. Svaren kontrolleras innan de skickas, och om något inte går att besvara eller räkna på går chatten till ditt team. AI:n läser ändå kundens önskemål, så den kan missförstå: varje prisuppgift anger vem den gäller för, och ditt team kan se varje chatt och ta över.</p></details><details><summary>Vilken typ av resebyråer passar den för?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Resebyråer av alla slag: sol och bad, storstadsweekender, rundresor, kryssningar, skidresor, familjeresor, bröllopsresor, äventyr samt umrah och hajj.</p></details><details><summary>Vilka språk talar den?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Engelska, franska, spanska, arabiska, tyska, italienska, portugisiska, turkiska, svenska och urdu. Den svarar på språket som kunden använde i just det meddelandet, bland dem du har slagit på.</p></details><details><summary>Kan mitt team ta över en konversation?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Ja, från panelen eller från din egen WhatsApp Business-app. När du öppnar en kunds chatt i appen pausar Zeen i den chatten, så öppna bara en när du behövs. Klicka på Tillbaka till Zeen i inkorgen för att slå på Zeen igen.</p></details><details><summary>När lämnar den över automatiskt?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>När någon ber om en person, klagar eller frågar något som Zeen inte kan svara på. Du kan också lämna över efter resans värde eller gruppstorlek, och markera svar eller resor som alltid ska gå till ditt team.</p></details><details><summary>Hur ansluter jag mitt WhatsApp-nummer?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Anslut via Meta i din panel: logga in med det Facebook-konto som hanterar ditt företag, välj eller skapa ditt WhatsApp Business-konto och lägg till numret som dina kunder skriver till. Ingen utvecklare behövs. Lägg sedan till dina resor, testa i simulatorn och gå live.</p></details><details><summary>Hur fungerar den kostnadsfria provperioden?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Båda abonnemangen börjar med 3 dagar gratis och upp till 20 AI-svar. Du anger ditt kort i kassan, och abonnemangets pris, per månad eller per år, dras när provperioden är slut om du inte avslutar innan dess. Du kan avsluta från Inställningar i din panel.</p></details><details><summary>Vem betalar WhatsApps meddelandeavgifter?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F6F8" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></summary><p>Det gör din resebyrå, direkt till Meta, på ert eget WhatsApp Business-konto. Lägg till en betalningsmetod i WhatsApp Manager när du ansluter ditt nummer. Meta tar betalt för svar inom 24-timmarsfönstret och för mallmeddelanden, medan de första 72 timmarna efter att någon tryckt på en Click-to-WhatsApp-annons är gratis. Zeens pris gäller bara programvaran, utan påslag från oss på Metas avgifter.</p></details></div>
+  </div>
+</section>
+
+<section class="section" id="book" aria-labelledby="book-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <div class="cta-glow" style="background:radial-gradient(circle,rgba(61,220,151,.30),rgba(5,6,10,0) 64%)"></div>
+      <span class="eyebrow m" style="position:relative">Börja nu</span>
+      <h2 id="book-title">Ge varje resenär ett svar redan i kväll.</h2>
+      <p>Anslut ditt WhatsApp, lägg till dina resor och låt Zeen svara medan ditt team är borta.</p>
+      <div class="row"><a class="btn btn-primary js-start" href="#pricing">Börja nu <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#05060A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="btn btn-glass" href="#demo">Spela demon igen</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#top" style="font-size:15px"><img class="zicon" src="/brand/zenith-mark.png" alt="" width="28" height="28" style="width:28px;height:28px"><span class="zword" style="font-size:16px">Zenith Studio</span></a>
+      <nav aria-label="Sidfot"><a href="#demo">Demo</a><a href="#features">Funktioner</a><a href="#setup">Kom i gång</a><a href="#pricing">Priser</a><a href="#faq">Vanliga frågor</a></nav>
+      <span>© 2026 Zenith Studio</span>
+    </div>
+    <p class="foot-legal">WhatsApp är ett varumärke som tillhör Meta. Zenith Studio är inte knutet till Meta.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* The two plan buttons link straight to their own checkouts; every other Get started scrolls to pricing. */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* nav */
+  var nav = document.getElementById('nav'), menuBtn = document.getElementById('menuBtn'), menu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', function () { var o = menu.hidden; menu.hidden = !o; menuBtn.setAttribute('aria-expanded', String(o)); menuBtn.setAttribute('aria-label', o ? 'Stäng menyn' : 'Öppna menyn'); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]'); if (!a) return;
+    var id = a.getAttribute('href').slice(1), t = id === 'top' ? null : document.getElementById(id);
+    if (id !== 'top' && !t) return; e.preventDefault(); menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false');
+    if (id === 'top') window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); else t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+  window.addEventListener('scroll', function () { nav.classList.toggle('scrolled', window.scrollY > 8); }, { passive: true });
+  var links = document.querySelectorAll('[data-nav]'), secs = ['demo', 'tour', 'features', 'languages', 'setup', 'pricing', 'faq'].map(function (id) { return document.getElementById(id); });
+  function setActive() { var y = window.scrollY + 140, cur = ''; secs.forEach(function (s) { if (s && s.offsetTop <= y) cur = s.id; }); links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('data-nav') === cur); }); }
+  window.addEventListener('scroll', setActive, { passive: true }); setActive();
+
+  /* hero scale */
+  var skFit = document.getElementById('stackFit'), sk = document.getElementById('stack');
+  function fit() { sk.style.setProperty('--ks', Math.min(1, skFit.clientWidth / 640)); }
+  fit(); if ('ResizeObserver' in window) new ResizeObserver(fit).observe(skFit); else window.addEventListener('resize', fit);
+
+  /* ---------- demo (sample data) ---------- */
+  var SCENES = [{"msgs":[{"f":"c","t":"Vad ingår i Bali Honeymoon for Two?"},{"f":"ai","t":"I Bali Honeymoon for Two ingår:\n• Strandvilla\n• Middag i solnedgången\n• Spa för två\nNär vill ni resa?"}],"side":{"kb":["Bali Honeymoon for Two","Ett gruppaket från din kunskapsbas."]}},{"msgs":[{"f":"c","t":"Vad kostar Bali Escape för 2 vuxna och ett barn på 6 år den 14 juni, med privat flygplatstransfer?"},{"f":"ai","t":"Totalpriset för Bali Escape den 14 juni för 2 vuxna och ett barn på 6 år, inklusive privat flygplatstransfer, är 32 500 kr. Handpenningen är 6 000 kr och restbeloppet 26 500 kr betalas 8 veckor före avresa. Priserna gäller i mån av plats. Vilken avreseflygplats föredrar ni, Stockholm Arlanda eller Göteborg Landvetter?","lead":{"0":"2 vuxna, 1 barn","2":"14 juni","3":"Bali Escape"}}],"side":{"kb":["Bali Escape","Säsongspriser, barnpris, transfer och handpenning. Totalpriset räknas ut av kod."]}},{"msgs":[{"f":"c","t":"Vad kostar Orlando Parks för 2 vuxna och 2 barn på 5 och 8 år den 2 augusti?"},{"f":"ai","t":"Vårt paket Orlando Family Fun för 2 vuxna och 2 barn kostar totalt 43 800 kr. Bokar ni Orlando Parks separat för samma personer blir det 56 800 kr. Vilken avreseflygplats föredrar ni?","lead":{"0":"2 vuxna, 2 barn","2":"2 augusti","3":"Orlando Family Fun"}}],"side":{"kb":["Orlando Family Fun","Ett paket med pris för exakt den här gruppen kommer först."]}},{"msgs":[{"f":"c","t":"Vad skulle Bali Escape kosta för 2 vuxna och 2 barn den 14 juni?"},{"f":"ai","t":"För Bali Escape den 14 juni är priset per person 11 900 kr för vuxna och 8 300 kr för barn 2 till 11 år. Handpenningen är 2 000 kr per person. Hur gamla är barnen?","lead":{"0":"2 vuxna, 2 barn","2":"14 juni","3":"Bali Escape"}}],"side":{"kb":["Bali Escape","Inget totalpris förrän barnens åldrar är kända."]}},{"msgs":[{"f":"c","t":"Hallo, was kostet die Bali Escape für 2 Erwachsene und ein Kind (6 Jahre) am 14. Juni?","lang":"de","d":"ltr"},{"f":"ai","t":"Der Gesamtpreis für die Bali Escape am 14. Juni für 2 Erwachsene und 1 Kind (6 Jahre) beträgt 32 100 kr, inklusive Flug, Transfer und Hotel. Die Anzahlung beträgt 6 000 kr, der Restbetrag von 26 100 kr ist 8 Wochen vor Abreise fällig. Welchen Abflughafen bevorzugen Sie?","lang":"de","d":"ltr"},{"f":"c","t":"Bonjour, combien coûte le Bali Escape pour 1 adulte le 5 mai ?","lang":"fr","d":"ltr"},{"f":"ai","t":"Le prix total pour le Bali Escape le 5 mai pour 1 adulte est de 15 100 kr, dont 2 000 kr d’acompte. Le solde de 13 100 kr est dû 8 semaines avant le départ.","lang":"fr","d":"ltr"}],"side":{"kb":["Bali Escape","Tyska, sedan franska med enkelrumstillägg."]}},{"msgs":[{"f":"c","t":"Det passar oss. Vi vill gärna boka Baliresan för 32 500 kr, med avresa från Göteborg Landvetter."},{"f":"ai","t":"Vad roligt. Jag har noterat er förfrågan om Bali Escape den 14 juni för 2 vuxna och 1 barn från Göteborg Landvetter: totalt 32 500 kr, med 6 000 kr i handpenning. Vårt team tar vid härifrån och samlar in eventuella dokument på ett säkert sätt.","lead":{"0":"2 vuxna, 1 barn","1":"Göteborg Landvetter","2":"14 juni","3":"Bali Escape","4":"Offert 32 500 kr"}},{"f":"sys","t":"Het förfrågan sparad · ditt team får ett mejl","k":"ok"}],"side":{"kb":["Bali Escape","Zeen säger aldrig att en bokning är bekräftad. Det kan bara ditt team."],"hot":true,"alert":["Het förfrågan","Redo att boka","Sparas i din pipeline, med ett mejl till ditt team."]}},{"msgs":[{"f":"c","t":"Finns det en barnklubb på hotellet i Orlando?"},{"f":"ai","t":"Tack för ditt meddelande. Någon från vårt team återkommer till dig inom kort."},{"f":"sys","t":"Överlämnat till ditt team · tillagt i Obesvarade","k":"warn"}],"side":{"kb":["Ingen träff i din kunskapsbas","Zeen gissar inte. Spara svaret en gång så kan den använda det nästa gång."],"alert":["Behöver en människa","Fråga att besvara","Den finns under Kunskapsbas, Obesvarade."]}},{"msgs":[{"f":"c","t":"Här är mitt passnummer: X1234567"},{"f":"ai","t":"För din säkerhet, skicka inga dokument eller kortuppgifter här. Vårt team samlar in det som behövs på ett säkert sätt."},{"f":"sys","t":"Överlämnat till ditt team","k":"warn"}],"side":{"kb":["Fast säkerhetssvar","Pass- och kortnummer fångas innan AI:n ser meddelandet."],"alert":["Behöver en människa","Dokument att samla in","Ditt team ordnar ett säkert sätt att skicka dem."]}},{"msgs":[{"f":"c","t":"Jag är inte nöjd, våra transferuppgifter är fel och ingen har ringt."},{"f":"ai","t":"Tack för ditt meddelande. Någon från vårt team återkommer till dig inom kort."},{"f":"sys","t":"Sarah tog över · Zeen är pausad","k":"ok"},{"f":"agent","t":"Hej, det är Sarah. Jag kontrollerar er transfer nu och ringer dig inom en timme."}],"side":{"kb":["Klagomål: direkt till en människa","Zeen försöker inte hantera klagomål."],"alert":["Ditt team","Sarah svarar","Zeen är tyst tills chatten lämnas tillbaka."]}}];
+  SCENES.forEach(function (s) { var d = s.side; s.side = function () { kb(d.kb[0], d.kb[1]); if (d.hot) hot(true); if (d.alert) al(d.alert[0], d.alert[1], d.alert[2]); }; });
+  var msgs = document.getElementById('msgs'), stepBtns = document.querySelectorAll('.st'), playBtn = document.getElementById('playBtn'), wstat = document.getElementById('wstat');
+  var sc = [0, 1, 2].map(function (i) { return document.getElementById('sc' + i); });
+  var leadDD = document.querySelectorAll('#leadKV dd');
+  function kb(t, d) { sc[0].classList.add('on'); document.getElementById('kbT').textContent = 'Besvarat utifrån: ' + t; document.getElementById('kbD').textContent = d; if (["Ingen träff i din kunskapsbas","Fast säkerhetssvar","Klagomål: direkt till en människa"].indexOf(t) > -1) document.getElementById('kbT').textContent = t; }
+  function al(tag, h, d) { sc[2].classList.add('on'); document.getElementById('alT').textContent = tag; document.getElementById('alH').textContent = h; document.getElementById('alD').textContent = d; }
+  function hot(v) { document.getElementById('hotTag').hidden = !v; }
+  function lead(o) { sc[1].classList.add('on'); Object.keys(o).forEach(function (k) { leadDD[k].textContent = o[k]; leadDD[k].classList.remove('empty'); }); }
+  function resetSide() {
+    sc.forEach(function (s) { s.classList.remove('on'); }); hot(false);
+    leadDD.forEach(function (d) { d.textContent = '–'; d.classList.add('empty'); });
+    document.getElementById('kbT').textContent = 'Väntar på en fråga'; document.getElementById('kbD').textContent = 'Svaren kommer från resorna, paketen och de vanliga frågorna du lägger in.';
+    document.getElementById('alT').textContent = 'Ditt team'; document.getElementById('alH').textContent = 'Inget att göra'; document.getElementById('alD').textContent = 'Ditt team får ett mejl när en chatt behöver en människa.';
+  }
+  function bubble(m) {
+    if (m.f === 'sys') { var s = document.createElement('div'); s.className = 'sys' + (m.k ? ' ' + m.k : ''); s.textContent = m.t; return s; }
+    var b = document.createElement('div'); b.className = 'bb ' + (m.f === 'c' ? 'in' : 'out') + (m.f === 'agent' ? ' agent' : '');
+    if (m.d) b.setAttribute('dir', m.d); if (m.lang) b.setAttribute('lang', m.lang); else if (m.d) b.setAttribute('lang', 'ar');
+    if (m.f === 'ai' || m.f === 'agent') { var l = document.createElement('span'); l.className = 'ai'; l.setAttribute('dir', 'ltr'); l.textContent = m.f === 'ai' ? 'Zeen · AI' : 'Sarah · ditt team'; b.appendChild(l); b.appendChild(document.createElement('br')); }
+    b.appendChild(document.createTextNode(m.t));
+    var tm = document.createElement('small'); tm.setAttribute('dir', 'ltr'); tm.textContent = '9:4' + (1 + Math.floor(Math.random() * 3)); b.appendChild(tm); return b;
+  }
+  function trim() { while (msgs.children.length > 7) msgs.removeChild(msgs.firstChild); }
+
+  var cur = 0, playing = !reduce, inView = false, gen = 0, t0 = 0, dur = 0, raf = 0;
+  var PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>', PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+  function paint() { playBtn.innerHTML = playing ? PAUSE : PLAY; playBtn.setAttribute('aria-label', playing ? 'Pausa demon' : 'Spela demon'); }
+  function wait(ms, g) { return new Promise(function (res) { setTimeout(function () { res(g === gen); }, ms); }); }
+  function ctxFor(i) { resetSide(); msgs.innerHTML = ''; for (var k = 0; k < i; k++) { SCENES[k].msgs.forEach(function (m) { msgs.appendChild(bubble(m)); if (m.lead) lead(m.lead); }); SCENES[k].side(); } trim(); }
+  function setStep(i) { stepBtns.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.querySelector('.pb').style.width = k < i ? '100%' : '0'; }); }
+  async function play(i, fromJump) {
+    var g = ++gen; cur = i; setStep(i);
+    if (fromJump || i === 0) ctxFor(i);
+    if (reduce) { SCENES[i].msgs.forEach(function (m) { msgs.appendChild(bubble(m)); if (m.lead) lead(m.lead); }); SCENES[i].side(); trim(); stepBtns[i].querySelector('.pb').style.width = '100%'; return; }
+    var s = SCENES[i]; dur = 900 + s.msgs.reduce(function (a, m) { return a + (m.f === 'c' ? 1300 : m.f === 'sys' ? 900 : 2100); }, 0) + 1600; t0 = performance.now();
+    cancelAnimationFrame(raf); (function tick() { if (g !== gen) return; var p = Math.min(1, (performance.now() - t0) / dur); stepBtns[i].querySelector('.pb').style.width = p * 100 + '%'; raf = requestAnimationFrame(tick); })();
+    if (!(await wait(700, g))) return;
+    for (var k = 0; k < s.msgs.length; k++) {
+      var m = s.msgs[k];
+      if (m.f === 'ai' || m.f === 'agent' || m.f === 'c') {
+        var ty = document.createElement('div'); ty.className = 'typing' + (m.f === 'c' ? ' in' : ''); ty.innerHTML = '<i></i><i></i><i></i>'; msgs.appendChild(ty); trim();
+        if (m.f === 'c') wstat.textContent = 'skriver…';
+        if (!(await wait(m.f === 'c' ? 900 : 1500, g))) return; ty.remove(); wstat.textContent = 'online';
+      }
+      msgs.appendChild(bubble(m)); trim(); if (m.lead) lead(m.lead);
+      if (k === s.msgs.length - 1) s.side();
+      if (!(await wait(m.f === 'sys' ? 800 : 500, g))) return;
+    }
+    if (!(await wait(1600, g))) return;
+    while (!playing || !inView) { if (!(await wait(300, g))) return; }
+    play((i + 1) % SCENES.length, i + 1 >= SCENES.length);
+  }
+  stepBtns.forEach(function (b, k) { b.addEventListener('click', function () { playing = !reduce; paint(); play(k, true); }); });
+  playBtn.addEventListener('click', function () { playing = !playing; paint(); if (playing && reduce === false && msgs.children.length === 0) play(cur, true); });
+  paint();
+  var started = false;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; if (inView && !started) { started = true; play(0, true); } }, { threshold: .35 }).observe(document.querySelector('.dm'));
+  else { inView = true; play(0, true); }
+})();
+</script>
+<script>
+(function () {
+  /* [chip label, title, what the client gets, id] */
+  var CH = [["Översikt","Börja dagen med det som behöver dig","Heta förfrågningar, kunder som väntar, frågor Zeen inte kunde svara på, dina steg för att komma i gång och vad månaden har gett.","overview"],["Inkorg","Varje chatt, med resan sammanfattad","Zeens sammanfattning av resan ligger överst i varje chatt. Ta över, skriv interna anteckningar, skapa en offert, skicka din betallänk eller lämna tillbaka till Zeen.","inbox"],["Leads","Från första meddelandet till bokning","Dra varje förfrågan från Ny till Bokad, med värde, ansvarig, uppföljningsdatum och flaggor.","leads"],["Kunskapsbas","Vad Zeen får säga","Resor med säsonger, rum och avresor, gruppaket, vanliga frågor och allmän info. Lägg in dem i ett formulär eller importera ett kalkylark i CSV.","knowledge"],["Obesvarade","Lär Zeen en gång","Frågor den inte kunde svara på listas efter hur ofta de ställs. Spara ett svar så kan Zeen använda det.","unanswered"],["Simulator","Prova innan kunderna gör det","Chatta med Zeen i testläge och se var varje svar kom ifrån. Inget skickas till WhatsApp.","simulator"],["Analys","Se vad Zeen ger","Förfrågningar, offerter, bokningar och värde, tratten, restyper, tider med mest att göra och vanligaste obesvarade frågorna.","analytics"],["Inställningar","Dina regler, ditt team","Ton, språk, kontorstider, när den ska lämna över, vem som får varje chatt, datum för tillfällen, svarsgräns och fakturering.","settings"]];
+  var sec = document.getElementById('tour'); if (!sec) return;
+  var fitEl = document.getElementById('ztFit'), mac = document.getElementById('ztMac'), view = document.getElementById('ztView');
+  var cap = document.getElementById('ztCap'), chipsEl = document.getElementById('ztChips'), btn = document.getElementById('ztPlay');
+  var shots = view.querySelectorAll('img');
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+  var PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#F5F6F8" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>';
+  var cur = 0, playing = !rm, inView = false, spent = 0, last = 0, LEN = 7000;
+  CH.forEach(function (c, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'zt-chip'; b.setAttribute('data-view', c[3]);
+    b.innerHTML = '<span class="bar"><i></i></span>' + c[0];
+    b.addEventListener('click', function () { show(i); });
+    chipsEl.appendChild(b);
+  });
+  var chips = chipsEl.children;
+  function show(i) {
+    cur = i; spent = 0;
+    for (var k = 0; k < chips.length; k++) {
+      if (k === i) chips[k].setAttribute('aria-current', 'step'); else chips[k].removeAttribute('aria-current');
+      chips[k].querySelector('i').style.width = k < i ? '100%' : '0%';
+    }
+    shots[i].loading = 'eager';
+    for (var s = 0; s < shots.length; s++) shots[s].classList.toggle('on', s === i);
+    cap.innerHTML = '<span class="n">' + String(i + 1).padStart(2, '0') + ' / ' + String(CH.length).padStart(2, '0') + ' · ' + CH[i][0] + '</span><h3>' + CH[i][1] + '</h3><p>' + CH[i][2] + '</p>';
+  }
+  /* A visitor clicking the menu is looking around: stop the autoplay there. */
+  view.querySelectorAll('.zt-hot').forEach(function (h) { h.addEventListener('click', function () { playing = false; paint(); show(Number(h.getAttribute('data-go'))); }); });
+  function paint() { btn.innerHTML = playing ? PAUSE : PLAY; btn.setAttribute('aria-label', playing ? 'Pausa turen' : 'Spela turen'); }
+  btn.addEventListener('click', function () { playing = !playing; paint(); });
+  function tick(now) {
+    if (playing && inView && last) {
+      spent += Math.min(now - last, 200);
+      chips[cur].querySelector('i').style.width = Math.min(100, spent / LEN * 100) + '%';
+      if (spent >= LEN) show((cur + 1) % CH.length);
+    }
+    last = now; requestAnimationFrame(tick);
+  }
+  function size() {
+    var w = fitEl.clientWidth; if (!w) return;
+    var W = 1440, H = 944, s = w / W;
+    mac.style.width = W + 'px'; mac.style.height = H + 'px'; view.style.height = '900px';
+    mac.style.transform = 'scale(' + s + ')'; fitEl.style.height = Math.ceil(H * s) + 'px';
+  }
+  size(); if ('ResizeObserver' in window) new ResizeObserver(size).observe(fitEl); else window.addEventListener('resize', size);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }, { threshold: 0.35 }).observe(fitEl); else inView = true;
+  show(0); paint(); requestAnimationFrame(tick);
+})();
+</script>
+<dialog class="zb" id="zbDialog" aria-labelledby="zbTitle"><h3 id="zbTitle">Fråga om Zeen Business</h3><p>Berätta om din resebyrå så svarar vi via e-post.</p><form id="zbForm"><label>Resebyråns namn<input name="agencyName" required maxlength="120" autocomplete="organization"></label><label>Ditt namn<input name="name" required maxlength="80" autocomplete="name"></label><label>E-post på jobbet<input name="email" type="email" required maxlength="120" autocomplete="email"></label><label>Webbplats (valfritt)<input name="website" maxlength="200" autocomplete="url"></label><label>Personer som svarar kunder<select name="teamSize" required><option value="">Välj ett alternativ</option><option value="1 to 3">1 till 3</option><option value="4 to 10">4 till 10</option><option value="11 to 30">11 till 30</option><option value="More than 30">Fler än 30</option></select></label><label>Resor och paket som du säljer samtidigt<select name="trips" required><option value="">Välj ett alternativ</option><option value="Up to 30">Upp till 30</option><option value="31 to 100">31 till 100</option><option value="More than 100">Fler än 100</option></select></label><label>Skriver kunder till er på WhatsApp i dag?<select name="whatsapp" required><option value="">Välj ett alternativ</option><option value="Yes">Ja</option><option value="No">Nej</option></select></label><label>Hur vill du betala?<select name="billing" required><option value="">Välj ett alternativ</option><option value="Monthly">Per månad</option><option value="Yearly">Per år</option><option value="Not sure yet">Vet inte än</option></select></label><label class="hp" aria-hidden="true">Lämna detta tomt<input name="company_url" tabindex="-1" autocomplete="off"></label><p>Vi använder uppgifterna bara för att svara på din förfrågan. <a href="/sv/privacy" target="_blank" rel="noopener">Integritetspolicy</a></p><p id="zbMsg" role="status"></p><div class="row"><button type="submit" class="btn btn-primary">Skicka förfrågan</button><button type="button" class="btn btn-glass" id="zbClose">Stäng</button></div></form></dialog>
+<script id="business">
+(function () {
+  var d = document.getElementById('zbDialog'), f = document.getElementById('zbForm'), msg = document.getElementById('zbMsg'), send = f.querySelector('[type=submit]');
+  document.getElementById('zbOpen').addEventListener('click', function () { d.showModal(); });
+  document.getElementById('zbClose').addEventListener('click', function () { d.close(); });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault(); send.disabled = true; msg.textContent = 'Skickar...';
+    var data = Object.fromEntries(new FormData(f));
+    data.contact = new URLSearchParams(location.search).get('utm_content') || '';
+    fetch('/api/zeen-business', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { if (!r.ok) throw new Error(); f.reset(); msg.textContent = 'Tack. Vi har fått din förfrågan och svarar via e-post.'; })
+      .catch(function () { send.disabled = false; msg.textContent = 'Det gick inte att skicka. Mejla hello@zenith-studio.site i stället.'; });
+  });
+})();
+</script>
+<script id="countries">
+/* The country menu closes on a click outside or Escape, and keeps the visitor's campaign and partner codes in the address. */
+(function () {
+  var m = document.getElementById('cc');
+  document.addEventListener('click', function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
+  m.querySelectorAll('a').forEach(function (a) { a.href += location.search; });
+})();
+</script>
+<script id="partner">
+/* A partner's link to this page (?a=their Whop username) is passed on to the checkout, so Whop credits them.
+   Nothing is stored: remembering it would need cookie consent. https://docs.whop.com/developer/guides/affiliates */
+(function () {
+  var code = new URLSearchParams(location.search).get('a');
+  if (!code || !/^[\w.-]{1,60}$/.test(code)) return;
+  document.querySelectorAll('a[href^="https://whop.com/checkout/"]').forEach(function (l) {
+    var u = new URL(l.href); u.searchParams.set('a', code); l.href = u.href;
+  });
+})();
+</script>
+</body></html>

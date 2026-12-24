@@ -1520,4 +1520,12 @@ export const UI_IT: Record<string, string> = {
   "e.g. 23kg hold + 7kg cabin": "es. 23 kg in stiva + 7 kg in cabina",
   "Filled in from the trip. Change it if this package is different.": "Ripreso dal viaggio. Modificalo se questo pacchetto è diverso.",
   "What each person can bring.": "Cosa può portare ogni persona.",
+  "Group of {n} or more travellers": "Gruppo di {n} o più viaggiatori",
+  "A trip Zeen offers is nearly full": "Un viaggio proposto da Zeen è quasi al completo",
+  "Zeen still answers, then the team is told so they can close it while seats last. Uses the seats you enter on each departure.": "Zeen risponde comunque, poi avvisa il team perché possa concludere finché ci sono posti. Usa i posti che inserisci per ogni partenza.",
+  "chats": "chat",
+  "fully answered": "gestite del tutto",
+  "handed to you": "passate a te",
+  "Meta bills each reply to your WhatsApp account. Leave empty to use your plan's {n}.": "Meta addebita ogni risposta al tuo account WhatsApp. Lascia vuoto per usare le {n} del tuo piano.",
+  "Your own dates, such as half-terms and holidays. Zeen uses them to match what a customer asks for to your trip dates. They save as soon as you add them.": "Le tue date, come vacanze scolastiche e festività. Zeen le usa per abbinare le richieste dei clienti alle date dei tuoi viaggi. Si salvano appena le aggiungi.",
 };

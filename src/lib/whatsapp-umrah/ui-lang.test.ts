@@ -8,10 +8,11 @@ import { UI_IT } from "./ui-it";
 import { UI_PT } from "./ui-pt";
 import { UI_AR } from "./ui-ar";
 import { UI_TR } from "./ui-tr";
+import { UI_SV } from "./ui-sv";
 import { UI_LANGS, UI_LANG_META, fill, langFromAcceptLanguage, translate, uiLocale } from "./ui-lang";
 
 // Every t("English text") in the dashboard code must have an entry in every dashboard language, and an entry must keep its {placeholders}.
-const DICTS = { fr: UI_FR, es: UI_ES, de: UI_DE, it: UI_IT, pt: UI_PT, tr: UI_TR };
+const DICTS = { fr: UI_FR, es: UI_ES, de: UI_DE, it: UI_IT, pt: UI_PT, tr: UI_TR, sv: UI_SV };
 const ROOTS = ["src/app/(dashboard)/whatsapp-umrah", "src/components/wa", "src/app/(dashboard)/zeen", "src/components/zeen"];
 const files: string[] = [];
 const walk = (dir: string) => {

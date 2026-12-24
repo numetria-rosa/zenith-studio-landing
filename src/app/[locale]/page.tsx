@@ -66,7 +66,7 @@ export default function ZenithStudioLandingPage() {
         "Zeen answers from your trips, packages and policies, works out group quotes, captures every lead and hands the chat to your team when it can't answer or a person is needed. Free for 3 days.",
       live: "UK travel agencies",
       features: [
-        "Replies in nine languages",
+        "Replies in ten languages",
         "Quotes calculated from your own prices",
         "Shared inbox, lead pipeline and analytics",
         "Meta-verified, approved Tech Provider",

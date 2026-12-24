@@ -55,7 +55,7 @@ export default async function KnowledgeBasePage({ params, searchParams }: { para
             </GlassButton>
             <PrimaryButton href={`/zeen/${agencyId}/${add.path}`}>
               <ZIcon name="plus" size={16} strokeWidth={2} />
-              {add.label}
+              {tl(add.label)}
             </PrimaryButton>
           </>
         }

@@ -25,7 +25,13 @@
     "Starter yearly SAR": "plan_yRUG0ljshiUFb",
     "Agency Pro SAR": "plan_5HhEi8qFAvtDN",
     "500 replies SAR": "plan_Erem3FUp6UGtY",
-    "Pro upgrade SAR": "plan_mj1imiTKfxB5Q"
+    "Pro upgrade SAR": "plan_mj1imiTKfxB5Q",
+    "Starter yearly SEK": "plan_ljbqG8lAuHmn4",
+    "Pro upgrade SEK": "plan_cOKWon5Dz2JBZ",
+    "Starter SEK": "plan_LwFqJmPlojcRz",
+    "Agency Pro yearly SEK": "plan_qiwj2avbDVxK7",
+    "Agency Pro SEK": "plan_CQFb1gZknbYkN",
+    "500 replies SEK": "plan_WadS29Koemgj2"
   },
   "links": {
     "ca Starter": "https://whop.com/checkout/ch_CPfgVW8QGfStL5n/",
@@ -59,6 +65,10 @@
     "ae Starter yearly": "https://whop.com/checkout/ch_f2wA6jWbdvumAug/",
     "sa Starter": "https://whop.com/checkout/ch_2A4vdVXwKCzKINv/",
     "sa Agency Pro yearly": "https://whop.com/checkout/ch_5OQ4WMOQZhp0erz/",
-    "sa Agency Pro": "https://whop.com/checkout/ch_7swyvwUzJ8zj3Ga/"
+    "sa Agency Pro": "https://whop.com/checkout/ch_7swyvwUzJ8zj3Ga/",
+    "se Agency Pro yearly": "https://whop.com/checkout/ch_aAHKHayhf1wzjXm/",
+    "se Starter yearly": "https://whop.com/checkout/ch_TZF6QjZ3GhbmY1w/",
+    "se Starter": "https://whop.com/checkout/ch_4zodYkfiRwudYy6/",
+    "se Agency Pro": "https://whop.com/checkout/ch_je8S6MIpv1BI73g/"
   }
 }

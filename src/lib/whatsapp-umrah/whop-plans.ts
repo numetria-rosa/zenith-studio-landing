@@ -45,7 +45,7 @@ export function currencyForWhopPlanId(planId: string | null | undefined): Agency
 /** The market an agency signed up in, read from the Whop plan it first bought: UK/GBP, US/USD, CA/CAD, AU/AUD, ZA/ZAR, FR/EUR.
     Null when the agency has no Whop plan on record (for example one an admin created by hand), so no tag is shown
     rather than a wrong one. The extra-replies pack is priced in the same currency (extra-replies.ts). */
-const MARKET_FOR_CURRENCY: Record<AgencyCurrency, string> = { GBP: "UK", USD: "US", CAD: "CA", AUD: "AU", ZAR: "ZA", EUR: "FR", AED: "AE", SAR: "SA" };
+const MARKET_FOR_CURRENCY: Record<AgencyCurrency, string> = { GBP: "UK", USD: "US", CAD: "CA", AUD: "AU", ZAR: "ZA", EUR: "FR", AED: "AE", SAR: "SA", SEK: "SE" };
 export function marketForWhopPlanId(planId: string | null | undefined): { market: string; currency: AgencyCurrency } | null {
   if (!planId) return null;
   const zeen = zeenWhopPlan(planId);
@@ -136,7 +136,7 @@ export async function provisionWaAgency(
       name: displayName,
       slug,
       status: "ONBOARDING",
-      // A new Zeen agency has all nine languages on (the column's own default is the Umrah agent's four).
+      // A new Zeen agency has all ten languages on (the column's own default is the Umrah agent's four).
       ...(travel ? { vertical: "travel", agentSettings: { create: { agentName: "Zeen", languagesEnabled: [...LANGUAGES] } } } : {}),
       memberships: { create: { userId: params.userId, role: "OWNER" } },
       subscription: {

@@ -93,9 +93,9 @@ describe("Zeen's public page", () => {
     expect(checkout("?a=jane_travel")).toBe("https://whop.com/checkout/ch_znpSBYfSqqrpBlx/?a=jane_travel");
     for (const bad of ["", "?a=", "?a=x%22%3E%3Cb", "?utm_source=x"]) expect(checkout(bad)).toBe("https://whop.com/checkout/ch_znpSBYfSqqrpBlx/");
   });
-  it("shows nine languages and quotes the agent's real fixed replies", () => {
-    expect(LANGUAGES).toHaveLength(9);
-    expect(html.match(/<div class="lg">/g)).toHaveLength(9);
+  it("shows ten languages and quotes the agent's real fixed replies", () => {
+    expect(LANGUAGES).toHaveLength(10);
+    expect(html.match(/<div class="lg">/g)).toHaveLength(10);
     expect(html).toContain(SENSITIVE_DATA_REPLIES.en);
     expect(html).toContain(HOLDING_MESSAGES.en);
   });

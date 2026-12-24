@@ -2,7 +2,7 @@ import { nextOpening } from "../hours";
 import type { Language } from "./types";
 
 /* Replies that go out without the model: a handoff holding message, and the answers to a passport or card
-   number, an image or document, a voice note, and STOP / START. The five core languages (CLAUDE.md section 1), plus the four
+   number, an image or document, a voice note, and STOP / START. The five core languages (CLAUDE.md section 1), plus the five
    travel agencies also have. Only the English has been reviewed: no other wording has been checked by a native speaker yet. */
 
 export const HOLDING_MESSAGES: Record<Language, string> = {
@@ -15,6 +15,7 @@ export const HOLDING_MESSAGES: Record<Language, string> = {
   de: "Vielen Dank für Ihre Nachricht. Jemand aus unserem Team meldet sich in Kürze bei Ihnen.",
   it: "Grazie per il suo messaggio. Una persona del nostro team le risponderà a breve.",
   pt: "Obrigado pela sua mensagem. Uma pessoa da nossa equipa vai responder-lhe em breve.",
+  sv: "Tack för ditt meddelande. Någon från vårt team återkommer till dig inom kort.",
 };
 
 /** The holding message when the customer wants to cancel or change a booking, for any reason (illness, a death in the family,
@@ -29,6 +30,7 @@ export const CANCELLATION_HOLDING: Record<Language, string> = {
   de: "Das tut mir leid, ich verstehe das. Jemand aus unserem Team meldet sich in Kürze bei Ihnen, um Ihnen bei Ihrer Buchung zu helfen.",
   it: "Mi dispiace molto, la capisco. Una persona del nostro team la contatterà a breve per aiutarla con la sua prenotazione.",
   pt: "Lamento muito saber disso e compreendo. Uma pessoa da nossa equipa vai contactá-lo em breve para o ajudar com a sua reserva.",
+  sv: "Jag är ledsen att höra det, och jag förstår. Någon från vårt team kontaktar dig inom kort för att hjälpa dig med din bokning.",
 };
 
 /** The holding message for a complaint or a payment problem: it says sorry first. */
@@ -42,6 +44,7 @@ export const COMPLAINT_HOLDING: Record<Language, string> = {
   de: "Das tut mir leid. Jemand aus unserem Team prüft das und meldet sich in Kürze bei Ihnen.",
   it: "Mi dispiace per l'accaduto. Una persona del nostro team verificherà e le risponderà a breve.",
   pt: "Lamento o sucedido. Uma pessoa da nossa equipa vai analisar a situação e responder-lhe em breve.",
+  sv: "Jag är ledsen för det som hänt. Någon från vårt team tittar på det och återkommer till dig inom kort.",
 };
 
 /** The holding message for an emergency: it says sorry first and that someone will be in touch as soon as they can. */
@@ -55,6 +58,7 @@ export const EMERGENCY_HOLDING: Record<Language, string> = {
   de: "Das tut mir sehr leid. Jemand aus unserem Team meldet sich so schnell wie möglich bei Ihnen.",
   it: "Mi dispiace molto. Una persona del nostro team la contatterà il prima possibile.",
   pt: "Lamento muito saber disso. Uma pessoa da nossa equipa vai contactá-lo o mais depressa possível.",
+  sv: "Jag är mycket ledsen att höra det. Någon från vårt team kontaktar dig så snart de kan.",
 };
 
 /** Added to the holding message when the chat is handed off only because the answer isn't in the knowledge base
@@ -69,6 +73,7 @@ export const HOLDING_FOLLOW_UPS: Record<Language, string> = {
   de: "Welche Reisedaten haben Sie in der Zwischenzeit im Sinn, und wie viele Personen reisen mit?",
   it: "Nel frattempo, a quali date sta pensando e quante persone viaggeranno?",
   pt: "Entretanto, em que datas está a pensar e quantas pessoas vão viajar?",
+  sv: "Vilka datum har du i åtanke under tiden, och hur många är det som ska resa?",
 };
 
 export const SENSITIVE_DATA_REPLIES: Record<Language, string> = {
@@ -81,6 +86,7 @@ export const SENSITIVE_DATA_REPLIES: Record<Language, string> = {
   de: "Bitte senden Sie zu Ihrer Sicherheit keine Dokumente oder Kartendaten hierher. Unser Team erfasst alles Nötige auf sicherem Weg.",
   it: "Per la sua sicurezza, non invii qui documenti o dati della carta. Il nostro team raccoglierà in modo sicuro tutto il necessario.",
   pt: "Para sua segurança, não envie aqui documentos nem dados de cartões. A nossa equipa recolherá de forma segura tudo o que for necessário.",
+  sv: "För din säkerhet, skicka inga dokument eller kortuppgifter här. Vårt team samlar in det som behövs på ett säkert sätt.",
 };
 
 export const VOICE_NOTE_REPLIES: Record<Language, string> = {
@@ -93,6 +99,7 @@ export const VOICE_NOTE_REPLIES: Record<Language, string> = {
   de: "Vielen Dank für Ihre Sprachnachricht. Ich kann nur Textnachrichten lesen, daher hört sie jemand aus unserem Team an und antwortet Ihnen in Kürze.",
   it: "Grazie per il suo messaggio vocale. Posso leggere solo messaggi di testo, quindi una persona del nostro team lo ascolterà e le risponderà a breve.",
   pt: "Obrigado pela sua mensagem de voz. Só consigo ler mensagens de texto, por isso uma pessoa da nossa equipa vai ouvi-la e responder-lhe em breve.",
+  sv: "Tack för ditt röstmeddelande. Jag kan bara läsa textmeddelanden, så någon från vårt team lyssnar på det och svarar dig inom kort.",
 };
 
 export const OPT_OUT_REPLIES: Record<Language, string> = {
@@ -105,6 +112,7 @@ export const OPT_OUT_REPLIES: Record<Language, string> = {
   de: "Sie wurden abgemeldet und erhalten keine weiteren Nachrichten von diesem Assistenten. Senden Sie START, falls Sie es sich anders überlegen.",
   it: "L'iscrizione è stata annullata e non riceverà altri messaggi da questo assistente. Invii START se cambia idea.",
   pt: "A sua subscrição foi cancelada e não receberá mais mensagens deste assistente. Envie START se mudar de ideias.",
+  sv: "Du är nu avregistrerad och får inga fler meddelanden från den här assistenten. Skicka START om du ändrar dig.",
 };
 
 export const OPT_IN_REPLIES: Record<Language, string> = {
@@ -117,6 +125,7 @@ export const OPT_IN_REPLIES: Record<Language, string> = {
   de: "Willkommen zurück. Sie erhalten wieder Antworten von diesem Assistenten. Wie können wir Ihnen helfen?",
   it: "Bentornato. Riceverà di nuovo le risposte di questo assistente. Come possiamo aiutarla?",
   pt: "Bem-vindo de volta. Voltará a receber respostas deste assistente. Como podemos ajudar?",
+  sv: "Välkommen tillbaka. Du får nu svar från den här assistenten igen. Hur kan vi hjälpa dig?",
 };
 
 /** Turned down politely, in the customer's language, and the chat stays with the agent (Meta bans open-ended
@@ -131,6 +140,7 @@ export const OFF_TOPIC_REPLIES: Record<Language, string> = {
   de: "Ich kann nur bei unseren Umrah- und Hadsch-Paketen und Ihrer Buchung helfen. Kann ich Ihnen bei etwas zu Ihrer Reise helfen?",
   it: "Posso aiutarla solo con i nostri pacchetti Umrah e Hajj e con la sua prenotazione. C'è qualcosa sul suo viaggio con cui posso aiutarla?",
   pt: "Só posso ajudar com os nossos pacotes de Umrah e Hajj e com a sua reserva. Há algo sobre a sua viagem em que possa ajudar?",
+  sv: "Jag kan bara hjälpa till med våra Umrah- och Hajjpaket och din bokning. Är det något om din resa jag kan hjälpa dig med?",
 };
 
 /** The same refusal for a general travel agency (WaAgency.vertical "travel"). The French wording has not been reviewed by a native speaker. */
@@ -144,6 +154,7 @@ export const TRAVEL_OFF_TOPIC_REPLIES: Record<Language, string> = {
   de: "Ich kann nur bei unseren Reisepaketen und Ihrer Buchung helfen. Kann ich Ihnen bei etwas zu Ihrer Reise helfen?",
   it: "Posso aiutarla solo con i nostri pacchetti di viaggio e con la sua prenotazione. C'è qualcosa sul suo viaggio con cui posso aiutarla?",
   pt: "Só posso ajudar com os nossos pacotes de viagem e com a sua reserva. Há algo sobre a sua viagem em que possa ajudar?",
+  sv: "Jag kan bara hjälpa till med våra resepaket och din bokning. Är det något om din resa jag kan hjälpa dig med?",
 };
 
 /** "Are you a real person or a bot?" Never claims to be human (CLAUDE.md 3.1), and offers a person. */
@@ -158,6 +169,7 @@ export function identityReply(language: Language, agentName: string, agencyName:
     de: `Ich bin ${agentName}, der virtuelle Assistent von ${agencyName}. Ich beantworte Fragen zu unseren Paketen, und jemand aus unserem Team übernimmt, wann immer Sie möchten.`,
     it: `Sono ${agentName}, l'assistente virtuale di ${agencyName}. Posso rispondere alle domande sui nostri pacchetti e una persona del nostro team può intervenire quando vuole.`,
     pt: `Sou ${agentName}, o assistente virtual da ${agencyName}. Posso responder a perguntas sobre os nossos pacotes, e uma pessoa da nossa equipa pode intervir quando quiser.`,
+    sv: `Jag är ${agentName}, den virtuella assistenten hos ${agencyName}. Jag kan svara på frågor om våra paket, och någon från vårt team kan ta över när du vill.`,
   };
   return text[language];
 }
@@ -173,6 +185,7 @@ const TEAM_BACK: Record<Language, (day: string, time: string) => string> = {
   de: (day, time) => `Unser Team ist am ${day} ab ${time} Uhr wieder da.`,
   it: (day, time) => `Il nostro team torna ${day} alle ${time}.`,
   pt: (day, time) => `A nossa equipa regressa ${day} às ${time}.`,
+  sv: (day, time) => `Vårt team är tillbaka på ${day} kl. ${time}.`,
 };
 
 /** "Our team is back on Monday at 09:00." in the customer's language, or null when the team is open now or has no hours set. */

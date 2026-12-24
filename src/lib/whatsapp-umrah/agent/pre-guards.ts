@@ -14,16 +14,16 @@ function normalize(text: string): string {
     whole trimmed message (not a substring of a longer sentence) - a customer typing "stop worrying, what's
     the price" should not be treated as opting out. */
 const OPT_OUT_WORDS = ["stop", "unsubscribe", "opt out", "optout", "إيقاف", "ايقاف", "توقف", "إلغاء الاشتراك", "durdur", "abonelikten çık", "بند کریں", "arrêt", "arrêtez", "arrêter", "désabonner", "se désabonner", "désabonnement",
-  // Spanish, German, Italian, Portuguese. A bare "cancel" is left out on purpose: it usually means a booking.
-  "baja", "darme de baja", "parar", "detener", "stopp", "abmelden", "abbestellen", "ferma", "annulla iscrizione", "disiscrivimi", "pare", "sair", "cancelar subscrição", "cancelar inscrição"];
+  // Spanish, German, Italian, Portuguese, Swedish. A bare "cancel" is left out on purpose: it usually means a booking.
+  "baja", "darme de baja", "parar", "detener", "stopp", "abmelden", "abbestellen", "ferma", "annulla iscrizione", "disiscrivimi", "pare", "sair", "cancelar subscrição", "cancelar inscrição", "avsluta prenumeration", "avregistrera", "avregistrera mig", "sluta"];
 export function isOptOutMessage(text: string): boolean {
   return OPT_OUT_WORDS.includes(normalize(text));
 }
 
-// A single word is too short to guess a language from. Words used in more than one language ("stop", "parar") are left out.
+// A single word is too short to guess a language from. Words used in more than one language ("stop", "parar", the German and Swedish "stopp") are left out.
 const OPT_OUT_LANGUAGE: Partial<Record<string, Language>> = {
   "بند کریں": "ur", durdur: "tr", "abonelikten çık": "tr", "arrêt": "fr", "arrêtez": "fr", "arrêter": "fr", "désabonner": "fr", "se désabonner": "fr", "désabonnement": "fr",
-  baja: "es", "darme de baja": "es", detener: "es", stopp: "de", abmelden: "de", abbestellen: "de", ferma: "it", "annulla iscrizione": "it", disiscrivimi: "it", pare: "pt", sair: "pt", "cancelar subscrição": "pt", "cancelar inscrição": "pt",
+  baja: "es", "darme de baja": "es", detener: "es", abmelden: "de", abbestellen: "de", ferma: "it", "annulla iscrizione": "it", disiscrivimi: "it", pare: "pt", sair: "pt", "cancelar subscrição": "pt", "cancelar inscrição": "pt", "avsluta prenumeration": "sv", avregistrera: "sv", "avregistrera mig": "sv", sluta: "sv",
 };
 /** The language a STOP word belongs to, when the word makes that certain. */
 export const optOutLanguage = (text: string): Language | null => OPT_OUT_LANGUAGE[normalize(text)] ?? null;

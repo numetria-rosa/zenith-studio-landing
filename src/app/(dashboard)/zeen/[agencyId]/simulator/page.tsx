@@ -29,7 +29,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ agen
     tone: settings?.tone === "FORMAL" ? "Formal" : "Warm",
     languages: (settings?.languagesEnabled ?? [...LANGUAGES]).map((l) => l.toUpperCase()).join(" · "),
     hours: settings?.awayMode === "AWAY_MESSAGE_ONLY" ? "Office hours only" : "Open 24/7",
-    handoff: handoffSummary(cleanRules(settings?.handoffRules), currency),
+    handoff: handoffSummary(cleanRules(settings?.handoffRules, currency), currency),
     counts: [
       { label: "Trips", value: counts.TRIP },
       { label: "Packages", value: counts.GROUP_PACKAGE },

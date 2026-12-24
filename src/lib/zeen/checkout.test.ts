@@ -99,8 +99,8 @@ describe("a first purchase", () => {
     const r = await buy({ trialing: true });
     expect(r).toMatchObject({ isNew: true, agencyId: "a1" });
     expect(db.agencies[0]).toMatchObject({ vertical: "travel", agentName: "Zeen" });
-    // All nine languages from the start, as the public page offers.
-    expect(db.agencies[0]!.languages).toEqual(["en", "fr", "es", "ar", "de", "it", "pt", "tr", "ur"]);
+    // All ten languages from the start, as the public page offers.
+    expect(db.agencies[0]!.languages).toEqual(["en", "fr", "es", "ar", "de", "it", "pt", "tr", "sv", "ur"]);
     expect(db.subs[0]!.trialEndsAt!.getTime()).toBeGreaterThan(Date.now() + 2.9 * 86_400_000);
     expect(await withinCap("a1")).toMatchObject({ cap: 20, budgetUsdCents: 31.25 });
     db.used = 20;

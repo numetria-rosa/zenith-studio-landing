@@ -6,7 +6,7 @@ import { toAsciiDigits } from "@/lib/whatsapp-umrah/agent/digits";
 import type { OccasionInput } from "@/lib/whatsapp-umrah/occasions";
 import { formatMoney, type Currency } from "./kb/money";
 import { fromPrice, parseDay, shortDay, tripAvailability, seatStatus, type TripFields } from "./kb/trip";
-import { seasonFor } from "./quote";
+import { englishMonths, seasonFor } from "./quote";
 
 export const MAX_MATCHES = 5;
 
@@ -65,7 +65,7 @@ export type MatchRequest = {
 export type MatchOutcome = { matches: TripMatch[]; cheapest: TripMatch | null; occasion: OccasionInput | null; budget: number | null; basis: "person" | "group"; adults: number | null };
 
 const monthOf = (text: string): number | null => {
-  const t = text.toLowerCase();
+  const t = englishMonths(text).toLowerCase();
   const i = MONTH_NAMES.findIndex((m) => new RegExp(`\\b${m.slice(0, 3)}[a-z]*\\b`).test(t) && (m !== "march" || /\bmar(?:ch)?\b/.test(t)) && (m !== "may" || /\bmay\b/.test(t)));
   return i >= 0 ? i : null;
 };

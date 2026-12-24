@@ -33,7 +33,7 @@ export async function loadTravelContext(agencyId: string, message: string, known
     matchLine = matchPrompt(outcome, currency);
     fewLeft = outcome.matches.flatMap((m) => (m.fewLeft ? [{ name: m.name, ...m.fewLeft }] : []));
   }
-  return { rules: cleanRules(settings?.handoffRules), currency, group, matches, fewLeft, promptLine: groupPackageLine(matches, currency), matchLine, trips, packages };
+  return { rules: cleanRules(settings?.handoffRules, currency), currency, group, matches, fewLeft, promptLine: groupPackageLine(matches, currency), matchLine, trips, packages };
 }
 
 /** Why a reply Zeen is about to send should also bring a person in: an answer marked "then hand over", or an owner rule. */

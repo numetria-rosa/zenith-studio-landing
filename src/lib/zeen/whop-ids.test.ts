@@ -7,9 +7,9 @@ import { ZEEN_PACK_PLAN_IDS, ZEEN_WHOP_PLANS, zeenUpgradePlanId } from "./whop-i
 describe("Zeen's Whop plan ids", () => {
   const ids = [...ZEEN_WHOP_PLANS.map((p) => p.id), ...Object.values(ZEEN_PACK_PLAN_IDS)];
   it("are all filled in and never repeated", () => {
-    expect(ids).toHaveLength(36);
+    expect(ids).toHaveLength(42);
     expect(ids.every((id) => /^plan_[A-Za-z0-9]{10,}$/.test(id))).toBe(true);
-    expect(new Set(ids).size).toBe(36);
+    expect(new Set(ids).size).toBe(42);
   });
   it("sell each tier in each currency, with an upgrade for each currency", () => {
     for (const p of ZEEN_WHOP_PLANS) {

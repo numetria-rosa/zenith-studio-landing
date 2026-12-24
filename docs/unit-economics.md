@@ -209,9 +209,10 @@ which country it came from. Prices a month (Starter / Agency Pro / Business on r
 | EUR | 45 | 89 | 339 | 17 |
 | AED | 179 | 369 | 1,399 | 69 |
 | SAR | 189 | 379 | 1,449 | 69 |
+| SEK | 549 | 1,090 | 3,990 | 199 |
 
-plans.test.ts keeps the margin floors in all six. Whop plans and links: `scripts/create-zeen-country-whop-plans.mjs`, ids in
-`scripts/zeen-pages/whop.json`. No purchase has been tested in CAD, AED or SAR yet.
+plans.test.ts keeps the margin floors in all seven. Whop plans and links: `scripts/create-zeen-country-whop-plans.mjs`, ids in
+`scripts/zeen-pages/whop.json`. No purchase has been tested in CAD, AED, SAR or SEK yet.
 
 | Page | Plan | Checkout link |
 |---|---|---|
@@ -247,6 +248,10 @@ plans.test.ts keeps the margin floors in all six. Whop plans and links: `scripts
 | SA | Starter | https://whop.com/checkout/ch_2A4vdVXwKCzKINv/ |
 | SA | Agency Pro yearly | https://whop.com/checkout/ch_5OQ4WMOQZhp0erz/ |
 | SA | Agency Pro | https://whop.com/checkout/ch_7swyvwUzJ8zj3Ga/ |
+| SE | Starter | https://whop.com/checkout/ch_4zodYkfiRwudYy6/ |
+| SE | Starter yearly | https://whop.com/checkout/ch_TZF6QjZ3GhbmY1w/ |
+| SE | Agency Pro | https://whop.com/checkout/ch_je8S6MIpv1BI73g/ |
+| SE | Agency Pro yearly | https://whop.com/checkout/ch_aAHKHayhf1wzjXm/ |
 
 Yearly (2026-12-07, first in pounds only): the price of 10 months (2 months free), £390 and £790, same 3-day trial and 20 replies. Replies and the
 AI budget still renew each calendar month. With the whole AI budget used, margin is about 79% on Starter and 74% on Agency

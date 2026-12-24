@@ -7,7 +7,7 @@ import { Avatar, Field, GhostButton, GlassButton, Hint, Input, PageHeader, Pill,
 import { ConfirmRemove } from "@/components/zeen/kb/parts";
 import { Modal } from "@/components/wa/ConfirmDialog";
 import { LANGUAGE_NAMES } from "@/lib/whatsapp-umrah/agent/persona";
-import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
+import { LANGUAGES, type Language } from "@/lib/whatsapp-umrah/agent/types";
 import { formatMoney, symbolFor, type Currency } from "@/lib/zeen/kb/money";
 import { zeenPlan } from "@/lib/zeen/plans";
 import { DAYS, RETENTION_CHOICES, hoursSummary, type Days, type SettingsState } from "@/lib/zeen/settings";
@@ -15,7 +15,7 @@ import type { ZeenBilling } from "@/lib/zeen/billing";
 import { buyRepliesAction, cancelPlanAction, saveSettingsAction, upgradePlanAction, type CheckoutResult } from "./actions";
 import { SECTIONS, Section, type SectionId } from "./parts";
 import { OccasionsSection, TeamSection, type OccasionRow, type Person } from "./TeamSections";
-import { useT } from "@/components/wa/i18n";
+import { useLocale, useT, useTr } from "@/components/wa/i18n";
 
 export type SettingsProps = {
   agencyId: string;
@@ -39,12 +39,13 @@ const PRO_ADDS = `Agency Pro: ${PRO.replies.toLocaleString("en-GB")} replies, ${
 const ROW = "flex items-start gap-[14px] border-t border-[rgba(255,255,255,0.06)] py-3";
 
 function SwitchRow({ label, title, note, checked, onChange, locked, children }: { label: string; title: ReactNode; note?: ReactNode; checked: boolean; onChange?: (v: boolean) => void; locked?: boolean; children?: ReactNode }) {
+  const tr = useTr();
   return (
     <div className={ROW}>
       <Toggle aria-label={label} checked={checked} disabled={locked} onChange={onChange ?? (() => {})} />
       <div className="min-w-0 flex-1">
-        <div className="text-[14.5px]">{title}</div>
-        {note && <div className="mt-[2px] text-[12.5px] text-dim">{note}</div>}
+        <div className="text-[14.5px]">{tr(title)}</div>
+        {note && <div className="mt-[2px] text-[12.5px] text-dim">{tr(note)}</div>}
       </div>
       {children}
     </div>
@@ -53,6 +54,8 @@ function SwitchRow({ label, title, note, checked, onChange, locked, children }: 
 
 export function SettingsView(p: SettingsProps) {
   const t = useT();
+  const locale = useLocale();
+  const languageName = (l: Language) => { const n = new Intl.DisplayNames([locale], { type: "language" }).of(l) ?? LANGUAGE_NAMES[l]; return n.charAt(0).toLocaleUpperCase(locale) + n.slice(1); };
   const router = useRouter();
   const [saved, setSaved] = useState(p.initial);
   const [s, setS] = useState(p.initial);
@@ -163,7 +166,7 @@ export function SettingsView(p: SettingsProps) {
                   return (
                     <button key={l} type="button" aria-pressed={on} onClick={() => set({ languages: on ? s.languages.filter((x) => x !== l) : [...s.languages, l] })} className={cx("inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-[14px] text-[14px] focus-visible:outline-2 focus-visible:outline-cyan", on ? "border-[rgba(61,220,151,0.45)] bg-[rgba(61,220,151,0.08)]" : "border-[rgba(255,255,255,0.10)] bg-[rgba(255,255,255,0.02)] text-mist")}>
                       <ZIcon name={on ? "check" : "plus"} size={14} className={on ? "text-mint-text" : undefined} />
-                      {LANGUAGE_NAMES[l]}
+                      {languageName(l)}
                     </button>
                   );
                 })}
@@ -202,10 +205,10 @@ export function SettingsView(p: SettingsProps) {
                   <Input aria-label={t("Trip value limit")} inputMode="numeric" className="h-9! w-[100px]! text-[14px]!" value={s.rules.tripValue.over || ""} onChange={(e) => set({ rules: { ...s.rules, tripValue: { ...s.rules.tripValue, over: number(e.target.value) } } })} />
                 </div>
               </SwitchRow>
-              <SwitchRow label={t("Group size rule")} title={`Group of ${s.rules.groupSize.min} or more travellers`} checked={s.rules.groupSize.on} onChange={(on) => set({ rules: { ...s.rules, groupSize: { ...s.rules.groupSize, on } } })}>
+              <SwitchRow label={t("Group size rule")} title={t("Group of {n} or more travellers", { n: s.rules.groupSize.min })} checked={s.rules.groupSize.on} onChange={(on) => set({ rules: { ...s.rules, groupSize: { ...s.rules.groupSize, on } } })}>
                 <Input aria-label={t("Group size limit")} inputMode="numeric" className="h-9! w-[100px]! text-[14px]!" value={s.rules.groupSize.min || ""} onChange={(e) => set({ rules: { ...s.rules, groupSize: { ...s.rules.groupSize, min: number(e.target.value) } } })} />
               </SwitchRow>
-              <SwitchRow label={t("Few seats left rule")} title="A trip Zeen offers is nearly full" note="Zeen still answers, then the team is told so they can close it while seats last. Uses the seats you enter on each departure." checked={s.rules.fewSeats.on} onChange={(on) => set({ rules: { ...s.rules, fewSeats: { on } } })} />
+              <SwitchRow label={t("Few seats left rule")} title={t("A trip Zeen offers is nearly full")} note={t("Zeen still answers, then the team is told so they can close it while seats last. Uses the seats you enter on each departure.")} checked={s.rules.fewSeats.on} onChange={(on) => set({ rules: { ...s.rules, fewSeats: { on } } })} />
               <div className="mt-3">
                 <div className="mb-2 text-[13.5px] text-soft">{t("Send handoffs to")}</div>
                 <div className="flex flex-wrap gap-2">
@@ -238,7 +241,7 @@ export function SettingsView(p: SettingsProps) {
             <Section id="limit" title={t("Monthly reply limit")} intro="A safety cap on what Zeen sends.">
               <div className="flex items-baseline gap-2">
                 <span className="text-[26px] font-semibold">{p.usage.used.toLocaleString("en-GB")}</span>
-                <span className="text-dim">of {p.usage.cap.toLocaleString("en-GB")} {t("replies this month")}</span>
+                <span className="text-dim">{t("of")} {p.usage.cap.toLocaleString("en-GB")} {t("replies this month")}</span>
                 {percent >= 80 && <Pill color="#FFD27A" className="ml-auto">{percent >= 100 ? t("Limit reached") : t("Over 80%")}</Pill>}
               </div>
               <div role="progressbar" aria-label={t("Replies used this month")} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-2 rounded-[4px] bg-[rgba(255,255,255,0.07)]">
@@ -251,7 +254,7 @@ export function SettingsView(p: SettingsProps) {
                   <span className="text-[12.5px] text-dim">{t("One payment. They don’t expire, and are used after your plan’s replies.")}</span>
                 </div>
               )}
-              <Field className="mt-[14px] max-w-[320px]" label={t("Your own lower limit (optional)")} hint={`Meta bills each reply to your WhatsApp account. Leave empty to use your plan's ${p.usage.planCap.toLocaleString("en-GB")}.`}>
+              <Field className="mt-[14px] max-w-[320px]" label={t("Your own lower limit (optional)")} hint={t("Meta bills each reply to your WhatsApp account. Leave empty to use your plan's {n}.", { n: p.usage.planCap.toLocaleString("en-GB") })}>
                 {(id) => <Input id={id} inputMode="numeric" placeholder={p.usage.planCap.toLocaleString("en-GB")} value={s.replyLimit} onChange={(e) => set({ replyLimit: e.target.value })} />}
               </Field>
             </Section>

@@ -43,10 +43,15 @@ export const ZEEN_WHOP_PLANS: ZeenWhopPlan[] = [
   { plan: "GROWTH", currency: "AED", kind: "upgrade", id: "plan_RqkMAvnbJAKSQ" },
   { plan: "GROWTH", currency: "CAD", kind: "upgrade", id: "plan_52mfsCq2PS3D2" },
   { plan: "GROWTH", currency: "SAR", kind: "upgrade", id: "plan_mj1imiTKfxB5Q" },
+  { plan: "STARTER", currency: "SEK", kind: "trial", id: "plan_LwFqJmPlojcRz" },
+  { plan: "GROWTH", currency: "SEK", kind: "trial", id: "plan_CQFb1gZknbYkN" },
+  { plan: "STARTER", currency: "SEK", kind: "trial", yearly: true, id: "plan_ljbqG8lAuHmn4" },
+  { plan: "GROWTH", currency: "SEK", kind: "trial", yearly: true, id: "plan_qiwj2avbDVxK7" },
+  { plan: "GROWTH", currency: "SEK", kind: "upgrade", id: "plan_cOKWon5Dz2JBZ" },
 ];
 
 /** One-time plans for a pack of 500 extra replies. */
-export const ZEEN_PACK_PLAN_IDS: Record<SoldCurrency, string> = { GBP: "plan_fj88bUWGD1w5w", USD: "plan_qtodRIChIGVHU", EUR: "plan_PTPF0r7ZYtoWG", CAD: "plan_3afty01C8VBGo", AED: "plan_Q3KEjO02MX9DB", SAR: "plan_Erem3FUp6UGtY" };
+export const ZEEN_PACK_PLAN_IDS: Record<SoldCurrency, string> = { GBP: "plan_fj88bUWGD1w5w", USD: "plan_qtodRIChIGVHU", EUR: "plan_PTPF0r7ZYtoWG", CAD: "plan_3afty01C8VBGo", AED: "plan_Q3KEjO02MX9DB", SAR: "plan_Erem3FUp6UGtY", SEK: "plan_WadS29Koemgj2" };
 
 export const zeenWhopPlan = (planId: string | null | undefined): ZeenWhopPlan | null => (planId ? (ZEEN_WHOP_PLANS.find((p) => p.id === planId) ?? null) : null);
 export const zeenUpgradePlanId = (currency: SoldCurrency): string => ZEEN_WHOP_PLANS.find((p) => p.kind === "upgrade" && p.currency === currency)?.id ?? "";

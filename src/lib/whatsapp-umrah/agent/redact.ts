@@ -12,7 +12,7 @@ const UK_PHONE = /(?<![\w/.,-])0\d{2,4}[\s.-]?\d{3,4}[\s.-]?\d{3,4}(?![\w/])/g;
 const LONG_NUMBER = /(?<![\w/.,-])\d{9,}(?![\w])/g;
 const UK_POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}\b/gi;
 // "my name is Aisha Khan", "je m'appelle Karim", "mi chiamo Luca". The name is up to two words after the phrase.
-const NAME_INTRO = /(?<![\p{L}])((?:my name is|my name's|i am called|i'm called|je m['’]appelle|mon nom est|mi chiamo|me llamo|ich hei(?:ß|ss)e|mein name ist|me chamo|meu nome é|benim adım|adım|اسمي|میرا نام)\s+)([\p{L}'’-]+(?:\s+[\p{L}'’-]+)?)/giu;
+const NAME_INTRO = /(?<![\p{L}])((?:my name is|my name's|i am called|i'm called|je m['’]appelle|mon nom est|mi chiamo|me llamo|ich hei(?:ß|ss)e|mein name ist|me chamo|meu nome é|jag heter|mitt namn är|benim adım|adım|اسمي|میرا نام)\s+)([\p{L}'’-]+(?:\s+[\p{L}'’-]+)?)/giu;
 
 export function redactPersonal(text: string): string {
   return text

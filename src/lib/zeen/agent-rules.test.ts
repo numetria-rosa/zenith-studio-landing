@@ -16,6 +16,8 @@ const PACKAGES = [
 describe("hand-off rules", () => {
   it("start from the defaults and refuse nonsense", () => {
     expect(cleanRules(null)).toEqual(DEFAULT_RULES);
+    expect(["SEK", "AED", "EUR"].map((c) => cleanRules(null, c as "SEK").tripValue.over)).toEqual([70000, 25000, 5000]);
+    expect(cleanRules({ tripValue: { on: true, over: 40000 } }, "SEK").tripValue.over).toBe(40000);
     expect(cleanRules({ tripValue: { on: false, over: -5 }, groupSize: { on: "yes", min: 1 } })).toEqual({ tripValue: { on: false, over: 5000 }, groupSize: { on: true, min: 8 }, fewSeats: { on: true } });
     expect(cleanRules({ tripValue: { on: true, over: "7,500" }, groupSize: { on: true, min: 12 } }).groupSize.min).toBe(12);
   });

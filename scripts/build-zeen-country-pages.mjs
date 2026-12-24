@@ -13,14 +13,14 @@ const json = (f) => JSON.parse(readFileSync(`scripts/zeen-pages/${f}.json`, "utf
 const LINKS = json("whop").links;
 const UK_CHECKOUTS = { ch_znpSBYfSqqrpBlx: "Starter", ch_JWj6I98xItnZQGz: "Agency Pro", ch_Sgy6U8USfnNyDo7: "Starter yearly", ch_VlDwYX3drBFie06: "Agency Pro yearly" };
 const KEEP = new Set(json("keep"));
-const DICT = Object.fromEntries(["es", "fr", "it", "de", "ar"].map((l) => [l, json(l)]));
+const DICT = Object.fromEntries(["es", "fr", "it", "de", "sv", "ar"].map((l) => [l, json(l)]));
 const EN = { "#departure": "From", "#country": "Country", "#europe": "Europe" };
 
 /* ---------- the country menu ---------- */
 const urlOf = (slug) => (slug === "uk" ? PATH : `${PATH}/${slug}`);
 const SHORT = { GB: "UK", US: "US", AE: "UAE" };
 const regionName = (region, lang) => (lang === "en" && SHORT[region]) || new Intl.DisplayNames([lang], { type: "region" }).of(region);
-const MENU = [["uk", "GB", "GBP"], ["us", "US", "USD"], ["ca", "CA", "CAD"], null, ["es", "ES", "EUR"], ["fr", "FR", "EUR"], ["it", "IT", "EUR"], ["de", "DE", "EUR"], undefined, ["ae", "AE", "English"], ["ae-ar", "AE", "العربية"], ["sa", "SA", "English"], ["sa-ar", "SA", "العربية"]];
+const MENU = [["uk", "GB", "GBP"], ["us", "US", "USD"], ["ca", "CA", "CAD"], null, ["es", "ES", "EUR"], ["fr", "FR", "EUR"], ["it", "IT", "EUR"], ["de", "DE", "EUR"], ["se", "SE", "SEK"], undefined, ["ae", "AE", "English"], ["ae-ar", "AE", "العربية"], ["sa", "SA", "English"], ["sa-ar", "SA", "العربية"]];
 const CODE = { uk: "UK", us: "US", ca: "CA", ae: "UAE", "ae-ar": "UAE", sa: "KSA", "sa-ar": "KSA" };
 function menu(slug, lang, d) {
   const items = MENU.map((m) => (m === null ? `<span class="sep">${d["#europe"]}</span>` : m === undefined ? '<span class="sep" style="padding:0" aria-hidden="true"></span>'
@@ -40,11 +40,11 @@ const fill = (html, name, value) => {
 
 /* ---------- money ---------- */
 const NBSP = "\u00a0";
-const SIGN = { USD: "$", CAD: "$", EUR: "€", AED: "AED", SAR: "SAR" };
-const number = (n, lang) => n.toLocaleString({ en: "en-GB", ar: "en-GB", fr: "fr-FR", es: "de-DE", it: "de-DE", de: "de-DE" }[lang]).replace(/\s/g, NBSP);
+const SIGN = { USD: "$", CAD: "$", EUR: "€", AED: "AED", SAR: "SAR", SEK: "kr" };
+const number = (n, lang) => n.toLocaleString({ en: "en-GB", ar: "en-GB", fr: "fr-FR", es: "de-DE", it: "de-DE", de: "de-DE", sv: "sv-SE" }[lang]).replace(/\s/g, NBSP);
 function money(n, c) {
   if (c.lang === "ar") return `${number(n, "ar")}${NBSP}${c.unit}`;
-  if (c.currency === "EUR") return `${number(n, c.lang)}${NBSP}€`;
+  if (c.currency === "EUR" || c.currency === "SEK") return `${number(n, c.lang)}${NBSP}${SIGN[c.currency]}`;
   return SIGN[c.currency].length > 1 ? `${SIGN[c.currency]}${NBSP}${number(n, "en")}` : `${SIGN[c.currency]}${number(n, "en")}`;
 }
 // Our own prices on the UK page -> the same thing in the country's currency. Any other amount belongs to the sample agency.
@@ -103,7 +103,7 @@ for (const [slug, c] of Object.entries(COUNTRIES)) {
     // The German and French sample messages on an Arabic page say "AED 1,000", not the Arabic word.
     return convert(t, KEEP.has(en) && c.lang === "ar" ? { ...c, lang: "en" } : c, own);
   };
-  // The hero lists the nine languages by their own names; only the cards further down say "English", "French" in the page's language.
+  // The hero lists the ten languages by their own names; only the cards further down say "English", "French" in the page's language.
   const own25 = d.English;
   const cut = uk.indexOf('id="languages"');
   const part = (html, names) => { if (own25) { if (names) d.English = own25; else delete d.English; KEEP[names ? "delete" : "add"]("English"); } return convert(swap(html, say), c, own); };
@@ -116,7 +116,7 @@ for (const [slug, c] of Object.entries(COUNTRIES)) {
     .replace(/<td>([\d,]+)<\/td>/g, (_, n) => `<td>${number(Number(n.replace(/,/g, "")), c.lang)}</td>`)
     .replace('<html lang="en">', `<html lang="${hreflang(slug)}"${c.lang === "ar" ? ' dir="rtl"' : ""}>`)
     .replace(/whop\.com\/checkout\/(ch_\w+)\//g, (_, id) => LINKS[`${slug.replace("-ar", "")} ${UK_CHECKOUTS[id]}`].replace("https://", ""));
-  if (["fr", "es"].includes(c.lang)) html = html.replace('href="/en/privacy"', `href="/${c.lang}/privacy"`);
+  if (["fr", "es", "sv"].includes(c.lang)) html = html.replace('href="/en/privacy"', `href="/${c.lang}/privacy"`);
   html = fill(html, "menu", menu(slug, c.lang, d));
   if (c.lang !== "en") html = html.replace('<header class="nav"', wideNav(1240) + (c.lang === "ar" ? RTL : "") + '\n<header class="nav"');
   // "AED 1,399" is longer than "£299": smaller, so "/ month" stays beside it.

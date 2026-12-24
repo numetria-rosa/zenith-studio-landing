@@ -38,7 +38,7 @@ export function TeamSection({ agencyId, team, meId, isOwner, seats }: { agencyId
       {isOwner && (
         <div className="mt-3 flex items-center gap-3">
           <GlassButton disabled={full} onClick={() => { setNotice(""); setInviting(true); }}><ZIcon name="plus" size={15} />{t("Invite teammate")}</GlassButton>
-          <span className="text-[13px] text-dim">{team.length} of {seats} {t("seats used")}</span>
+          <span className="text-[13px] text-dim">{team.length} {t("of")} {seats} {t("seats used")}</span>
         </div>
       )}
       {notice && <div role="status" className="mt-3 text-[13.5px] text-mint-text">{notice}</div>}

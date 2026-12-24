@@ -47,7 +47,7 @@ describe("Zeen's plans", () => {
     }
   });
   it("pause at these monthly AI budgets, in pounds", () => {
-    expect(CURRENCIES.map((c) => [zeenAiBudgetGbp("STARTER", c), zeenAiBudgetGbp("GROWTH", c)])).toEqual([[3.5, 11], [3, 9.5], [3.5, 10], [3, 9.5], [3, 9.5], [3, 9.5]]);
+    expect(CURRENCIES.map((c) => [zeenAiBudgetGbp("STARTER", c), zeenAiBudgetGbp("GROWTH", c)])).toEqual([[3.5, 11], [3, 9.5], [3.5, 10], [3, 9.5], [3, 9.5], [3, 9.5], [3.5, 10]]);
   });
   it("fit their replies inside the budget in pounds at the planning cost", () => {
     for (const plan of ["STARTER", "GROWTH"] as const) expect(zeenPlan(plan).replies * PLANNING_COST_PER_REPLY_GBP).toBeLessThanOrEqual(zeenAiBudgetGbp(plan, "GBP"));

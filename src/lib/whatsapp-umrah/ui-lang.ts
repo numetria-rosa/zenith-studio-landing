@@ -4,13 +4,14 @@ import { UI_DE } from "./ui-de";
 import { UI_IT } from "./ui-it";
 import { UI_PT } from "./ui-pt";
 import { UI_TR } from "./ui-tr";
+import { UI_SV } from "./ui-sv";
 
 /* The language of the agency dashboard (not the language the agent replies in: that is agent/types.ts LANGUAGES). The English
    text in the code is the key, so a screen without an entry simply shows English. The choice is saved in a cookie by the
    language dropdown; until it is used, the browser's first language is used when the dashboard has it.
    "en" is UK English (the text as written) and "en-US" is the same text with US date and number formats. */
 
-export const UI_LANGS = ["en", "en-US", "fr", "es", "de", "it", "pt", "tr"] as const;
+export const UI_LANGS = ["en", "en-US", "fr", "es", "de", "it", "pt", "tr", "sv"] as const;
 /* Arabic (ui-ar.ts) is translated but hidden until the dashboard is mirrored right to left: add "ar" here, to UI_LANG_META, DICTIONARIES and LOCALES (ar-AE-u-nu-latn). */
 export type UiLang = (typeof UI_LANGS)[number];
 export const UI_LANG_COOKIE = "wa_ui_lang";
@@ -25,9 +26,10 @@ export const UI_LANG_META: Record<UiLang, { native: string; english: string; tag
   it: { native: "Italiano", english: "Italian", flag: "it" },
   pt: { native: "Português", english: "Portuguese", flag: "pt" },
   tr: { native: "Türkçe", english: "Turkish", flag: "tr" },
+  sv: { native: "Svenska", english: "Swedish", flag: "se" },
 };
 
-const DICTIONARIES: Partial<Record<UiLang, Record<string, string>>> = { fr: UI_FR, es: UI_ES, de: UI_DE, it: UI_IT, pt: UI_PT, tr: UI_TR };
+const DICTIONARIES: Partial<Record<UiLang, Record<string, string>>> = { fr: UI_FR, es: UI_ES, de: UI_DE, it: UI_IT, pt: UI_PT, tr: UI_TR, sv: UI_SV };
 
 export function isUiLang(value: unknown): value is UiLang {
   return typeof value === "string" && (UI_LANGS as readonly string[]).includes(value);
@@ -51,5 +53,5 @@ export function fill(text: string, values: Record<string, string | number>): str
 }
 
 /** The date and number locale that goes with the language. */
-const LOCALES: Record<UiLang, string> = { en: "en-GB", "en-US": "en-US", fr: "fr-FR", es: "es-ES", de: "de-DE", it: "it-IT", pt: "pt-PT", tr: "tr-TR" };
+const LOCALES: Record<UiLang, string> = { en: "en-GB", "en-US": "en-US", fr: "fr-FR", es: "es-ES", de: "de-DE", it: "it-IT", pt: "pt-PT", tr: "tr-TR", sv: "sv-SE" };
 export const uiLocale = (lang: UiLang) => LOCALES[lang];

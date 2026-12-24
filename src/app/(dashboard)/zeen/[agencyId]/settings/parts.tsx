@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, ZIcon, type ZIconName } from "@/components/zeen";
+import { useTr } from "@/components/wa/i18n";
 
 export const SECTIONS = [
   { id: "agency", label: "Agency info", icon: "house", color: "#9BDDFF" },
@@ -18,14 +19,15 @@ export const SECTIONS = [
 export type SectionId = (typeof SECTIONS)[number]["id"];
 
 export function Section({ id, title, intro, children }: { id: SectionId; title?: string; intro: ReactNode; children: ReactNode }) {
+  const tr = useTr();
   const s = SECTIONS.find((x) => x.id === id)!;
   return (
     <Card as="section" id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6 px-6 py-[22px]">
       <div className="mb-[18px] flex gap-[14px]">
         <span className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-xl border" style={{ background: `${s.color}1A`, borderColor: `${s.color}40`, color: s.color }}><ZIcon name={s.icon} size={18} /></span>
         <div>
-          <h2 id={`${id}-title`} className="m-0 text-[17px] font-semibold">{title ?? s.label}</h2>
-          <div className="mt-[3px] text-[13.5px] text-mist">{intro}</div>
+          <h2 id={`${id}-title`} className="m-0 text-[17px] font-semibold">{tr(title ?? s.label)}</h2>
+          <div className="mt-[3px] text-[13.5px] text-mist">{tr(intro)}</div>
         </div>
       </div>
       {children}

@@ -199,6 +199,6 @@ describe("what a backup sends back", () => {
   it("is accepted only in the shape our checks rely on", () => {
     const good = right();
     expect(asDraft(good, ["en"])).toEqual(good);
-    for (const bad of [null, "text", { ...good, reply: "  " }, { ...good, language: "sv" }, { ...good, intent: "poem" }, { ...good, kbIdsUsed: "c1" }, { ...good, readyToBook: "yes" }, { ...good, confidence: "high" }, { ...good, leadFields: "none" }]) expect(asDraft(bad, ["en"])).toBeNull();
+    for (const bad of [null, "text", { ...good, reply: "  " }, { ...good, language: "nl" }, { ...good, intent: "poem" }, { ...good, kbIdsUsed: "c1" }, { ...good, readyToBook: "yes" }, { ...good, confidence: "high" }, { ...good, leadFields: "none" }]) expect(asDraft(bad, ["en"])).toBeNull();
   });
 });

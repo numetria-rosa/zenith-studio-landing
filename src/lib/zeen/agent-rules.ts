@@ -18,13 +18,16 @@ const whole = (v: unknown, fallback: number, min: number, max: number) => {
   return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
 };
 
-export function cleanRules(input: unknown): HandoffRules {
+/* The same trip is a bigger number in dirhams, riyals or kronor: 5,000 kronor would send nearly every enquiry to the team. */
+const DEFAULT_OVER: Partial<Record<Currency, number>> = { AED: 25_000, SAR: 25_000, SEK: 70_000 };
+
+export function cleanRules(input: unknown, currency: Currency = "GBP"): HandoffRules {
   const r = isRecord(input) ? input : {};
   const value = isRecord(r.tripValue) ? r.tripValue : {};
   const group = isRecord(r.groupSize) ? r.groupSize : {};
   const few = isRecord(r.fewSeats) ? r.fewSeats : {};
   return {
-    tripValue: { on: typeof value.on === "boolean" ? value.on : DEFAULT_RULES.tripValue.on, over: whole(value.over, DEFAULT_RULES.tripValue.over, 1, 10_000_000) },
+    tripValue: { on: typeof value.on === "boolean" ? value.on : DEFAULT_RULES.tripValue.on, over: whole(value.over, DEFAULT_OVER[currency] ?? DEFAULT_RULES.tripValue.over, 1, 10_000_000) },
     groupSize: { on: typeof group.on === "boolean" ? group.on : DEFAULT_RULES.groupSize.on, min: whole(group.min, DEFAULT_RULES.groupSize.min, 2, 500) },
     fewSeats: { on: typeof few.on === "boolean" ? few.on : DEFAULT_RULES.fewSeats.on },
   };
@@ -35,8 +38,8 @@ export type Group = { adults: number; children: number; infants: number };
 /** "2 personas", "4 Erwachsene": a head count in the other languages. Left alone when children are mentioned, so a
     family is never matched to an adults-only package. */
 function otherLanguageParty(message: string): number | null {
-  if (/(?<!\p{L})(?:niños?|kinder|kind|bambini|bambino|crianças?|enfants?)(?!\p{L})/iu.test(message)) return null;
-  const m = message.match(/(?<!\d)(\d{1,2})\s*(?:personas|adultos|personen|erwachsene|persone|adulti|pessoas|personnes|adultes)(?!\p{L})/iu);
+  if (/(?<!\p{L})(?:niños?|kinder|kind|barn|bambini|bambino|crianças?|enfants?)(?!\p{L})/iu.test(message)) return null;
+  const m = message.match(/(?<!\d)(\d{1,2})\s*(?:personas|adultos|personen|erwachsene|persone|adulti|pessoas|personnes|adultes|personer|vuxna|resenärer)(?!\p{L})/iu);
   const n = m ? Number(m[1]) : 0;
   return n >= 1 && n <= 30 ? n : null;
 }
@@ -69,7 +72,7 @@ export function groupPackageLine(matches: GroupPackage[], currency: Currency): s
   return `GROUP PACKAGES PRICED FOR THIS GROUP (if one fits what they ask about, quote it FIRST, as one price for the whole group, using exactly these figures): ${list}.`;
 }
 
-const PER_PERSON = /(?:[£$€]|(?:AED|SAR|ZAR|TND)\s)\s?(\d(?:[\d,]*\d)?)(?:\.\d+)?\*?\s*(?:per person|pp\b|each|por persona|pro person|a persona|per persona|a testa|por pessoa|par personne)/gi;
+const PER_PERSON = /(?:[£$€]|(?:AED|SAR|SEK|ZAR|TND)\s|(?=\d[\d,]*\s?kr))\s?(\d(?:[\d,]*\d)?)(?:\.\d+)?(?:\s?kr(?:onor)?)?\*?\s*(?:per person|pp\b|each|por persona|pro person|a persona|per persona|a testa|por pessoa|par personne)/gi;
 
 /** What the trip looks like it is worth: the customer's budget, a matching package the reply names, or the travellers times
     the one per-person price the reply gives. Null when there is nothing solid to go on. */

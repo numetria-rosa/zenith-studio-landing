@@ -49,7 +49,7 @@ export const formatAmount = (n: number) => Math.round(n).toLocaleString("en-GB")
 
 /** Parses what a person types into a money field ("4,380", "£4380", " 4 380 ") to a number, or null when it is not a number. */
 export function parseAmount(text: string): number | null {
-  const cleaned = text.replace(/AED|SAR|[£$€,\s]/g, "");
+  const cleaned = text.replace(/AED|SAR|SEK|kr(?:onor)?|[£$€,\s]/g, "");
   if (!cleaned) return null;
   const n = Number(cleaned);
   return Number.isFinite(n) && n >= 0 ? n : null;

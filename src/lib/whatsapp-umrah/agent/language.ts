@@ -12,7 +12,7 @@ const FRENCH_LETTERS = /[éèêàâîôûùœë]/i;
 const FRENCH_STRONG = /\b(?:bonjour|bonsoir|salut|merci|combien|svp|salam alaykoum|s'il vous pla[iî]t|je voudrais|j'aimerais)\b/i;
 const FRENCH_WEAK = /\b(?:je|vous|nous|est|les|des|une|pour|pas|avec|prix|voyage|quel|quelle|quand)\b/gi;
 
-/* Spanish, German, Italian and Portuguese share most of their accented letters with French, so they are told apart by
+/* Spanish, German, Italian, Portuguese and Swedish share most of their accented letters with French, so they are told apart by
    telltale words first: a strong word or letter counts 2, a common word 1, and a language needs 2. */
 const word = (list: string) => new RegExp(`(?<![\\p{L}])(?:${list})(?![\\p{L}])`, "giu");
 const MARKERS: [Language, RegExp, RegExp][] = [
@@ -20,6 +20,7 @@ const MARKERS: [Language, RegExp, RegExp][] = [
   ["de", /ß|(?<![\p{L}])(?:hallo|danke|bitte|guten (?:tag|morgen|abend)|wie ?viel|ich möchte|ich hätte|reise|preis|kostet|buchen)(?![\p{L}])/giu, word("ich|und|der|die|das|für|nicht|mit|ein|eine|ist|wir|personen|wann|gibt")],
   ["it", /(?<![\p{L}])(?:ciao|buongiorno|buonasera|grazie|quanto costa|vorrei|prezzo|viaggio|salve|volo)(?![\p{L}])/giu, word("sono|con|una|gli|della|per favore|persone|bambini|quando|posso|avete|è")],
   ["pt", /[ãõ]|(?<![\p{L}])(?:olá|obrigad[oa]|quanto custa|bom dia|boa tarde|boa noite|gostaria|você|preço|viagem|voo)(?![\p{L}])/giu, word("para|uma|com|não|pessoas|crianças|quando|posso|têm|quero")],
+  ["sv", /å|(?<![\p{L}])(?:hej|hejsan|tack|snälla|hur mycket|god (?:morgon|kväll)|jag vill|jag skulle|vad kostar|kostar|resan|resor|boka)(?![\p{L}])/giu, word("jag|här|mitt|mina|och|är|för|till|med|inte|ett|det|vi|har|kan|när|vad|finns|personer|vuxna|barn|pris")],
 ];
 
 function markedLanguage(text: string, supported: readonly Language[]): Language | null {

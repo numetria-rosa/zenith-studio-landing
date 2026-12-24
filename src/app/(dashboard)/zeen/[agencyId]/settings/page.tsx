@@ -64,7 +64,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ agenc
     days: daysFrom((settings?.businessHours ?? null) as BusinessHours | null),
     timezone,
     awayMessage: settings?.awayMessage ?? "",
-    rules: cleanRules(settings?.handoffRules),
+    rules: cleanRules(settings?.handoffRules, currency),
     recipients: (settings?.handoffRecipientIds ?? []).filter((id) => team.some((m) => m.userId === id)),
     roundRobin: asHandoffMode(settings?.handoffMode) === "round_robin",
     retentionMonths: settings?.retentionMonths ?? 12,

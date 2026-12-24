@@ -20,11 +20,24 @@ export function priceTrip(t: TripFields, seasonIndex: number, p: Party): Priced 
   return { total: p.adults * s.adult + p.children * (s.child ?? s.adult) + p.infants * (t.infantPrice ?? 0), deposit, note: notes.join(" ") || null };
 }
 
+// Month names in Zeen's ten languages, by month number. Whole names only: "mar" is also the sea in Spanish.
+export const MONTH_NAMES = new Map(["en", "fr", "es", "de", "it", "pt", "tr", "sv", "ur", "ar"].flatMap((l) => Array.from({ length: 12 }, (_, m): [string, number] => [new Intl.DateTimeFormat(l, { month: "long" }).format(new Date(2027, m, 15)).toLowerCase(), m])));
+export const ENGLISH = [...MONTH_NAMES.keys()].slice(0, 12);
+/** "14 juni", "14. Juni" and "3 de agosto" as "14 June" and "3 August", so a date is read the same in every language (seen live: a
+    Swedish "14 juni" found no season, 2026-12-24). English dates are left exactly as they are. */
+export const englishMonths = (text: string) =>
+  text.replace(/(\d)?(\.|º|er|:?e)?(\s+)(?:de |d['’])?(\p{L}+)|\p{L}+/giu, (all, digit: string | undefined, _mark, _space, after: string | undefined) => {
+    const month = MONTH_NAMES.get((after ?? all).toLowerCase());
+    if (month === undefined || (after ?? all).toLowerCase() === ENGLISH[month]) return all;
+    const name = ENGLISH[month]!.replace(/^./, (c) => c.toUpperCase());
+    return after ? `${digit ?? ""} ${name}` : name;
+  });
+
 const MONTH = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const LAST_DAY = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 /** Every "14 Jun" or "Aug" in a text. A day range like "14–21 Jun" counts from its first day. */
 const datesIn = (text: string) =>
-  [...text.matchAll(/(?:\b(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s+)?\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/gi)].map((m) => ({ day: m[1] ? Number(m[1]) : null, month: MONTH.indexOf(m[2]!.slice(0, 3).toLowerCase()) }));
+  [...englishMonths(text).matchAll(/(?:\b(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s+)?\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/gi)].map((m) => ({ day: m[1] ? Number(m[1]) : null, month: MONTH.indexOf(m[2]!.slice(0, 3).toLowerCase()) }));
 
 /** The season that covers the customer's travel dates, or null when that isn't certain: a quote must never start on a guessed price.
     Seasons repeat each year here, so years are ignored; two seasons that both fit also give null. */

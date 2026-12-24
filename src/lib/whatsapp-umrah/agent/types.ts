@@ -4,9 +4,9 @@
 
 /** The five languages every agency has. The Umrah agent answers in these only. */
 export const CORE_LANGUAGES = ["en", "ar", "tr", "ur", "fr"] as const;
-/** Every language the agent knows. Travel agencies (Zeen) also have Spanish, German, Italian and Portuguese. In the order the
+/** Every language the agent knows. Travel agencies (Zeen) also have Spanish, German, Italian, Portuguese and Swedish. In the order the
     Zeen settings show them. */
-export const LANGUAGES = ["en", "fr", "es", "ar", "de", "it", "pt", "tr", "ur"] as const;
+export const LANGUAGES = ["en", "fr", "es", "ar", "de", "it", "pt", "tr", "sv", "ur"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 /* Every intent the model can self-report. The three *_question/emergency

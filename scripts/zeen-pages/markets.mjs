@@ -7,10 +7,11 @@ export const PRICES = {
   EUR: { plans: [45, 89, 339], pack: 17 },
   AED: { plans: [179, 369, 1399], pack: 69 },
   SAR: { plans: [189, 379, 1449], pack: 69 },
+  SEK: { plans: [549, 1090, 3990], pack: 199 },
 };
 
 // `dashboard` is the language the buyer's dashboard opens in (added to the checkout's return address).
-// `sample` multiplies the demo chat's prices, so a trip to Bali costs a believable amount in dirhams and riyals.
+// `sample` multiplies the demo chat's prices, so a trip to Bali costs a believable amount in dirhams, riyals and kronor.
 export const COUNTRIES = {
   us: { region: "US", currency: "USD", lang: "en", dashboard: "en-US", airports: ["New York JFK", "Boston"], who: "For US travel agencies", priced: "Priced in US dollars" },
   ca: { region: "CA", currency: "CAD", lang: "en", dashboard: "en", airports: ["Toronto Pearson", "Montreal"], who: "For Canadian travel agencies", priced: "Priced in Canadian dollars" },
@@ -18,6 +19,7 @@ export const COUNTRIES = {
   fr: { region: "FR", currency: "EUR", lang: "fr", dashboard: "fr", airports: ["Paris Charles de Gaulle", "Lyon"] },
   it: { region: "IT", currency: "EUR", lang: "it", dashboard: "it", airports: ["Roma Fiumicino", "Milano"] },
   de: { region: "DE", currency: "EUR", lang: "de", dashboard: "de", airports: ["Frankfurt", "München"] },
+  se: { region: "SE", currency: "SEK", lang: "sv", dashboard: "sv", sample: 10, airports: ["Stockholm Arlanda", "Göteborg Landvetter"] },
   ae: { region: "AE", currency: "AED", lang: "en", dashboard: "en", sample: 5, airports: ["Dubai", "Abu Dhabi"], who: "For UAE travel agencies", priced: "Priced in UAE dirhams" },
   sa: { region: "SA", currency: "SAR", lang: "en", dashboard: "en", sample: 5, airports: ["Riyadh", "Jeddah"], who: "For travel agencies in Saudi Arabia", priced: "Priced in Saudi riyals" },
   "ae-ar": { region: "AE", currency: "AED", lang: "ar", sample: 5, airports: ["دبي", "أبوظبي"], country: "الإمارات", money: "بالدرهم الإماراتي", unit: "درهم" },

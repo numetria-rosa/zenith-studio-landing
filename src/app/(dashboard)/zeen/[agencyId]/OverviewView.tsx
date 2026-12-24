@@ -59,7 +59,7 @@ export async function OverviewView({ agencyId, agency, email, market, overview: 
     <Card className="px-[22px] pb-2 pt-5">
       <div className="mb-2 flex items-center justify-between">
         <MonoLabel>{tl("Setup")}</MonoLabel>
-        <Pill color={setupFinished ? "#3DDC97" : "#FFD27A"}>{done} of {setup.length} {tl("done")}</Pill>
+        <Pill color={setupFinished ? "#3DDC97" : "#FFD27A"}>{done} {tl("of")} {setup.length} {tl("done")}</Pill>
       </div>
       {setup.map((r) => (
         <div key={r.title} className="flex gap-3 border-t border-[rgba(255,255,255,0.06)] py-3">
@@ -216,7 +216,7 @@ export async function OverviewView({ agencyId, agency, email, market, overview: 
               <MonoLabel className="text-cyan-text!">{tl("While you were away · 18:00–09:00")}</MonoLabel>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-[10px]">
-              {([[o.away.chats, "chats"], [o.away.answered, "fully answered"], [o.away.handed, "handed to you"]] as const).map(([n, label]) => (
+              {([[o.away.chats, tl("chats")], [o.away.answered, tl("fully answered")], [o.away.handed, tl("handed to you")]] as const).map(([n, label]) => (
                 <div key={label}>
                   <div className="text-[26px] font-semibold">{n}</div>
                   <div className="mt-[2px] text-[12.5px] text-mist">{label}</div>

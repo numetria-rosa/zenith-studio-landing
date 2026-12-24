@@ -114,7 +114,8 @@ const HEDGE_PHRASES = [/i'm not sure/i, /i don't have that/i, /let me check/i, /
   /no estoy segur/i, /voy a (?:comprobar|verificar|consultar)/i, /d[ée]jeme (?:comprobar|verificar|consultar)/i,
   /ich bin (?:mir )?nicht sicher/i, /ich (?:werde (?:das )?(?:prüfen|nachsehen|klären)|prüfe das|frage nach)/i,
   /non sono sicur/i, /(?:devo|vado a|lasci(?:a|ami|i che)) (?:verificare|controllare)/i, /(?<!\p{L})(?:verifico|controllo) e /iu,
-  /não tenho a certeza/i, /não estou (?:certo|segur)/i, /vou (?:verificar|confirmar com)/i, /deixe-me verificar/i];
+  /não tenho a certeza/i, /não estou (?:certo|segur)/i, /vou (?:verificar|confirmar com)/i, /deixe-me verificar/i,
+  /jag är inte säker/i, /(?:låt mig|jag ska|jag kan) (?:kolla|kontrollera|undersöka)/i, /jag (?:kollar|kontrollerar|återkommer)/i];
 export function hedgeCheck(draft: AgentDraft): GuardFailure | null {
   if (draft.kbIdsUsed.length > 0) return null; // "the team will confirm your dates" after a real answer is fine
   // Models commonly emit typographic apostrophes (U+2019 "'") - normalize
@@ -240,9 +241,9 @@ export function perPersonClaimCheck(draft: AgentDraft, kbContextText: string, cu
   const text = toAsciiDigits(draft.reply);
   // The customer's own numbers (a budget, "under 2000") are theirs, so "under £2,000 per person" is not invented.
   const inKb = new Set([...extractNumericClaims(kbContextText), ...extractNumericClaims(customerMessage)]);
-  for (const m of text.matchAll(/£\s?([\d,]+(?:\.\d+)?)\s*(?:per person|per adult|each|a head|pp\b)/gi)) {
+  for (const m of text.matchAll(/(?:[£$€]|\b(?:AED|SAR|SEK|ZAR)|(?<![\d,.])(?=\d[\d,]*(?:\.\d+)?\s?(?:€|kr\b|SEK\b)))\s?([\d,]+(?:\.\d+)?)\s?(?:€|kr\b|SEK\b)?\s*(?:per person|per adult|each|a head|pp\b)/gi)) {
     const amount = m[1].replace(/,/g, "");
-    if (!inKb.has(amount)) return { guard: "per_person_claim", detail: `reply says £${Number(amount).toLocaleString("en-GB")} is per person, but that figure is not a per-person price in the knowledge base (it looks like a group total)` };
+    if (!inKb.has(amount)) return { guard: "per_person_claim", detail: `reply says ${Number(amount).toLocaleString("en-GB")} is per person, but that figure is not a per-person price in the knowledge base (it looks like a group total)` };
   }
   return null;
 }
@@ -257,6 +258,8 @@ const FALSE_BOOKING_CLAIMS_OTHER = [
   /ich habe .{0,60}(?<!nicht )(?:gebucht|reserviert|bestätigt)\b|ihre (?:buchung|reservierung) (?:ist|wurde) (?:bestätigt|gebucht)/i,
   /(?<!non )ho (?:prenotato|confermato)|la sua prenotazione (?:è|è stata) confermata/i,
   /(?<!não )(?:reservei|confirmei)(?!\p{L})|a sua reserva (?:está|foi) confirmada/iu,
+  /tack för (?:din|er) bokning(?!\p{L})/iu, // said before the team had confirmed anything (live test, 2026-12-24)
+  /(?:jag|vi) har (?:nu )?(?:bokat|reserverat|bekräftat)|(?:din|er) (?:bokning|reservation|resa) (?:är|har blivit) (?:nu )?(?:bekräftad|bokad|reserverad|klar)/i,
 ];
 export function falseBookingClaimCheck(draft: AgentDraft): GuardFailure | null {
   const normalized = draft.reply.replace(/[‘’]/g, "'");

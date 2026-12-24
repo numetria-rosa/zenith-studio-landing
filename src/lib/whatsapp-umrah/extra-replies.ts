@@ -30,9 +30,9 @@ export const EXTRA_PACK_PLAN_IDS: Record<PlanCurrency, string> = {
   EUR: "plan_Ylau7D9dAEbpr",
 };
 
-const CURRENCIES: AgencyCurrency[] = ["GBP", "USD", "CAD", "AUD", "ZAR", "EUR", "AED", "SAR"];
+const CURRENCIES: AgencyCurrency[] = ["GBP", "USD", "CAD", "AUD", "ZAR", "EUR", "AED", "SAR", "SEK"];
 
-/** A pack of 500 replies for each kind of agency: Zeen (travel) has its own prices, sold in the six currencies of zeen/plans.ts. */
+/** A pack of 500 replies for each kind of agency: Zeen (travel) has its own prices, sold in the seven currencies of zeen/plans.ts. */
 const packPrice = (vertical: string | null | undefined, currency: AgencyCurrency) => (vertical === "travel" ? ZEEN_PACK_PRICE[soldCurrency(currency)] : EXTRA_PACK_PRICE_LOCAL[currency as PlanCurrency]);
 
 /** What a pack costs this agency, in the currency it pays its plan in. */
@@ -44,7 +44,7 @@ export async function extraPackOffer(agencyId: string): Promise<{ currency: Agen
   return { currency, price: packPrice(vertical, currency), replies: EXTRA_PACK_REPLIES, vertical };
 }
 
-const SYMBOL: Record<AgencyCurrency, string> = { GBP: "£", USD: "$", CAD: "$", AUD: "$", ZAR: "R", EUR: "€", AED: "AED ", SAR: "SAR " };
+const SYMBOL: Record<AgencyCurrency, string> = { GBP: "£", USD: "$", CAD: "$", AUD: "$", ZAR: "R", EUR: "€", AED: "AED ", SAR: "SAR ", SEK: "SEK " };
 /** "£6", "$9", "$12 CAD", "$13 AUD", "R140": the symbol, then the code where "$" alone would be ambiguous. */
 export function formatPackPrice(currency: AgencyCurrency, price: number): string {
   return `${SYMBOL[currency]}${price.toLocaleString("en-GB")}${currency === "CAD" || currency === "AUD" ? ` ${currency}` : ""}`;

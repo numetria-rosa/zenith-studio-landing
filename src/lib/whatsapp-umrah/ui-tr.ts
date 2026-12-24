@@ -1520,4 +1520,12 @@ export const UI_TR: Record<string, string> = {
   "e.g. 23kg hold + 7kg cabin": "örn. 23 kg bagaj + 7 kg kabin",
   "Filled in from the trip. Change it if this package is different.": "Turdan alındı. Bu paket farklıysa değiştirin.",
   "What each person can bring.": "Her kişinin yanında getirebileceği bagaj.",
+  "Group of {n} or more travellers": "{n} veya daha fazla kişilik grup",
+  "A trip Zeen offers is nearly full": "Zeen'in önerdiği bir tur neredeyse dolu",
+  "Zeen still answers, then the team is told so they can close it while seats last. Uses the seats you enter on each departure.": "Zeen yine yanıt verir, ardından yer varken satışı tamamlaması için ekibe haber verilir. Her kalkışa girdiğiniz koltuk sayısını kullanır.",
+  "chats": "sohbet",
+  "fully answered": "tamamen yanıtlandı",
+  "handed to you": "size aktarıldı",
+  "Meta bills each reply to your WhatsApp account. Leave empty to use your plan's {n}.": "Meta her yanıtı WhatsApp hesabınıza faturalandırır. Planınızdaki {n} yanıtı kullanmak için boş bırakın.",
+  "Your own dates, such as half-terms and holidays. Zeen uses them to match what a customer asks for to your trip dates. They save as soon as you add them.": "Okul tatilleri ve bayramlar gibi kendi tarihleriniz. Zeen, müşterinin isteğini tur tarihlerinizle eşleştirmek için bunları kullanır. Eklediğiniz anda kaydedilir.",
 };

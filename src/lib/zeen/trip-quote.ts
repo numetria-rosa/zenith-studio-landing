@@ -8,7 +8,7 @@ import type { GuardFailure, TripQuoteRequest } from "@/lib/whatsapp-umrah/agent/
 import { formatMoney, type Currency } from "./kb/money";
 import { whoText, type PackageFields } from "./kb/package";
 import { parseDay, type TripFields } from "./kb/trip";
-import { pricePackage, seasonFor } from "./quote";
+import { ENGLISH, englishMonths, MONTH_NAMES, pricePackage, seasonFor } from "./quote";
 
 export type PricedTrip = { id: string; fields: TripFields };
 export type PricedPackage = { id: string; fields: PackageFields };
@@ -54,7 +54,7 @@ export function cleanRequest(input: TripQuoteRequest | null | undefined): TripQu
     adults: count(input.adults) || null,
     childAges: Array.isArray(input.childAges) ? input.childAges.filter((a): a is number => Number.isInteger(a) && a >= 0 && a <= 25).slice(0, 20) : [],
     childrenWithoutAge: count(input.childrenWithoutAge) || null,
-    travelDate: text(input.travelDate),
+    travelDate: text(typeof input.travelDate === "string" ? englishMonths(input.travelDate) : null),
     room: text(input.room),
     extras: Array.isArray(input.extras) ? input.extras.map(text).filter((x): x is string => !!x).slice(0, 10) : [],
   };
@@ -217,8 +217,8 @@ export function quotePrompt(q: QuoteOutcome): string {
 /* ---------- the checks on what the reply says ---------- */
 
 const NUMBER = /\d(?:[\d,]*\d)?(?:\.\d+)?/g;
-const SYMBOL = "(?:[£$€]|(?:AED|SAR|ZAR|TND|GBP|USD|EUR)(?![a-z]))";
-const WORD = "(?:pounds?|dollars?|euros?|libras?|pfund|sterline|dirhams?|riyals?|GBP|USD|EUR|AED|SAR|ZAR|TND|درهم|ريال)(?![a-z])";
+const SYMBOL = "(?:[£$€]|(?:AED|SAR|SEK|ZAR|TND|GBP|USD|EUR)(?![a-z]))";
+const WORD = "(?:pounds?|dollars?|euros?|libras?|pfund|sterline|dirhams?|riyals?|kr(?:onor)?|GBP|USD|EUR|AED|SAR|SEK|ZAR|TND|درهم|ريال)(?![a-z])";
 const PRICE = new RegExp(`${SYMBOL}\\s?\\*?(\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?)|(\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?)\\*?\\s?(?:[£€$]|${WORD})`, "gi");
 
 const bare = (n: string) => n.replace(/,/g, "").replace(/\.0+$/, "");
@@ -235,23 +235,20 @@ export function writtenFiguresCheck(reply: string, sources: string[], now = new 
   return invented.length ? { guard: "calculated_by_ai", detail: `reply states figure(s) that are not written in the knowledge base or calculated by the system: ${invented.join(", ")}. Never add up or work out prices` } : null;
 }
 
-/* A price word and a head count, in Zeen's nine languages. Only used to notice that the model skipped the calculator. */
-const ASKS_PRICE = /how much|price|cost|total|quote|combien|prix|co[uû]te|tarif|cu[aá]nto|precio|cuesta|kostet|kosten|preis|quanto|costa|prezzo|custa|pre[cç]o|ka[cç] |fiyat|ne kadar|كم|سعر|تكلف|قیمت|کتن/i;
-const HEAD_COUNT = /(?<![\d£$€.,])\d{1,2}\s*(?:adults?|people|persons?|pax|travell?ers|of us|adultes?|personnes|adultos?|personas?|erwachsene[nr]?|personen|adulti|persone|adultos|pessoas|yeti[sş]kin|ki[sş]i|بالغ|أشخاص|شخص|افراد|بڑ|لوگ)|(?:for|pour|para|für|per) (?:[2-9]|1\d)(?![\d.,:]| ?(?:nights?|days?|weeks?))/i;
+/* A price word and a head count, in Zeen's ten languages. Only used to notice that the model skipped the calculator. */
+const ASKS_PRICE = /how much|price|cost|total|quote|combien|prix|co[uû]te|tarif|cu[aá]nto|precio|cuesta|kostet|kosten|preis|quanto|costa|prezzo|custa|pre[cç]o|ka[cç] |fiyat|ne kadar|kostar|priset|pris (?:för|på)|vad blir|كم|سعر|تكلف|قیمت|کتن/i;
+const HEAD_COUNT = /(?<![\d£$€.,])\d{1,2}\s*(?:adults?|people|persons?|pax|travell?ers|of us|adultes?|personnes|adultos?|personas?|erwachsene[nr]?|personen|adulti|persone|adultos|pessoas|personer|vuxn(?:a|en)|resenärer|yeti[sş]kin|ki[sş]i|بالغ|أشخاص|شخص|افراد|بڑ|لوگ)|(?:for|pour|para|für|per|för) (?:[2-9]|1\d)(?![\d.,:]| ?(?:nights?|days?|weeks?))/i;
 
 /** The customer asked what it costs for a stated number of travellers. */
 export const asksGroupPrice = (message: string) => ASKS_PRICE.test(message) && HEAD_COUNT.test(message);
 
 /* ---------- the right season's price ---------- */
 
-// Month names in Zeen's nine languages, by month number. Whole names only: "mar" is also the sea in Spanish.
-const MONTH_NAMES = new Map(["en", "fr", "es", "de", "it", "pt", "tr", "ur", "ar"].flatMap((l) => Array.from({ length: 12 }, (_, m): [string, number] => [new Intl.DateTimeFormat(l, { month: "long" }).format(new Date(2027, m, 15)).toLowerCase(), m])));
-const ENGLISH = [...MONTH_NAMES.keys()].slice(0, 12);
 
 /** The one month a customer's message names, in English and with its day if written ("14 June"); null for none or several. */
 export function monthAsked(message: string): string | null {
   const found = new Map<number, string>();
-  for (const m of toAsciiDigits(message).toLowerCase().matchAll(/(?:(\d{1,2})(?:st|nd|rd|th|er|[.º])?\s+(?:of |de |d['’])?|(\p{L}+)\s+)?(?<!\p{L})(\p{L}+)/gu)) {
+  for (const m of toAsciiDigits(message).toLowerCase().matchAll(/(?:(\d{1,2})(?:st|nd|rd|th|er|:?e|[.º])?\s+(?:of |de |d['’])?|(\p{L}+)\s+)?(?<!\p{L})(\p{L}+)/gu)) {
     // The word before is read with it, so it may be a month itself ("March please").
     for (const word of [m[2], m[3]!]) {
       const month = MONTH_NAMES.get(word ?? "");

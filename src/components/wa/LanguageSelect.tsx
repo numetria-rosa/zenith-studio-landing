@@ -18,7 +18,8 @@ const FLAGS = `
 <symbol id="wa-flag-it" viewBox="0 0 30 20"><g clip-path="url(#wa-flag-clip)"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></g></symbol>
 <symbol id="wa-flag-pt" viewBox="0 0 30 20"><g clip-path="url(#wa-flag-clip)"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="4.2" fill="#FFCC00"/><circle cx="12" cy="10" r="2.6" fill="#FF0000"/><rect x="10.6" y="8.4" width="2.8" height="3.4" rx="1" fill="#fff"/></g></symbol>
 <symbol id="wa-flag-ae" viewBox="0 0 30 20"><g clip-path="url(#wa-flag-clip)"><rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#00732F"/><rect y="13.33" width="30" height="6.67" fill="#000"/><rect width="8" height="20" fill="#FF0000"/></g></symbol>
-<symbol id="wa-flag-tr" viewBox="0 0 30 20"><g clip-path="url(#wa-flag-clip)"><rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.25" cy="10" r="4" fill="#E30A17"/><polygon points="15.0,10.0 16.5,9.5 16.5,7.9 17.5,9.2 19.0,8.7 18.0,10.0 19.0,11.3 17.5,10.8 16.5,12.1 16.5,10.5" fill="#fff"/></g></symbol>`;
+<symbol id="wa-flag-tr" viewBox="0 0 30 20"><g clip-path="url(#wa-flag-clip)"><rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.25" cy="10" r="4" fill="#E30A17"/><polygon points="15.0,10.0 16.5,9.5 16.5,7.9 17.5,9.2 19.0,8.7 18.0,10.0 19.0,11.3 17.5,10.8 16.5,12.1 16.5,10.5" fill="#fff"/></g></symbol>
+<symbol id="wa-flag-se" viewBox="0 0 30 20"><g clip-path="url(#wa-flag-clip)"><rect width="30" height="20" fill="#006AA7"/><path d="M10.5 0V20M0 10H30" stroke="#FECC02" stroke-width="4"/></g></symbol>`;
 
 const Flag = ({ code, big }: { code: string; big?: boolean }) => (
   <svg className={`shrink-0 rounded-[3px] shadow-[0_0_0_1px_rgba(255,255,255,.18),0_2px_6px_rgba(0,0,0,.35)] ${big ? "h-4 w-6" : "h-[15px] w-[22px]"}`} aria-hidden="true">
@@ -28,8 +29,8 @@ const Flag = ({ code, big }: { code: string; big?: boolean }) => (
 
 const Tag = ({ children }: { children: string }) => <span className="rounded-md bg-[rgba(255,255,255,.07)] px-1.5 py-0.5 font-mono text-[10.5px] text-[#A9AEBA]">{children}</span>;
 
-/* Room the open menu needs: eight 42px options, the label and the hint line. */
-const MENU_HEIGHT = 470;
+/* Room the open menu needs: nine 42px options, the label and the hint line. */
+const MENU_HEIGHT = 512;
 
 /** The dashboard language picker. Saves the choice in a cookie, then reloads the page's server data. The menu is fixed-positioned so the sidebar's scroll area cannot clip it. */
 export function LanguageSelect() {

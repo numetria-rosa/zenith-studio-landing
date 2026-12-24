@@ -27,8 +27,8 @@ describe("Zeen's prices per currency", () => {
       expect(zeenWhopPlan(id), name).toMatchObject({ currency, plan: name.startsWith("Starter") ? "STARTER" : "GROWTH", kind: name.startsWith("Pro upgrade") ? "upgrade" : "trial" });
       expect(!!zeenWhopPlan(id)!.yearly).toBe(name.includes("yearly"));
     }
-    expect(["CAD", "AED", "SAR"].map((c) => marketForWhopPlanId(whop.plans[`Starter ${c}` as keyof typeof whop.plans]))).toEqual([{ market: "CA", currency: "CAD" }, { market: "AE", currency: "AED" }, { market: "SA", currency: "SAR" }]);
-    expect(["AE", "SA", "EU"].map((m) => resolveTimezone(null, m))).toEqual(["Asia/Dubai", "Asia/Riyadh", "Europe/Paris"]);
+    expect(["CAD", "AED", "SAR", "SEK"].map((c) => marketForWhopPlanId(whop.plans[`Starter ${c}` as keyof typeof whop.plans]))).toEqual([{ market: "CA", currency: "CAD" }, { market: "AE", currency: "AED" }, { market: "SA", currency: "SAR" }, { market: "SE", currency: "SEK" }]);
+    expect(["AE", "SA", "EU", "SE"].map((m) => resolveTimezone(null, m))).toEqual(["Asia/Dubai", "Asia/Riyadh", "Europe/Paris", "Europe/Stockholm"]);
   });
 });
 
@@ -52,7 +52,7 @@ describe.each(Object.entries(COUNTRIES))("Zeen's page for %s", (slug, c) => {
     const shape = (h: string) => h.replace(/<style>[\s\S]*?<\/style>|<!--countries:menu-->[\s\S]*?<!--\/countries:menu-->/g, "").match(/<\/?[a-z]+\d?/g);
     expect(shape(html)).toEqual(shape(uk));
     expect(html).toMatch(new RegExp(`<html lang="${c.lang}-${c.region}"${c.lang === "ar" ? ' dir="rtl"' : ""}>`));
-    expect(html.match(/<nav class="ccp"[\s\S]*?<\/nav>/)![0].match(/<a /g)).toHaveLength(11);
+    expect(html.match(/<nav class="ccp"[\s\S]*?<\/nav>/)![0].match(/<a /g)).toHaveLength(12);
     expect(html).toContain(`href="/demo/uk/zeen-travel-advisor/${slug}" aria-current="page"`);
     const lang = c.lang as "en";
     expect(html).toContain(HOLDING_MESSAGES[lang]);

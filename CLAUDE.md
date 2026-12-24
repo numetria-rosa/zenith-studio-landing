@@ -62,7 +62,7 @@ infrastructure:
   market; the French wording has not been reviewed by a native speaker). Detect and reply in whatever
   the customer used for *that message*, not a conversation-level
   setting. **Zeen (the general travel agent) also answers in Spanish,
-  German, Italian and Portuguese** (added by the user 2026-11-28); the
+  German, Italian and Portuguese** (added by the user 2026-11-28) **and Swedish** (2026-12-24); the
   Umrah agent keeps the five above (see `languagesFor` in vertical.ts).
   No fixed reply other than the English has been reviewed by a native
   speaker.
@@ -212,10 +212,10 @@ The agent:
   The "WhatsApp AI Travel Advisor | Zeen" card replaced the Umrah agent's on the landing page and /services; its demos remain.
   zeen-page.test.ts fails if the page's prices, limits or checkout links drift from the product.
 
-- **Zeen's country pages (2026-12-24):** `/demo/uk/zeen-travel-advisor/<us|ca|es|fr|it|de|ae|ae-ar|sa|sa-ar>`, chosen from the
+- **Zeen's country pages (2026-12-24):** `/demo/uk/zeen-travel-advisor/<us|ca|es|fr|it|de|se|ae|ae-ar|sa|sa-ar>`, chosen from the
   navbar's country menu; the UK page keeps its address and pounds. They are BUILT from the UK page: edit that one, then run
   `node scripts/build-zeen-country-pages.mjs` (it stops on a sentence with no translation; dictionaries, prices and checkout links
-  are in scripts/zeen-pages/). zeen-country-pages.test.ts fails if a page sells the wrong price, currency or checkout. Translations are
+  are in scripts/zeen-pages/). Sweden (SEK 549 / 1,090 / 3,990, pack 199) also brought Swedish to Zeen's replies and to the dashboard (ui-sv.ts). zeen-country-pages.test.ts fails if a page sells the wrong price, currency or checkout. Translations are
   not natively reviewed; the dashboard has no Arabic yet, so UAE and Saudi buyers get it in English.
 
 ## Rules for whoever is building this
