@@ -52,7 +52,7 @@ describe.each(Object.entries(COUNTRIES))("Zeen's page for %s", (slug, c) => {
     const shape = (h: string) => h.replace(/<style>[\s\S]*?<\/style>|<!--countries:menu-->[\s\S]*?<!--\/countries:menu-->/g, "").match(/<\/?[a-z]+\d?/g);
     expect(shape(html)).toEqual(shape(uk));
     expect(html).toMatch(new RegExp(`<html lang="${c.lang}-${c.region}"${c.lang === "ar" ? ' dir="rtl"' : ""}>`));
-    expect(html.match(/<nav class="ccp"[\s\S]*?<\/nav>/)![0].match(/<a /g)).toHaveLength(12);
+    expect(html.match(/<nav class="ccp"[\s\S]*?<\/nav>/)![0].match(/<a /g)).toHaveLength(14);
     expect(html).toContain(`href="/demo/uk/zeen-travel-advisor/${slug}" aria-current="page"`);
     const lang = c.lang as "en";
     expect(html).toContain(HOLDING_MESSAGES[lang]);

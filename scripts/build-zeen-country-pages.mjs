@@ -14,20 +14,43 @@ const LINKS = json("whop").links;
 const UK_CHECKOUTS = { ch_znpSBYfSqqrpBlx: "Starter", ch_JWj6I98xItnZQGz: "Agency Pro", ch_Sgy6U8USfnNyDo7: "Starter yearly", ch_VlDwYX3drBFie06: "Agency Pro yearly" };
 const KEEP = new Set(json("keep"));
 const DICT = Object.fromEntries(["es", "fr", "it", "de", "sv", "ar"].map((l) => [l, json(l)]));
-const EN = { "#departure": "From", "#country": "Country", "#europe": "Europe" };
+const EN = { "#departure": "From", "#country": "Country", "#europe": "Europe", "#mideast": "Middle East" };
 
 /* ---------- the country menu ---------- */
 const urlOf = (slug) => (slug === "uk" ? PATH : `${PATH}/${slug}`);
-const SHORT = { GB: "UK", US: "US", AE: "UAE" };
-const regionName = (region, lang) => (lang === "en" && SHORT[region]) || new Intl.DisplayNames([lang], { type: "region" }).of(region);
-const MENU = [["uk", "GB", "GBP"], ["us", "US", "USD"], ["ca", "CA", "CAD"], null, ["es", "ES", "EUR"], ["fr", "FR", "EUR"], ["it", "IT", "EUR"], ["de", "DE", "EUR"], ["se", "SE", "SEK"], undefined, ["ae", "AE", "English"], ["ae-ar", "AE", "العربية"], ["sa", "SA", "English"], ["sa-ar", "SA", "العربية"]];
-const CODE = { uk: "UK", us: "US", ca: "CA", ae: "UAE", "ae-ar": "UAE", sa: "KSA", "sa-ar": "KSA" };
+// The everyday short names: the official ones ("Vereinigte Arabische Emirate") do not fit beside the language switch.
+const SHORT = { "en AE": "UAE", "de AE": "VAE", "fr AE": "Émirats", "es AE": "Emiratos", "it AE": "Emirati", "sv AE": "Emiraten", "ar AE": "الإمارات", "ar SA": "السعودية" };
+const regionName = (region, lang) => SHORT[`${lang} ${region}`] ?? new Intl.DisplayNames([lang], { type: "region" }).of(region);
+// A country with an Arabic page has a language switch in its row.
+const MENU = [["uk", "GB", "GBP"], ["us", "US", "USD"], ["ca", "CA", "CAD"], "#europe", ["es", "ES", "EUR"], ["fr", "FR", "EUR"], ["it", "IT", "EUR"], ["de", "DE", "EUR"], ["se", "SE", "SEK"], "#mideast", ["ae", "AE", "AED", "ae-ar"], ["sa", "SA", "SAR", "sa-ar"]];
+const CODE = { ae: "UAE", sa: "KSA" };
+const FLAGS = {
+  GB: '<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/>',
+  US: '<rect width="30" height="20" fill="#fff"/><path d="M0 0h30v1.54H0zM0 3.08h30v1.54H0zM0 6.15h30v1.54H0zM0 9.23h30v1.54H0zM0 12.31h30v1.54H0zM0 15.38h30v1.54H0zM0 18.46h30V20H0z" fill="#B22234"/><rect width="13" height="10.77" fill="#3C3B6E"/>',
+  ES: '<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+  FR: '<rect width="10" height="20" fill="#002654"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE1126"/>',
+  IT: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
+  DE: '<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/>',
+  SE: '<rect width="30" height="20" fill="#006AA7"/><path d="M10.5 0V20M0 10H30" stroke="#FECC02" stroke-width="4"/>',
+  AE: '<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#00732F"/><rect y="13.33" width="30" height="6.67" fill="#000"/><rect width="8" height="20" fill="#FF0000"/>',
+  CA: '<rect width="30" height="20" fill="#fff"/><path d="M0 0h7.5v20H0zM22.5 0H30v20h-7.5z" fill="#D52B1E"/><path d="M15 4l1.2 2.2 1.5-.7-.6 3 1.9-1.6.4 1.1 2-.2-.8 1.8.9.6-3 2.4.3 1.2-3.4-.4v2.6h-.8v-2.6l-3.4.4.3-1.2-3-2.4.9-.6-.8-1.8 2 .2.4-1.1 1.9 1.6-.6-3 1.5.7z" fill="#D52B1E"/>',
+  SA: '<rect width="30" height="20" fill="#006C35"/><path d="M8.5 6.8h13M9.5 9.4h11" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.6 .7"/><path d="M9 13.4h12" stroke="#fff" stroke-width="1"/>',
+};
+const flag = (region) => `<svg class="fl" viewBox="0 0 30 20" aria-hidden="true">${FLAGS[region]}</svg>`;
+const icon = (cls, size, path) => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"></path></svg>`;
 function menu(slug, lang, d) {
-  const items = MENU.map((m) => (m === null ? `<span class="sep">${d["#europe"]}</span>` : m === undefined ? '<span class="sep" style="padding:0" aria-hidden="true"></span>'
-    : `<a href="${urlOf(m[0])}"${m[0] === slug ? ' aria-current="page"' : ""}>${regionName(m[1], lang)}<small>${m[2]}</small></a>`)).join("");
-  const globe = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"></path></svg>';
-  const chev = '<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
-  return `<details class="cc" id="cc"><summary aria-label="${d["#country"]}: ${regionName(MENU.find((m) => m?.[0] === slug)[1], lang)}">${globe}${CODE[slug] ?? slug.toUpperCase()}${chev}</summary><nav class="ccp" aria-label="${d["#country"]}">${items}</nav></details>`;
+  const items = MENU.map((m) => {
+    if (typeof m === "string") return `<span class="sep">${d[m]}</span>`;
+    const [id, region, currency, arabic] = m;
+    const here = slug === id || slug === arabic;
+    const name = regionName(region, lang);
+    const to = arabic && lang === "ar" ? arabic : id;
+    const opt = (s, l, text) => `<a href="${urlOf(s)}" hreflang="${l}" lang="${l}" aria-label="${name}, ${l === "ar" ? "العربية" : "English"}"${s === to ? ' class="on"' : ""}>${text}</a>`;
+    const langs = arabic ? `<span class="ln">${opt(id, "en", "EN")}${opt(arabic, "ar", "عربي")}</span>` : "";
+    return `<div class="r${here ? " on" : ""}">${flag(region)}<a class="m" href="${urlOf(to)}"${here ? ' aria-current="page"' : ""}>${name}</a>${langs}<small>${currency}</small>${icon("ck", 16, "M5 12.5l4.5 4.5L19 7.5")}</div>`;
+  }).join("");
+  const [id, region, currency] = MENU.find((m) => m[0] === slug || m[3] === slug);
+  return `<details class="cc" id="cc"><summary aria-label="${d["#country"]}: ${regionName(region, lang)}, ${currency}">${flag(region)}${CODE[id] ?? id.toUpperCase()}<small>${currency}</small>${icon("chev", 14, "M6 9l6 6 6-6")}</summary><nav class="ccp" aria-label="${d["#country"]}">${items}</nav></details>`;
 }
 const SITE = "https://www.zenith-studio.site";
 const hreflang = (slug) => (slug === "uk" ? "en-GB" : `${COUNTRIES[slug].lang}-${COUNTRIES[slug].region}`);
