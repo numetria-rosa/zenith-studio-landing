@@ -1,4 +1,4 @@
-import { draftRequest, type DraftInput, type DraftResult } from "./draft";
+import { draftRequest, parseDraft, type DraftInput, type DraftResult } from "./draft";
 import { CORE_LANGUAGES, INTENTS, type AgentDraft, type GuardFailure } from "./types";
 
 /* The backup drafters between Groq and Claude (the owner's decision, 2026-12-01: Mistral, then OpenRouter, free tiers for
@@ -80,7 +80,7 @@ async function draftWith(p: Provider, input: DraftInput, failures: GuardFailure[
     const content = body.choices?.[0]?.message?.content;
     let parsed: unknown = null;
     try {
-      parsed = JSON.parse(content ?? "");
+      parsed = parseDraft(content ?? "");
     } catch {
       /* handled below */
     }

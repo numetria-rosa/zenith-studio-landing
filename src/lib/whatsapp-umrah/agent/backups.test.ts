@@ -14,6 +14,7 @@ vi.mock("./escalate", () => ({ escalateDraft: async () => next(model.claude) }))
 vi.mock("../kb/retrieve", () => ({ loadKbChunks: async () => ({ ok: true, chunks: [{ id: "c1", documentId: "t1", content: "FAQ: How much is the deposit? Answer: The deposit is £150 per person.", distance: 0 }] }) }));
 vi.mock("@/lib/db", () => ({ db: { waAgency: { findUnique: async () => ({ name: "Bluewave", vertical: "umrah", agentSettings: null }) }, waKbChunk: { findMany: async () => [] }, waOccasion: { findMany: async () => [] }, waKbDocument: { findMany: async () => [] } } }));
 
+import { parseDraft } from "./draft";
 import { anyOfNullable, asDraft, availableBackups, REST_MS, wakeAll } from "./backups";
 import { BACKUP_DEADLINE_MS, runAgentPipeline } from "./pipeline";
 
@@ -196,6 +197,12 @@ describe("a service in trouble", () => {
 });
 
 describe("what a backup sends back", () => {
+  it("has real line breaks, also when the model escaped them twice", () => {
+    const text = "We have two:\n\n- *Bali Escape*\n- *Maldives Overwater*";
+    const once = JSON.stringify({ reply: text });
+    expect(parseDraft(once)).toEqual({ reply: text });
+    expect(parseDraft(once.replaceAll("\\n", "\\\\n"))).toEqual({ reply: text }); // word for word what the small model sent, 2026-12-25
+  });
   it("is accepted only in the shape our checks rely on", () => {
     const good = right();
     expect(asDraft(good, ["en"])).toEqual(good);

@@ -5,7 +5,7 @@ import { emptyTrip } from "./kb/trip";
 
 /* The whole agent around the calculator, with a scripted model: what reaches the customer when the model's own sum is wrong. */
 
-const model = vi.hoisted(() => ({ groq: [] as unknown[], claude: [] as unknown[], prompts: [] as string[], rules: null as unknown }));
+const model = vi.hoisted(() => ({ groq: [] as unknown[], claude: [] as unknown[], prompts: [] as string[], rules: null as unknown, more: [] as object[] }));
 const next = (queue: unknown[], input: { extraContext?: string }) => {
   model.prompts.push(input.extraContext ?? "");
   const draft = queue.shift();
@@ -19,7 +19,7 @@ vi.mock("@/lib/whatsapp-umrah/kb/retrieve", () => ({ loadKbChunks: async () => (
 vi.mock("@/lib/db", () => ({ db: { waAgency: { findUnique: async () => ({ name: "Bluewave", vertical: "travel", agentSettings: null }) }, waKbChunk: { findMany: async () => [] }, waOccasion: { findMany: async () => [] }, waKbDocument: { findMany: async () => [] } } }));
 vi.mock("./agent-travel", async (original) => ({
   ...(await original<typeof import("./agent-travel")>()),
-  loadTravelContext: async () => ({ rules: model.rules ?? DEFAULT_RULES, currency: "GBP", group: null, matches: [], fewLeft: [], promptLine: "", packages: [], trips: [{ id: "t1", fields: { ...emptyTrip(), name: "Bali Escape", deposit: 200, seasons: [{ name: "Shoulder", dates: "1 Apr – 30 Jun", adult: 1190, child: 830, single: 320 }] } }] }),
+  loadTravelContext: async () => ({ rules: model.rules ?? DEFAULT_RULES, currency: "GBP", group: null, matches: [], fewLeft: [], promptLine: "", packages: [], trips: [{ id: "t1", fields: { ...emptyTrip(), name: "Bali Escape", deposit: 200, seasons: [...model.more, { name: "Shoulder", dates: "1 Apr – 30 Jun", adult: 1190, child: 830, single: 320 }] } }] }),
 }));
 
 import { runAgentPipeline } from "@/lib/whatsapp-umrah/agent/pipeline";
@@ -28,7 +28,7 @@ const ask = { trip: "Bali Escape", adults: 2, childAges: [6], childrenWithoutAge
 const draft = (reply: string, over: Partial<AgentDraft> = {}): AgentDraft => ({ reply, language: "en", intent: "pricing", leadFields: null, handoffReason: null, confidence: 0.9, kbIdsUsed: ["c1"], tripQuote: ask, ...over });
 const run = (message = "Bali for 2 adults and a 6 year old on 14 June, how much?") => runAgentPipeline({ agencyId: "a1", customerMessage: message });
 
-beforeEach(() => { model.groq = []; model.claude = []; model.prompts = []; model.rules = null; });
+beforeEach(() => { model.groq = []; model.claude = []; model.prompts = []; model.rules = null; model.more = []; });
 
 describe("a price question from a travel customer", () => {
   it("replaces the model's wrong sum with the calculated total", async () => {
@@ -74,6 +74,15 @@ describe("a price question from a travel customer", () => {
   it("lets a real price through", async () => {
     model.groq = [draft("Adults are £1,190 per person.", { tripQuote: null })];
     expect((await run("How much per adult?")).action).toBe("reply");
+  });
+  it("says from when the price depends on a date nobody has given yet", async () => {
+    model.more = [{ name: "Peak", dates: "1 Jul – 31 Aug", adult: 1490, child: 1040, single: 380 }];
+    model.groq = [draft("*Bali Escape* is £1,190 per person. When would you like to travel?", { tripQuote: null, intent: "package_info" })];
+    expect(await run("Do you have a honeymoon trip to Bali?")).toMatchObject({ action: "reply", text: "*Bali Escape* is from £1,190 per person. When would you like to travel?" });
+    model.groq = [draft("*Bali Escape* is £1,190 per person. I'll check with the team about the spa.", { tripQuote: null, intent: "other", kbIdsUsed: [] })];
+    expect(await run("Do you do Bali, and is there a spa?")).toMatchObject({ action: "handoff", holdingMessage: "*Bali Escape* is from £1,190 per person. I'll check with the team about the spa." });
+    model.groq = [draft("*Bali Escape* is £1,190 per person.", { tripQuote: null })];
+    expect(await run("How much is it in June?")).toMatchObject({ action: "reply", text: "*Bali Escape* is £1,190 per person." });
   });
   it("applies the owner's hand-off rules to the calculated value", async () => {
     model.rules = { tripValue: { on: true, over: 3000 }, groupSize: { on: false, min: 8 } };

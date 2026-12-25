@@ -3,7 +3,7 @@ import { loadKbChunks, type RetrievedChunk } from "../kb/retrieve";
 import { loadOccasions, occasionsPrompt } from "../occasions";
 import { groupFrom, isKnowledgeGap, withNamedPackages, withoutEmojis } from "@/lib/zeen/agent-rules";
 import { loadTravelContext, teamReasonFor, type TravelContext } from "@/lib/zeen/agent-travel";
-import { asksGroupPrice, depositCheck, depositPrompt, exactQuoteCheck, fillRequest, monthAsked, priceFollowUp, quotePrompt, quoteTrip, seasonPriceCheck, withoutGeneralDeposit, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
+import { asksGroupPrice, depositCheck, depositPrompt, exactQuoteCheck, fillRequest, monthAsked, priceFollowUp, quotePrompt, quoteTrip, seasonPriceCheck, withFrom, withoutGeneralDeposit, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
 import { loadQuotes } from "../kb/quotes";
 import { quoteRequest } from "../kb/quote-sentence";
 import { containsSensitiveData, isIdentityQuestion, isOptOutMessage } from "./pre-guards";
@@ -212,6 +212,10 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     return [...failures, ...figures.filter((f): f is GuardFailure => f !== null)];
   };
 
+  // A calculated quote has its own date; any other price of a trip with seasons is a "from" price until there is one.
+  const priced = (draft: AgentDraft) =>
+    travel && quote.kind !== "ok" ? withFrom(draft.reply, travel.trips, travel.packages, { date: dateFor(draft), history: input.conversationHistory ?? "", asked: draft.tripQuote?.trip, language: draft.language }) : draft.reply;
+
   let firstFailures = check(first.draft);
   promptRuns.push(toPromptRunRecord("DRAFT", drafter.model, first, guardNames(firstFailures), prompt.version));
   // A language the agency has switched off goes to a person (no retry: a second draft would be in the same language).
@@ -229,10 +233,10 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   // knowledge base does not cover. It still goes to the team, but the customer gets that reply (it names what they asked)
   // instead of the generic holding line, and no costlier model is asked to redraft it.
   if (travel && firstFailures.length > 0 && firstFailures.every((f) => f.guard === "hedge" || f.guard === "confidence") && !HARD_HANDOFF_INTENTS.includes(first.draft.intent)) {
-    return withGap(travel, first.draft, handoffResult(plainHandoffReason(first.draft, firstFailures), lang, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns, withoutEmojis(withoutClosingQuestion(first.draft.reply))));
+    return withGap(travel, first.draft, handoffResult(plainHandoffReason(first.draft, firstFailures), lang, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns, withoutEmojis(withoutClosingQuestion(priced(first.draft)))));
   }
   const reply = async (draft: AgentDraft, model: string, triggered: string[]) => {
-    const sent = travel ? { ...draft, reply: withoutEmojis(withoutRepeatedQuestion(draft.reply, input.conversationHistory ?? "")) } : draft;
+    const sent = travel ? { ...draft, reply: withoutEmojis(withoutRepeatedQuestion(priced(draft), input.conversationHistory ?? "")) } : draft;
     return withTeamReason(input.agencyId, travel, sent, replyResult(sent, model, triggered, promptRuns, persona, await resolveSources(input.agencyId, draft.kbIdsUsed)), quote);
   };
   // With a detail missing, even a clean first draft goes round again: it was written before anyone knew what to ask for.

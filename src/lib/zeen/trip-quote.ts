@@ -3,11 +3,11 @@
    strict: anything missing is asked for, and anything the agency has not priced clearly goes to the team. It never guesses.
    Pure; the loading is in agent-travel.ts. */
 
-import { toAsciiDigits } from "@/lib/whatsapp-umrah/agent/digits";
-import type { GuardFailure, TripQuoteRequest } from "@/lib/whatsapp-umrah/agent/types";
+import { plainThousands, toAsciiDigits } from "@/lib/whatsapp-umrah/agent/digits";
+import type { GuardFailure, Language, TripQuoteRequest } from "@/lib/whatsapp-umrah/agent/types";
 import { formatMoney, type Currency } from "./kb/money";
 import { whoText, type PackageFields } from "./kb/package";
-import { parseDay, type TripFields } from "./kb/trip";
+import { fromPrice, parseDay, type TripFields } from "./kb/trip";
 import { ENGLISH, englishMonths, MONTH_NAMES, pricePackage, seasonFor } from "./quote";
 
 export type PricedTrip = { id: string; fields: TripFields };
@@ -275,6 +275,10 @@ export function fillRequest(r: TripQuoteRequest | null | undefined, date: string
 /** The trips (or packages) a text names in full. */
 const tripsNamed = <T extends { fields: { name: string } }>(text: string, trips: T[]) => trips.filter((t) => { const n = plain(t.fields.name); return n.length >= 3 && ` ${plain(text)} `.includes(` ${n} `); });
 
+/** "in the low season", "in winter": a line that says which of the trip's seasons it means.
+    ponytail: only read in English. */
+const namesSeason = (line: string, season: { name: string }) => { const n = plain(season.name); return !!n && new RegExp(`(?<!\\p{L})(?:${n} season|in (?:the )?${n}(?!\\p{L}))`, "u").test(plain(line)); };
+
 /** A customer who asked a price and then sends the date or the head count on its own ("In March, 2 adults") is still asking
     for it. Gives the trip being talked about, or null when that isn't certain (seen with the real model, 2026-12-24). */
 export function priceFollowUp(message: string, history: string, trips: PricedTrip[]): string | null {
@@ -313,12 +317,68 @@ export function seasonPriceCheck(reply: string, trips: PricedTrip[], a: { date: 
     const byDate = a.date ? seasonFor(t.seasons, a.date) : null;
     if (byDate !== null) for (const text of texts) { const bad = wrong(text, byDate); if (bad.length) return fail(byDate, bad, a.date!); }
     for (const line of texts.flatMap((x) => x.split("\n"))) {
-      const labels = t.seasons.flatMap((s, i) => { const n = plain(s.name); return n && new RegExp(`(?<!\\p{L})(?:${n} season|in (?:the )?${n}(?!\\p{L}))`, "u").test(plain(line)) ? [i] : []; });
+      const labels = t.seasons.flatMap((s, i) => (namesSeason(line, s) ? [i] : []));
       const bad = labels.length === 1 ? wrong(line, labels[0]!) : [];
       if (bad.length) return fail(labels[0]!, bad, `the ${t.seasons[labels[0]!]!.name} season`);
     }
   }
   return null;
+}
+
+/* ---------- "from", while there is no date ---------- */
+
+const FROM: Record<Language, string> = { en: "from", fr: "à partir de", es: "desde", ar: "ابتداءً من", de: "ab", it: "a partire da", pt: "a partir de", tr: "en az", sv: "från", ur: "کم از کم" };
+// "for £1,090" becomes "from £1,090", not "for from £1,090".
+const INSTEAD_OF: Partial<Record<Language, RegExp>> = { en: /(?<!\p{L})(?:for|at|of) $/iu, fr: /(?<!\p{L})(?:de|à|pour) $/iu, es: /(?<!\p{L})(?:de|a|por) $/iu, de: /(?<!\p{L})(?:für|von|bei|zu) $/iu, it: /(?<!\p{L})(?:di|a|per) $/iu, pt: /(?<!\p{L})(?:de|a|por) $/iu, sv: /(?<!\p{L})(?:för|på) $/iu };
+// The reply says it already, before the price or, in Turkish and Urdu, after it.
+const SAYS_FROM = /(?<!\p{L})(?:(?:(?:from|starting|lowest) price(?: is| of)?|from|start(?:s|ing)?(?: at)?|as low as|at least|à partir de|dès|desde|a partir d[ea]|ab|da|från|en az|en düşük|başlangıç(?: fiyatı)?|من|کم از کم)(?: (?:just|only|seulement|sólo|solo|nur|appena|apenas|só|endast|bara|sadece|فقط|صرف))?)[\s:]*$/iu;
+const SAYS_FROM_AFTER = /^\*?\s*(?:['’]?[dt][ae]n(?!\p{L})|سے|and up|or more)/iu;
+
+// The customer's own budget is not a price of ours.
+const BUDGET = /budget|presupuesto|orçamento|bütçe|ميزاني|بجٹ/iu;
+
+/** A trip with several seasons has no single price until the date is known, so its lowest one is a "from" price. The model
+    gave "Bali Escape, £1,090 per person" for a trip that costs £1,190 in June (2026-12-25). The word is put in here, in the
+    reply's language, because sending the draft back over one word could end with the customer getting no answer at all. */
+export function withFrom(reply: string, trips: PricedTrip[], packages: PricedPackage[], a: { date: string | null; history: string; asked?: string | null; language: Language }): string {
+  const lines = reply.split("\n");
+  // The trip a line is about: the one it names, else the one named above it, else the one being talked about.
+  const inReply = tripsNamed(reply, trips);
+  const inChat = tripsNamed(a.history, trips);
+  const asked = byName(a.asked, trips, (t) => t.fields.name);
+  // Nothing names it ("El precio por persona es £849"): the one trip that starts at a price in the reply, if no other trip or package has that price.
+  const byPrice = () => {
+    const said = pricesIn(plainThousands(reply, a.language));
+    const has = [...trips.map((t) => t.fields.seasons.flatMap((s) => [s.adult, s.child])), ...packages.map((p) => [p.fields.total])].map((x) => x.map(String));
+    return trips.filter((t) => { const n = String(fromPrice(t.fields)); return said.includes(n) && has.filter((x) => x.includes(n)).length === 1; });
+  };
+  const only = inReply.length || asked || inChat.length ? [] : byPrice();
+  let about: (PricedTrip | PricedPackage)[] = inReply.length === 1 ? inReply : asked ? [asked] : inChat.length === 1 ? inChat : only.length === 1 ? only : [];
+  const of = lines.map((line) => { const here = tripsNamed(line, [...trips, ...packages]); return (about = here.length ? here : about); });
+
+  for (const trip of trips) {
+    const t = trip.fields;
+    const adult = [...new Set(t.seasons.map((s) => s.adult).filter((n): n is number => n !== null))];
+    if (adult.length < 2 || (a.date && seasonFor(t.seasons, a.date) !== null)) continue;
+    const own = lines.flatMap((_, i) => (of[i]!.includes(trip) ? [i] : []));
+    const starts = [Math.min(...adult), fromPrice(t)].map(String);
+    const said = pricesIn(own.map((i) => plainThousands(lines[i]!, a.language)).join("\n"));
+    if (new Set(said.filter((n) => adult.map(String).includes(n))).size !== 1) continue; // none of its prices, or it compares its seasons
+    for (const i of own) {
+      const line = lines[i]!;
+      if (t.seasons.some((s) => namesSeason(line, s))) continue;
+      const price = [...toAsciiDigits(line).matchAll(PRICE)].find((m) => starts.includes(bare(plainThousands(m[1] ?? m[2]!, a.language))) && !BUDGET.test(line.slice(Math.max(0, m.index - 25), m.index + m[0].length + 12)));
+      if (!price) continue;
+      const star = line[price.index - 1] === "*" ? 1 : 0;
+      const before = line.slice(0, price.index - star);
+      if (!SAYS_FROM.test(before) && !SAYS_FROM_AFTER.test(line.slice(price.index + price[0].length))) {
+        const word = /^[\s•-]*$|[.!?] $/.test(before) ? FROM[a.language].replace(/^./u, (c) => c.toUpperCase()) : FROM[a.language];
+        lines[i] = `${before.replace(INSTEAD_OF[a.language] ?? /$^/, "")}${word} ${line.slice(price.index - star)}`;
+      }
+      break; // once is enough
+    }
+  }
+  return lines.join("\n");
 }
 
 /* ---------- the trip's own deposit ---------- */

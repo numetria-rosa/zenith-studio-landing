@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TripQuoteRequest } from "@/lib/whatsapp-umrah/agent/types";
 import { emptyPackage } from "./kb/package";
 import { emptyTrip, tripToText, type TripFields } from "./kb/trip";
-import { byName, childRange, asksGroupPrice, depositCheck, depositPrompt, exactQuoteCheck, withoutGeneralDeposit, fillRequest, monthAsked, priceFollowUp, pricesIn, quotePrompt, quoteTrip, seasonPriceCheck, writtenFiguresCheck, type PricedPackage, type PricedTrip } from "./trip-quote";
+import { byName, childRange, asksGroupPrice, depositCheck, depositPrompt, exactQuoteCheck, withoutGeneralDeposit, fillRequest, monthAsked, priceFollowUp, pricesIn, quotePrompt, quoteTrip, seasonPriceCheck, withFrom, writtenFiguresCheck, type PricedPackage, type PricedTrip } from "./trip-quote";
 
 const bali: TripFields = {
   ...emptyTrip(), name: "Bali Escape", nights: 7,
@@ -312,4 +312,51 @@ describe("the season's own price", () => {
     expect(priceFollowUp("In March, 2 adults", "Customer: Do you do Dubai?\nAI: Yes, Dubai City & Desert.", all)).toBeNull(); // no price asked
     expect(priceFollowUp("In March, 2 adults", `${chat}\nAI: Or Bali Escape.`, all)).toBeNull(); // two trips: not certain
   });
+});
+
+describe("a price while there is no date", () => {
+  const dubai: PricedTrip = { id: "d1", fields: { ...emptyTrip(), name: "Dubai City & Desert", seasons: [{ name: "Summer", dates: "1 May – 30 Sep", adult: 849, child: 620, single: 240 }, { name: "Winter", dates: "1 Oct – 30 Apr", adult: 1090, child: 790, single: 300 }] } };
+  const say = (reply: string, over: Partial<Parameters<typeof withFrom>[3]> = {}) => withFrom(reply, [dubai, ...trips], packages, { date: null, history: "", language: "en", ...over });
+  const same = (reply: string, over: Partial<Parameters<typeof withFrom>[3]> = {}) => expect(say(reply, over)).toBe(reply);
+
+  it("says it starts there, word for word on what the real model sent (2026-12-25)", () => {
+    expect(say("We have two honeymoon options for Bali:\n- *Bali Escape*, 7 nights, 4‑star hotel, £1,090 per person (adult).\n- *Bali Honeymoon for Two*, 7 nights, 4‑star hotel, £2,780 total for 2 adults (about £1,390 per paying person).\nWhen would you like to travel?"))
+      .toBe("We have two honeymoon options for Bali:\n- *Bali Escape*, 7 nights, 4‑star hotel, from £1,090 per person (adult).\n- *Bali Honeymoon for Two*, 7 nights, 4‑star hotel, £2,780 total for 2 adults (about £1,390 per paying person).\nWhen would you like to travel?");
+    expect(say("- *Bali Escape*, 7 nights, *£1,090 per person*\n- *Dubai City & Desert*, 5 nights, £849 per person\n- *Val Thorens Ski Week*, £1,120 per person"))
+      .toBe("- *Bali Escape*, 7 nights, from *£1,090 per person*\n- *Dubai City & Desert*, 5 nights, from £849 per person\n- *Val Thorens Ski Week*, £1,120 per person"); // the ski week has one price
+  });
+  it.each<[Parameters<typeof withFrom>[3]["language"], string, string]>([
+    ["en", "Bali is available for £1,090 per person.", "Bali is available from £1,090 per person."],
+    ["fr", "Le prix est de £1,090 par personne.", "Le prix est à partir de £1,090 par personne."],
+    ["es", "Cuesta £1,090 por persona.", "Cuesta desde £1,090 por persona."],
+    ["de", "Die Reise kostet £1.090 pro Person.", "Die Reise kostet ab £1.090 pro Person."],
+    ["it", "Il viaggio costa £1,090 a persona.", "Il viaggio costa a partire da £1,090 a persona."],
+    ["pt", "O preço é de £1,090 por pessoa.", "O preço é a partir de £1,090 por pessoa."],
+    ["sv", "Resan kostar £1,090 per person.", "Resan kostar från £1,090 per person."],
+    ["tr", "Kişi başı fiyat £1,090.", "Kişi başı fiyat en az £1,090."],
+    ["ar", "السعر £1,090 للشخص.", "السعر ابتداءً من £1,090 للشخص."],
+    ["ur", "قیمت £1,090 فی شخص ہے۔", "قیمت کم از کم £1,090 فی شخص ہے۔"],
+  ])("in %s", (language, before, after) => {
+    expect(say(before, { language, asked: "Bali Escape" })).toBe(after);
+    expect(say(after, { language, asked: "Bali Escape" })).toBe(after); // never twice
+  });
+  it("starts a sentence with a capital", () => expect(say("Yes, we do. £1,090 per person.", { asked: "Bali Escape" })).toBe("Yes, we do. From £1,090 per person."));
+  it("knows the trip from the chat", () => expect(say("It's £1,090 per person.", { history: "Customer: Do you do Bali?\nAI: Yes, *Bali Escape*, 7 nights." })).toBe("It's from £1,090 per person."));
+  it("knows the trip from a price only that trip has, word for word on what the real model sent in Spanish", () =>
+    expect(say("El precio por persona es £849 (adulto) y £620 (niño). El depósito es £150 por persona, con saldo a pagar 8 semanas antes.", { language: "es" }))
+      .toBe("El precio por persona es desde £849 (adulto) y £620 (niño). El depósito es £150 por persona, con saldo a pagar 8 semanas antes."));
+  it("leaves every other reply alone", () => {
+    same("Bali Escape is £1,090 per person.", { date: "14 March" }); // the price for their date
+    same("Bali Escape is £1,190 per person.", { date: "June" });
+    same("Bali Escape is £1,090 from January to March and £1,190 from April to June.");
+    same("*Bali Escape* starts at *£1,090 per person*.");
+    same("Bali Escape, from price: £1,090 per person.");
+    same("Dubai City & Desert is £849 per person in summer.");
+    same("Bali Escape, £1,090'dan başlayan fiyatlarla.", { language: "tr" });
+    same("The deposit for Bali Escape is £200 per person.");
+    same("It's £1,090 per person."); // no telling which trip
+    same("For your budget of £1,090, Bali Escape in March would fit.");
+    same("Bali Escape, à partir de seulement £1,090 par personne.", { language: "fr" });
+  });
+  it("counts a date outside every season as no date", () => expect(say("Bali Escape is £1,090 per person.", { date: "next year" })).toBe("Bali Escape is from £1,090 per person."));
 });

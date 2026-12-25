@@ -107,6 +107,9 @@ export function draftRequest(input: DraftInput, failures: GuardFailure[] = []) {
   };
 }
 
+/** The model's JSON answer. The small models sometimes escape a line break twice, and the customer would read "\n" in the message (seen in tests, 2026-12-25). */
+export const parseDraft = (content: string): unknown => JSON.parse(content.replace(/\\\\n/g, "\\n"));
+
 /** `waitOnRateLimit` false: a rate-limited Groq fails at once, so the next provider answers instead of the customer waiting. */
 export async function draftReply(input: DraftInput, model = DRAFT_MODEL, waitOnRateLimit = true): Promise<DraftResult> {
   const { system: systemPrompt, user: userPrompt, schema, maxTokens } = draftRequest(input);
@@ -128,7 +131,7 @@ export async function draftReply(input: DraftInput, model = DRAFT_MODEL, waitOnR
     const body = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
     const content = body.choices?.[0]?.message?.content;
     if (!content) return { ok: false, error: "empty response from Groq", latencyMs: Date.now() - startedAt };
-    const parsed = JSON.parse(content) as AgentDraft;
+    const parsed = parseDraft(content) as AgentDraft;
     return { ok: true, draft: parsed, promptTokens: body.usage?.prompt_tokens, completionTokens: body.usage?.completion_tokens, latencyMs: Date.now() - startedAt };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Groq draft request failed", latencyMs: Date.now() - startedAt };
