@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { sendAdminAlert, sendPlainEmail } from "@/lib/outreach-mail";
 
 /** Meta's error text, in words an agency owner can act on. The payment one matters most: since 1 Oct 2026
-    service messages are billed, so an account with no payment method gets none of its replies delivered
+    an account with no payment method gets no reply delivered after the 1,000 free ones of the month
     (CLAUDE.md section 2). The numeric codes matched here (131042 payment, 131047/131026 window, 190 token) are from
     memory of Meta's error-code reference, not read from it: check them against the live send errors. */
 export function describeSendError(raw: string): string {

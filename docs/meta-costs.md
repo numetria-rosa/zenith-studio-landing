@@ -1,6 +1,6 @@
 # Meta / WhatsApp costs — verified facts, not assumptions
 
-Verified 2026-09-28 against Meta's own developer documentation. Re-check
+Verified 2026-09-28, prices again 2026-12-25, against Meta's own developer documentation. Re-check
 before relying on any number here after a few months — Meta has changed
 this pricing model multiple times.
 
@@ -19,20 +19,19 @@ the business can send free-form ("service") messages at no per-message
 restriction on content. Outside that window, only a pre-approved template
 message can be sent.
 
-## The October 2026 pricing change (this is imminent, not hypothetical)
+## What Meta charges since 1 October 2026
 
-Historically, non-template messages sent inside an open 24h window were
-free. **That changes 1 October 2026:**
-
-- Service messages sent inside the 24h window become billable, at the
-  same per-market rate as utility and authentication messages. No volume
-  tiers for service messages.
-- Agencies without a payment method on file by 30 September 2026 simply
-  stop having service messages delivered once billing starts on 1
-  October.
-- The 72-hour free entry-point window (Click-to-WhatsApp ads, Facebook
-  call-to-action buttons) is **unchanged** — still free for message
-  delivery regardless of the above.
+- Service messages sent inside the 24h window are billable, at a fixed
+  published rate per market. No volume tiers for service messages.
+- **Each business phone number gets 1,000 free delivered service messages
+  a month.** They don't roll over; Meta charges from the 1,001st.
+- Without a payment method, Meta delivers service messages within those
+  1,000 and none after them.
+- The free entry-point window (Click-to-WhatsApp ads) can stay open **up
+  to 7 days** (it was 72 hours). It opens when the customer writes from
+  the Android or iOS app and the business answers inside the 24h window.
+  Meta charges for no marketing, utility, authentication or service
+  message while it is open.
 
 Sources:
 - https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing
@@ -40,11 +39,11 @@ Sources:
 
 ## What this means for the product
 
-- **Onboarding must say this explicitly**, not softly: "From 1 October
-  2026, WhatsApp charges for messages your team or AI sends back to
-  customers, billed to your own Meta account. Add a payment method in
-  Meta Business Suite before going live." Signing up after this date with
-  no framing at all would be misleading.
+- **Onboarding must say this explicitly**, not softly: Meta gives the
+  number 1,000 free replies a month, by the team or the AI, then charges
+  for each one after that to the agency's own Meta account. The agency
+  should add a payment method in Meta Business Suite before going live,
+  or its replies stop once the free ones are used.
 - **The usage meter tracks two separate things**, per `WaUsageCounter`:
   - `aiReplies` — our plan cap, one increment per AI-sent free-form reply.
   - `templateMessages` — informational, not capped by us, since Meta

@@ -78,13 +78,16 @@ infrastructure:
   outside that window. Enforce in code: a send attempted outside the
   window without a template must fail loudly, not silently drop or
   auto-substitute.
-- **Billing reality, verified 2026-09-28:** non-template ("service")
-  messages inside the open window were free only until **1 October
-  2026**. From that date, service messages bill at the same per-market
-  rate as utility/authentication messages, no volume tiers. Agencies
-  without a payment method on file by 30 Sep 2026 simply stop having
-  service messages delivered. The 72h Click-to-WhatsApp free entry-point
-  window is unchanged. This is Meta billing the *agency's own* WhatsApp
+- **Billing reality, verified again 2026-12-25:** since **1 October
+  2026** Meta charges for non-template ("service") messages inside the
+  open window, at a fixed published rate per market, no volume tiers.
+  But each business phone number gets **1,000 free service messages a
+  month** (no roll-over): Meta charges from the 1,001st. Without a
+  payment method Meta still delivers those 1,000 and nothing after them.
+  A Click-to-WhatsApp free entry-point window can stay open **up to 7
+  days** (it was 72h): the customer must write from a phone and the
+  agency must answer inside the 24h window; everything sent in it is
+  free. This is Meta billing the *agency's own* WhatsApp
   Business Account directly — the agency adds its own payment method in
   Meta Business Suite. Our software price is pure margin; we carry no
   Meta cost risk. State this plainly in onboarding and on the pricing
@@ -116,7 +119,7 @@ infrastructure:
   webhook. Dedupe by `wa_message_id`, idempotent handling. Respond 200
   fast, process async.
 - **Free entry points.** Customers arriving via a Click-to-WhatsApp ad get
-  a 72h free window. Record `entry_point` on the conversation.
+  a free window of up to 7 days. Record `entry_point` on the conversation.
 - **`smb_message_echoes` webhook.** A separate subscribable field from
   `messages` - fires when a staff member sends a message from the
   agency's own WhatsApp Business app rather than through our API. Must
