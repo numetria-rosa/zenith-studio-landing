@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TripQuoteRequest } from "@/lib/whatsapp-umrah/agent/types";
 import { emptyPackage } from "./kb/package";
 import { emptyTrip, tripToText, type TripFields } from "./kb/trip";
-import { byName, childRange, asksGroupPrice, exactQuoteCheck, fillRequest, monthAsked, priceFollowUp, pricesIn, quotePrompt, quoteTrip, seasonPriceCheck, writtenFiguresCheck, type PricedPackage, type PricedTrip } from "./trip-quote";
+import { byName, childRange, asksGroupPrice, depositCheck, depositPrompt, exactQuoteCheck, withoutGeneralDeposit, fillRequest, monthAsked, priceFollowUp, pricesIn, quotePrompt, quoteTrip, seasonPriceCheck, writtenFiguresCheck, type PricedPackage, type PricedTrip } from "./trip-quote";
 
 const bali: TripFields = {
   ...emptyTrip(), name: "Bali Escape", nights: 7,
@@ -148,6 +148,16 @@ describe("the reply can't carry the model's own sums", () => {
   it("requires the calculated total, and no other price", () => {
     expect(exactQuoteCheck("Your total is £3,210 (£600 deposit).", q)).toBeNull();
     expect(exactQuoteCheck("Adults are £1,190 each.", q)?.guard).toBe("quote_missing");
+    expect(exactQuoteCheck("The deposit is £200 per person, so £600 for the three of you.", q, "What would the deposit be for the 3 of us?")).toBeNull();
+    expect(exactQuoteCheck("The deposit is £100 per person.", q, "What would the deposit be for the 3 of us?")?.guard).toBe("quote_missing");
+    expect(exactQuoteCheck("The deposit is £200 per person.", q, "How much is Bali for the 3 of us?")?.guard).toBe("quote_missing");
+    // Word for word: a real model left the total out of this one, 2026-12-25.
+    expect(exactQuoteCheck("Adult price £1,190 each, child price £830, deposit £200 per person.", q, "How much is Bali for 2 adults and a 6 year old on 14 June, and what's the deposit?")?.guard).toBe("quote_missing");
+    for (const only of ["How much is the deposit for 3 people?", "Combien coûte l'acompte pour 3 personnes ?", "Wie viel kostet die Anzahlung für 3 Personen?", "¿Cuánto es el depósito para 3 personas?", "Quanto costa l'acconto per 3 persone?"]) {
+      expect(asksGroupPrice(only)).toBe(false);
+      expect(exactQuoteCheck("£200 deposit per person.", q, only)).toBeNull();
+    }
+    expect(asksGroupPrice("What's the total and the deposit for 3 people?")).toBe(true);
     // £1,490 is a real price in the knowledge base, but it is not part of this quote.
     expect(exactQuoteCheck("Your total is £3,210. Peak would be £1,490.", q)?.guard).toBe("quote_mismatch");
     expect(exactQuoteCheck("Anything", { kind: "none" })).toBeNull();
@@ -195,6 +205,63 @@ describe("the live test of 2026-11-30: Marrakech for 2 adults and 2 children", (
     expect(exactQuoteCheck("The adult rate is £1,190 per person and the child rate is £830 per person.", q)?.guard).toBe("quote_question_missing");
     expect(exactQuoteCheck("To price it exactly I need the travel date. When would you like to go?", q)).toBeNull();
     expect(exactQuoteCheck("Pour calculer le prix, quelle est votre date de départ ?", q)).toBeNull();
+  });
+});
+
+describe("the trip's own deposit", () => {
+  const maldives: PricedTrip = { id: "m1", fields: { ...emptyTrip(), name: "Maldives Overwater", destination: "Maldives", deposit: 500, seasons: [{ name: "Low", dates: "1 May to 31 Oct", adult: 3450, child: 2300, single: null }] } };
+  const dubai: PricedTrip = { id: "d1", fields: { ...emptyTrip(), name: "Dubai City & Desert", destination: "Dubai, UAE", deposit: 150 } };
+  const ski: PricedTrip = { id: "s1", fields: { ...emptyTrip(), name: "Val Thorens Ski Week", destination: "French Alps", deposit: 250 } };
+  const guard = (reply: string, customerMessage = "And how much is the deposit?", history = "", all = [...trips, maldives, dubai]) => depositCheck(reply, all, packages, { history, customerMessage });
+  const chat = "Customer: Tell me about the Maldives trip\nAI: Here are the details for the Maldives Overwater package:\n- Deposit: £500 per person, balance due 8 weeks before";
+  const general = "The deposit is £200 per person, or 20% for trips over £3,000.";
+
+  it("rejects the general rule for a trip that has its own, and says the right one", () => {
+    // Word for word what the real model sent, 2026-12-25.
+    expect(guard(general, undefined, chat)).toMatchObject({ guard: "wrong_deposit", detail: expect.stringContaining("Maldives Overwater, which has its own: 500 per person") });
+    expect(guard(general, "How much is the deposit for the Maldives?")?.guard).toBe("wrong_deposit");
+    expect(guard("The Maldives Overwater deposit is £200 per person.", "What do I pay now?")?.guard).toBe("wrong_deposit");
+    expect(guard("L'acompte est de 200 £ par personne.", "Et l'acompte pour Dubai ?")?.guard).toBe("wrong_deposit");
+    expect(guard("Maldives Overwater is £3,450 per person with a £200 deposit.")?.detail).toMatch(/^200 is not/);
+    expect(guard("The deposit is £200 per person.", "What's the deposit for the Bali honeymoon package?")?.detail).toContain("400 for the group");
+  });
+  it("goes by the last trip talked about, and reads each line of a list for its own trip", () => {
+    expect(guard("The deposit is £500 per person.", undefined, `${chat}\nCustomer: And Dubai?\nAI: Dubai City & Desert is 5 nights.`)?.detail).toContain("Dubai City & Desert");
+    expect(guard("- Maldives Overwater: deposit £500 per person\n- Dubai City & Desert: deposit £500 per person")?.detail).toContain("150 per person");
+  });
+  it.each([
+    [general, "How much is the deposit?", ""], // no trip meant
+    ["The deposit is £500 per person.", "And the deposit?", chat],
+    ["Maldives Overwater is £3,450 per person. The deposit is £500 per person, so your place is held.", "How much is it?", ""],
+    ["Maldives Overwater is £3,450 per person, and a deposit holds your place.", "How much is it?", ""],
+    ["Bali Escape has a deposit of £200 per person.", "And for Bali?", chat],
+    ["The deposit for the Bali Honeymoon for Two package is £400 for the group.", "What's the deposit for the honeymoon package?", ""],
+    [general, "What's the deposit for the ski trip in Val Thorens?", ""], // that trip states none
+    ["Just a deposit; the balance is due 8 weeks before departure.", "Do I pay everything now?", chat],
+    ["A stadium tour of Arsenal is £30 per person.", "Any extras?", chat],
+  ])("allows: %s (%s)", (reply, message, history) => expect(guard(reply, message, history)).toBeNull());
+  it("tells the model whose deposit it is before it answers, and only then", () => {
+    const line = (customerMessage: string, history = "", all = [...trips, maldives, dubai, ski]) => depositPrompt(all, packages, "GBP", { history, customerMessage });
+    expect(line("And how much is the deposit?", chat)).toContain("Maldives Overwater: £500 per person, balance due 8 weeks before.");
+    expect(line("¿Cuánto es el depósito para Dubai?")).toContain("Dubai City & Desert: £150 per person");
+    expect(line("What's the deposit for the Bali honeymoon package?")).toContain("£400 for the group");
+    expect(line("Just a deposit for the ski week?", "", [maldives, dubai, ski])).toContain("Val Thorens Ski Week: £250 per person");
+    expect(line("How much is the deposit?")).toBe(""); // no trip meant: the general answer is right
+    expect(line("How long is the Maldives trip?")).toBe(""); // not about a deposit
+    expect(line("And the deposit?", chat, [{ ...maldives, fields: { ...maldives.fields, deposit: null } }])).toBe(""); // that trip states none
+  });
+  it("takes the general amount out of what the model reads, and nothing else", () => {
+    const kb = [
+      { documentId: "m1", content: "Trip: Maldives Overwater\nDeposit: £500 per person, balance due 8 weeks before" },
+      { documentId: "f1", content: "FAQ: How much is the deposit?\nAnswer (give this word for word): The deposit is £200 per person, or 20% for trips over £3,000. You can pay it by card.\nCategory: Payments" },
+      { documentId: "f2", content: "FAQ: Is my deposit refundable?\nAnswer (give this word for word): Deposits are non-refundable." },
+    ];
+    expect(withoutGeneralDeposit(kb, [{ id: "m1" }]).map((c) => c.content)).toEqual([kb[0]!.content, "FAQ: How much is the deposit?\nYou can pay it by card.\nCategory: Payments", kb[2]!.content]);
+  });
+  it("doesn't take an ordinary word for a trip's name", () => {
+    expect(guard(general, "Do I pay the deposit this week?", "", [maldives, dubai, ski])).toBeNull();
+    expect(guard("L'acconto è di 200 £ a persona.", "Quanto costa l'acconto?", "", [maldives, { id: "c1", fields: { ...emptyTrip(), name: "Costa Rica Adventure", destination: "Costa Rica", deposit: 350 } }])).toBeNull();
+    expect(guard(general, "What's the deposit for Val Thorens?", "", [maldives, dubai, ski])?.detail).toContain("250 per person");
   });
 });
 

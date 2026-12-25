@@ -238,9 +238,13 @@ export function writtenFiguresCheck(reply: string, sources: string[], now = new 
 /* A price word and a head count, in Zeen's ten languages. Only used to notice that the model skipped the calculator. */
 const ASKS_PRICE = /how much|price|cost|total|quote|combien|prix|co[uû]te|tarif|cu[aá]nto|precio|cuesta|kostet|kosten|preis|quanto|costa|prezzo|custa|pre[cç]o|ka[cç] |fiyat|ne kadar|kostar|priset|pris (?:för|på)|vad blir|كم|سعر|تكلف|قیمت|کتن/i;
 const HEAD_COUNT = /(?<![\d£$€.,])\d{1,2}\s*(?:adults?|people|persons?|pax|travell?ers|of us|adultes?|personnes|adultos?|personas?|erwachsene[nr]?|personen|adulti|persone|adultos|pessoas|personer|vuxn(?:a|en)|resenärer|yeti[sş]kin|ki[sş]i|بالغ|أشخاص|شخص|افراد|بڑ|لوگ)|(?:for|pour|para|für|per|för) (?:[2-9]|1\d)(?![\d.,:]| ?(?:nights?|days?|weeks?))/i;
+const DEPOSIT = /deposit|acompte|arrhes|d[ée]p[ôo]t|dep[óo]sito|\bse[ñn]al\b|anticipo|acconto|caparra|sinal|anzahlung|kapora|depozito|ön ödeme|handpenning|anmälningsavgift|عربون|مقدم|إيداع|وديعة|ایڈوانس|ڈپازٹ|بیعانہ|پیشگی/iu;
+// "How much is the deposit for 2 adults?" asks for the deposit, not for the trip's price; "How much is Bali, and what's the deposit?" asks for both.
+const PRICE_OF_DEPOSIT = new RegExp(`(?:${ASKS_PRICE.source})(?:\\s+(?!(?:and|et|y|e|und|och|ve)\\s)[^\\s,;&]+){0,3}?\\s+\\S*?(?:${DEPOSIT.source})`, "giu");
+const asksPrice = (message: string) => ASKS_PRICE.test(message.replace(PRICE_OF_DEPOSIT, " "));
 
 /** The customer asked what it costs for a stated number of travellers. */
-export const asksGroupPrice = (message: string) => ASKS_PRICE.test(message) && HEAD_COUNT.test(message);
+export const asksGroupPrice = (message: string) => asksPrice(message) && HEAD_COUNT.test(message);
 
 /* ---------- the right season's price ---------- */
 
@@ -268,8 +272,8 @@ export function fillRequest(r: TripQuoteRequest | null | undefined, date: string
   return { ...r, travelDate: r.travelDate || date, adults: r.adults || (adultsOnly ? group.adults : null) };
 }
 
-/** The trips a text names in full. */
-const tripsNamed = (text: string, trips: PricedTrip[]) => trips.filter((t) => { const n = plain(t.fields.name); return n.length >= 3 && ` ${plain(text)} `.includes(` ${n} `); });
+/** The trips (or packages) a text names in full. */
+const tripsNamed = <T extends { fields: { name: string } }>(text: string, trips: T[]) => trips.filter((t) => { const n = plain(t.fields.name); return n.length >= 3 && ` ${plain(text)} `.includes(` ${n} `); });
 
 /** A customer who asked a price and then sends the date or the head count on its own ("In March, 2 adults") is still asking
     for it. Gives the trip being talked about, or null when that isn't certain (seen with the real model, 2026-12-24). */
@@ -317,6 +321,71 @@ export function seasonPriceCheck(reply: string, trips: PricedTrip[], a: { date: 
   return null;
 }
 
+/* ---------- the trip's own deposit ---------- */
+
+// Words in a trip's name that don't tell which trip a customer means: "do I pay this week?" is not the Ski Week, and the
+// Italian "quanto costa" is not Costa Rica.
+const VAGUE = /^(?:this|that|with|from|your|what|when|week|weekend|nights?|days?|trips?|tours?|holidays?|travel|packages?|family|group|city|summer|winter|deposit|people|adults?|child(?:ren)?|three|four|five|seven|first|last|next|best|full|half|costa)$/;
+const SHORT_PLACE = /^(?:ski|goa|rio|fez|uae|usa)$/;
+
+type Chat = { history: string; customerMessage: string };
+type OwnDeposit = { trip: string; per: string; place: string; prices: (number | null)[]; fields: { name: string; deposit: number | null; balanceDue: string } };
+const withDeposits = (trips: PricedTrip[], packages: PricedPackage[]): OwnDeposit[] => [
+  ...trips.map((t) => ({ trip: t.id, per: "per person", place: t.fields.destination, prices: t.fields.seasons.flatMap((s) => [s.adult, s.child]), fields: t.fields })),
+  ...packages.map((p) => ({ trip: p.fields.tripRef ?? p.id, per: "for the group", place: "", prices: [p.fields.total], fields: p.fields })),
+];
+
+/** The trips a text is about: named in full, else the one trip (with its packages) that has the words used: "the Maldives". */
+function tripsMeant(text: string, all: OwnDeposit[]): OwnDeposit[] {
+  const full = tripsNamed(text, all);
+  if (full.length) return full;
+  const said = new Set(plain(text).split(" ").filter((w) => (w.length > 3 ? !VAGUE.test(w) : SHORT_PLACE.test(w))));
+  const hits = all.map((x) => ({ x, n: new Set(plain(`${x.fields.name} ${x.place}`).split(" ").filter((w) => said.has(w))).size }));
+  const most = Math.max(0, ...hits.map((h) => h.n));
+  const best = most ? hits.filter((h) => h.n === most).map((h) => h.x) : [];
+  return new Set(best.map((x) => x.trip)).size === 1 ? best : [];
+}
+
+/** What this message is about, else the last thing the customer and Zeen were on. Empty when one of them states no deposit of
+    its own: the agency's general rule may be meant for it.
+    ponytail: a trip known only by another name or alphabet isn't recognised, and the prompt's rule 9 is all there is. */
+const ownDeposits = (about: OwnDeposit[]) => (about.every((x) => x.fields.deposit) ? about : []);
+const depositsInChat = (all: OwnDeposit[], a: Chat) => ownDeposits([a.customerMessage, ...a.history.split(/\n(?=(?:Customer|AI): )/).reverse()].map((t) => tripsMeant(t, all)).find((x) => x.length) ?? []);
+
+/** Asked about a deposit, the model is told whose deposit it is before it answers. With only the knowledge base in front of
+    it, it gave the general FAQ's £200 for a trip whose own £500 it had given one message before (2026-12-25). "" when no trip
+    is meant, or it states none: the agency's general answer is the right one. */
+export function depositPrompt(trips: PricedTrip[], packages: PricedPackage[], currency: Currency, a: Chat): string {
+  const about = DEPOSIT.test(a.customerMessage) ? depositsInChat(withDeposits(trips, packages), a) : [];
+  return about.length ? `THE DEPOSIT THEY ARE ASKING ABOUT (answer for ${about.length > 1 ? "these" : "this one"} only, list no other trip): ${about.map((x) => `${x.fields.name}: ${formatMoney(x.fields.deposit!, currency)} ${x.per}, balance due ${x.fields.balanceDue.toLowerCase()}`).join("; ")}.` : "";
+}
+
+/** The knowledge base as the model sees it then: the general answers without their deposit amounts. An FAQ is stored with
+    "give this word for word", and told not to, two models still did (2026-12-25). They can't copy what they don't see. */
+export function withoutGeneralDeposit<T extends { documentId: string; content: string }>(chunks: T[], own: { id: string }[]): T[] {
+  const ids = new Set(own.map((x) => x.id));
+  return chunks.map((c) => (ids.has(c.documentId) ? c : { ...c, content: c.content.split(/(?<=[.!?؟۔]\s|\n)/).filter((s) => !(DEPOSIT.test(s) && pricesIn(s).length)).join("") }));
+}
+
+/** And checked afterwards: a reply that states a deposit for a trip with its own must give that one. The general rule is in
+    the knowledge base too, so writtenFiguresCheck lets it through. Which trip: the one named in that sentence, else in the
+    reply, else in the chat. */
+export function depositCheck(reply: string, trips: PricedTrip[], packages: PricedPackage[], a: Chat): GuardFailure | null {
+  const all = withDeposits(trips, packages);
+  const inReply = tripsNamed(reply, all);
+  for (const part of reply.split(/\n|(?<=[.!?؟۔])\s+/)) {
+    const said = DEPOSIT.test(part) ? pricesIn(part) : [];
+    if (!said.length) continue;
+    const here = tripsNamed(part, all);
+    const about = here.length ? ownDeposits(here) : inReply.length ? ownDeposits(inReply) : depositsInChat(all, a);
+    if (!about.length || about.some((x) => said.includes(String(x.fields.deposit)))) continue;
+    // "£3,450 per person, and a deposit holds your place" gives the price, not a deposit.
+    const wrong = said.filter((n) => !about.some((x) => x.prices.includes(Number(n))));
+    if (wrong.length) return { guard: "wrong_deposit", detail: `${wrong.join(", ")} is not the deposit of ${about.map((x) => `${x.fields.name}, which has its own: ${x.fields.deposit} ${x.per}`).join("; ")}. Give that deposit, never the general rule, and don't multiply it` };
+  }
+  return null;
+}
+
 /** When the system has calculated a quote, the reply must give that total and no price from outside the quote. When it
     still needs a detail, the reply must ask for it: one that only lists per-person prices leaves the customer with no total
     and no question (seen live, 2026-11-30: "the total would be the sum of those amounts"). */
@@ -324,7 +393,9 @@ export function exactQuoteCheck(reply: string, q: QuoteOutcome, customerMessage 
   if (q.kind === "ask") return /[?؟？]/.test(reply) ? null : { guard: "quote_question_missing", detail: `reply must ask the customer for ${q.need}, because the total can't be worked out without it` };
   if (q.kind !== "ok") return null;
   const said = pricesIn(reply);
-  if (!numbersIn(reply).includes(String(q.total))) return { guard: "quote_missing", detail: `reply must give the calculated total, ${q.total}` };
+  // Asked only for the deposit, the calculated deposit is a full answer (a right "£500 per person" was handed to the team, 2026-12-25).
+  const deposit = DEPOSIT.test(customerMessage) && !asksPrice(customerMessage) ? pricesIn(q.lines.find((l) => l.startsWith("Deposit")) ?? "") : [];
+  if (!numbersIn(reply).includes(String(q.total)) && !deposit.some((n) => said.includes(n))) return { guard: "quote_missing", detail: `reply must give the calculated total, ${q.total}` };
   const allowed = new Set([...q.lines.flatMap(numbersIn), ...pricesIn(customerMessage)]);
   const other = [...new Set(said.filter((n) => !allowed.has(n)))];
   return other.length ? { guard: "quote_mismatch", detail: `reply mentions price(s) that are not part of this customer's quote: ${other.join(", ")}` } : null;

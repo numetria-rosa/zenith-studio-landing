@@ -3,7 +3,7 @@ import { loadKbChunks, type RetrievedChunk } from "../kb/retrieve";
 import { loadOccasions, occasionsPrompt } from "../occasions";
 import { groupFrom, isKnowledgeGap, withNamedPackages, withoutEmojis } from "@/lib/zeen/agent-rules";
 import { loadTravelContext, teamReasonFor, type TravelContext } from "@/lib/zeen/agent-travel";
-import { asksGroupPrice, exactQuoteCheck, fillRequest, monthAsked, priceFollowUp, quotePrompt, quoteTrip, seasonPriceCheck, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
+import { asksGroupPrice, depositCheck, depositPrompt, exactQuoteCheck, fillRequest, monthAsked, priceFollowUp, quotePrompt, quoteTrip, seasonPriceCheck, withoutGeneralDeposit, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
 import { loadQuotes } from "../kb/quotes";
 import { quoteRequest } from "../kb/quote-sentence";
 import { containsSensitiveData, isIdentityQuestion, isOptOutMessage } from "./pre-guards";
@@ -133,7 +133,6 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   }
 
   const retrieval = await loadKbChunks(input.agencyId, input.customerMessage);
-  const kbContext = retrieval.ok ? formatKbContext(retrieval.chunks) : "";
   // Everything the model may use besides the knowledge base chunks: the worked-out quotes table, the agency's
   // occasions calendar, and what this customer has already told us. All of it is the agency's or the customer's own
   // facts, so a reply may quote it (it joins the text the grounding check reads).
@@ -145,7 +144,11 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   const quoteLine = request ? `QUOTE FOR THIS CUSTOMER (worked out in code: when you state a total, deposit or balance for them, use exactly these figures): ${request.sentence}` : "";
   const vertical = await loadVertical(input.agencyId);
   const travel = vertical === "travel" ? await loadTravelContext(input.agencyId, input.customerMessage, input.knownFields) : null;
-  const extraContext = [quotes.text, quoteLine, travel?.promptLine, travel?.matchLine, occasionsPrompt(await loadOccasions(input.agencyId)), known].filter(Boolean).join("\n\n");
+  const chat = { history: input.conversationHistory ?? "", customerMessage: input.customerMessage };
+  const depositLine = travel ? depositPrompt(travel.trips, travel.packages, travel.currency, chat) : "";
+  const chunks = retrieval.ok ? retrieval.chunks : [];
+  const kbContext = formatKbContext(travel && depositLine ? withoutGeneralDeposit(chunks, [...travel.trips, ...travel.packages]) : chunks);
+  const extraContext = [quotes.text, quoteLine, travel?.promptLine, travel?.matchLine, depositLine, occasionsPrompt(await loadOccasions(input.agencyId)), known].filter(Boolean).join("\n\n");
   const prompt = systemPromptFor(vertical);
   // Contact details and names are taken out of the customer's own text before ANY model sees it (redact.ts). The checks below read the originals.
   const draftInput = { customerMessage: redactPersonal(input.customerMessage), kbContext, extraContext, conversationHistory: redactPersonal(input.conversationHistory ?? ""), persona: personaPrompt(persona), systemPrompt: prompt.text, languages: languagesFor(vertical), tripQuote: !!travel };
@@ -204,8 +207,8 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     const said = plainThousands(draft.reply, draft.language);
     const asked = plainThousands(input.customerMessage, draft.language);
     const figures = [writtenFiguresCheck(said, [kbContext, promptContext, asked, input.conversationHistory ?? ""]), exactQuoteCheck(said, quote, asked)];
-    // A calculated quote is already in its own season; any other price has to match the customer's date.
-    if (quote.kind !== "ok") figures.push(seasonPriceCheck(said, travel.trips, { date: dateFor(draft), history: input.conversationHistory ?? "", asked: draft.tripQuote?.trip, customerMessage: asked }));
+    // A calculated quote is already in its own season, with its own deposit; any other price has to match the customer's trip and date.
+    if (quote.kind !== "ok") figures.push(depositCheck(said, travel.trips, travel.packages, chat), seasonPriceCheck(said, travel.trips, { date: dateFor(draft), history: input.conversationHistory ?? "", asked: draft.tripQuote?.trip, customerMessage: asked }));
     return [...failures, ...figures.filter((f): f is GuardFailure => f !== null)];
   };
 

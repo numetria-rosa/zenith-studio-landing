@@ -124,6 +124,17 @@ describe("a price question finished in a second message", () => {
   });
 });
 
+describe("a deposit question after one trip was discussed", () => {
+  // Seen with the real model (2026-12-25): the agency's general deposit, for a trip that states its own.
+  it("sends the trip's own deposit, not the general rule", async () => {
+    model.groq = [draft("The deposit is £100.", { tripQuote: null })];
+    model.claude = [draft("The deposit for Bali Escape is £200 per person.", { tripQuote: null })];
+    const r = await runAgentPipeline({ agencyId: "a1", customerMessage: "And the deposit?", conversationHistory: "Customer: How do deposits work?\nAI: The deposit is £100 on most trips.\nCustomer: Tell me about Bali\nAI: Bali Escape is 7 nights." });
+    expect(r).toMatchObject({ action: "reply", text: "The deposit for Bali Escape is £200 per person.", guardsTriggered: ["wrong_deposit"] });
+    expect(model.prompts[0]).toContain("list no other trip): Bali Escape: £200 per person"); // told before it answers, too
+  });
+});
+
 describe("when a detail is still missing", () => {
   const noAge = { ...ask, childAges: [], childrenWithoutAge: 1 };
   // Seen with the real model: it listed prices and asked about the airport instead of the child's age.
