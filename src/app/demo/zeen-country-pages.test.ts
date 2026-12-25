@@ -44,7 +44,7 @@ describe.each(Object.entries(COUNTRIES))("Zeen's page for %s", (slug, c) => {
   });
   it("sends each plan to this country's own four checkouts", () => {
     const links = Object.fromEntries([...html.matchAll(/data-plan="([^"]+)" href="(https:\/\/whop[^"]+)"/g)].map((m) => [m[1], m[2]]));
-    const own = slug.replace("-ar", "");
+    const own = slug.slice(0, 2);
     expect(links).toEqual(Object.fromEntries(["Starter", "Starter yearly", "Agency Pro", "Agency Pro yearly"].map((t) => [t, whop.links[`${own} ${t}` as keyof typeof whop.links]])));
     for (const [plan, url] of Object.entries(links)) expect(checkoutName(url!.match(/ch_\w+/)![0])).toBe(`Zeen ${plan}${plan!.includes("yearly") ? "" : " monthly"} ${own.toUpperCase()}`);
   });
@@ -52,7 +52,7 @@ describe.each(Object.entries(COUNTRIES))("Zeen's page for %s", (slug, c) => {
     const shape = (h: string) => h.replace(/<style>[\s\S]*?<\/style>|<!--countries:menu-->[\s\S]*?<!--\/countries:menu-->/g, "").match(/<\/?[a-z]+\d?/g);
     expect(shape(html)).toEqual(shape(uk));
     expect(html).toMatch(new RegExp(`<html lang="${c.lang}-${c.region}"${c.lang === "ar" ? ' dir="rtl"' : ""}>`));
-    expect(html.match(/<nav class="ccp"[\s\S]*?<\/nav>/)![0].match(/<a /g)).toHaveLength(14);
+    expect(html.match(/<nav class="ccp"[\s\S]*?<\/nav>/)![0].match(/<a /g)).toHaveLength(24);
     expect(html).toContain(`href="/demo/uk/zeen-travel-advisor/${slug}" aria-current="page"`);
     const lang = c.lang as "en";
     expect(html).toContain(HOLDING_MESSAGES[lang]);
@@ -64,6 +64,16 @@ describe.each(Object.entries(COUNTRIES))("Zeen's page for %s", (slug, c) => {
     expect(res.status).toBe(200);
     expect(await res.text()).toContain(`lang="${c.lang}-${c.region}"`);
   });
+});
+
+it("opens each European country in English first, with a switch to its own language", () => {
+  const row = (html: string, id: string) => html.match(/<div class="r[ "][\s\S]*?<\/div>/g)!.find((r) => r.includes(`/${id}-en"`))!;
+  const link = (r: string) => [...r.matchAll(/<a [^>]*?href="\/demo\/uk\/zeen-travel-advisor\/([\w-]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2], m[0].includes('class="on"')]);
+  for (const [id, code] of [["es", "ES"], ["fr", "FR"], ["it", "IT"], ["de", "DE"], ["se", "SV"]] as const) {
+    expect(link(row(uk, id)).map((l) => l[0])).toEqual([`${id}-en`, `${id}-en`, id]);
+    expect(link(row(page(`${id}-en`), id)).slice(1)).toEqual([[`${id}-en`, "EN", true], [id, code, false]]);
+    expect(link(row(page(id), id)).slice(1)).toEqual([[`${id}-en`, "EN", false], [id, code, true]]);
+  }
 });
 
 it("has no page for a country that isn't sold to", async () => {

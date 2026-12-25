@@ -21,9 +21,10 @@ const urlOf = (slug) => (slug === "uk" ? PATH : `${PATH}/${slug}`);
 // The everyday short names: the official ones ("Vereinigte Arabische Emirate") do not fit beside the language switch.
 const SHORT = { "en AE": "UAE", "de AE": "VAE", "fr AE": "Émirats", "es AE": "Emiratos", "it AE": "Emirati", "sv AE": "Emiraten", "ar AE": "الإمارات", "ar SA": "السعودية" };
 const regionName = (region, lang) => SHORT[`${lang} ${region}`] ?? new Intl.DisplayNames([lang], { type: "region" }).of(region);
-// A country with an Arabic page has a language switch in its row.
-const MENU = [["uk", "GB", "GBP"], ["us", "US", "USD"], ["ca", "CA", "CAD"], "#europe", ["es", "ES", "EUR"], ["fr", "FR", "EUR"], ["it", "IT", "EUR"], ["de", "DE", "EUR"], ["se", "SE", "SEK"], "#mideast", ["ae", "AE", "AED", "ae-ar"], ["sa", "SA", "SAR", "sa-ar"]];
-const CODE = { ae: "UAE", sa: "KSA" };
+// The English page first, then the one in the country's own language: a row with both has a language switch.
+const MENU = [["uk", "GB", "GBP"], ["us", "US", "USD"], ["ca", "CA", "CAD"], "#europe", ["es-en", "ES", "EUR", "es"], ["fr-en", "FR", "EUR", "fr"], ["it-en", "IT", "EUR", "it"], ["de-en", "DE", "EUR", "de"], ["se-en", "SE", "SEK", "se"], "#mideast", ["ae", "AE", "AED", "ae-ar"], ["sa", "SA", "SAR", "sa-ar"]];
+const CODE = { GB: "UK", AE: "UAE", SA: "KSA" };
+const OWN = { es: ["ES", "Español"], fr: ["FR", "Français"], it: ["IT", "Italiano"], de: ["DE", "Deutsch"], sv: ["SV", "Svenska"], ar: ["عربي", "العربية"] };
 const FLAGS = {
   GB: '<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/>',
   US: '<rect width="30" height="20" fill="#fff"/><path d="M0 0h30v1.54H0zM0 3.08h30v1.54H0zM0 6.15h30v1.54H0zM0 9.23h30v1.54H0zM0 12.31h30v1.54H0zM0 15.38h30v1.54H0zM0 18.46h30V20H0z" fill="#B22234"/><rect width="13" height="10.77" fill="#3C3B6E"/>',
@@ -41,16 +42,17 @@ const icon = (cls, size, path) => `<svg class="${cls}" width="${size}" height="$
 function menu(slug, lang, d) {
   const items = MENU.map((m) => {
     if (typeof m === "string") return `<span class="sep">${d[m]}</span>`;
-    const [id, region, currency, arabic] = m;
-    const here = slug === id || slug === arabic;
+    const [id, region, currency, local] = m;
+    const here = slug === id || slug === local;
     const name = regionName(region, lang);
-    const to = arabic && lang === "ar" ? arabic : id;
-    const opt = (s, l, text) => `<a href="${urlOf(s)}" hreflang="${l}" lang="${l}" aria-label="${name}, ${l === "ar" ? "العربية" : "English"}"${s === to ? ' class="on"' : ""}>${text}</a>`;
-    const langs = arabic ? `<span class="ln">${opt(id, "en", "EN")}${opt(arabic, "ar", "عربي")}</span>` : "";
+    const own = local && COUNTRIES[local].lang; // the row's own language: it stays on when the reader already reads it
+    const to = own === lang ? local : id;
+    const opt = (s, l, text, full) => `<a href="${urlOf(s)}" hreflang="${l}" lang="${l}" aria-label="${name}, ${full}"${s === to ? ' class="on"' : ""}>${text}</a>`;
+    const langs = local ? `<span class="ln">${opt(id, "en", "EN", "English")}${opt(local, own, ...OWN[own])}</span>` : "";
     return `<div class="r${here ? " on" : ""}">${flag(region)}<a class="m" href="${urlOf(to)}"${here ? ' aria-current="page"' : ""}>${name}</a>${langs}<small>${currency}</small>${icon("ck", 16, "M5 12.5l4.5 4.5L19 7.5")}</div>`;
   }).join("");
   const [id, region, currency] = MENU.find((m) => m[0] === slug || m[3] === slug);
-  return `<details class="cc" id="cc"><summary aria-label="${d["#country"]}: ${regionName(region, lang)}, ${currency}">${flag(region)}${CODE[id] ?? id.toUpperCase()}<small>${currency}</small>${icon("chev", 14, "M6 9l6 6 6-6")}</summary><nav class="ccp" aria-label="${d["#country"]}">${items}</nav></details>`;
+  return `<details class="cc" id="cc"><summary aria-label="${d["#country"]}: ${regionName(region, lang)}, ${currency}">${flag(region)}${CODE[region] ?? region}<small>${currency}</small>${icon("chev", 14, "M6 9l6 6 6-6")}</summary><nav class="ccp" aria-label="${d["#country"]}">${items}</nav></details>`;
 }
 const SITE = "https://www.zenith-studio.site";
 const hreflang = (slug) => (slug === "uk" ? "en-GB" : `${COUNTRIES[slug].lang}-${COUNTRIES[slug].region}`);
@@ -67,7 +69,8 @@ const SIGN = { USD: "$", CAD: "$", EUR: "€", AED: "AED", SAR: "SAR", SEK: "kr"
 const number = (n, lang) => n.toLocaleString({ en: "en-GB", ar: "en-GB", fr: "fr-FR", es: "de-DE", it: "de-DE", de: "de-DE", sv: "sv-SE" }[lang]).replace(/\s/g, NBSP);
 function money(n, c) {
   if (c.lang === "ar") return `${number(n, "ar")}${NBSP}${c.unit}`;
-  if (c.currency === "EUR" || c.currency === "SEK") return `${number(n, c.lang)}${NBSP}${SIGN[c.currency]}`;
+  if (c.lang === "en" && c.currency === "SEK") return `SEK${NBSP}${number(n, "en")}`;
+  if (c.lang !== "en" && (c.currency === "EUR" || c.currency === "SEK")) return `${number(n, c.lang)}${NBSP}${SIGN[c.currency]}`;
   return SIGN[c.currency].length > 1 ? `${SIGN[c.currency]}${NBSP}${number(n, "en")}` : `${SIGN[c.currency]}${number(n, "en")}`;
 }
 // Our own prices on the UK page -> the same thing in the country's currency. Any other amount belongs to the sample agency.
@@ -123,6 +126,8 @@ for (const [slug, c] of Object.entries(COUNTRIES)) {
       for (const [a, b] of c.region === "US" ? AMERICAN : c.region === "CA" ? NORTH_AMERICA : []) t = t.replace(a, b);
     }
     if (/\s$/.test(en) && !/\s$/.test(t)) t += " "; // "Answered from: "
+    // The space before % (and before : ; ! ? in French) must not let the sign fall onto the next line.
+    if (c.lang !== "en") t = t.replace(c.lang === "fr" ? / ([:;!?%»])/g : / (%)/g, NBSP + "$1");
     // The German and French sample messages on an Arabic page say "AED 1,000", not the Arabic word.
     return convert(t, KEEP.has(en) && c.lang === "ar" ? { ...c, lang: "en" } : c, own);
   };
@@ -138,7 +143,7 @@ for (const [slug, c] of Object.entries(COUNTRIES)) {
   html = html.replace(`<dt>${say("From")}</dt>`, `<dt>${d["#departure"]}</dt>`)
     .replace(/<td>([\d,]+)<\/td>/g, (_, n) => `<td>${number(Number(n.replace(/,/g, "")), c.lang)}</td>`)
     .replace('<html lang="en">', `<html lang="${hreflang(slug)}"${c.lang === "ar" ? ' dir="rtl"' : ""}>`)
-    .replace(/whop\.com\/checkout\/(ch_\w+)\//g, (_, id) => LINKS[`${slug.replace("-ar", "")} ${UK_CHECKOUTS[id]}`].replace("https://", ""));
+    .replace(/whop\.com\/checkout\/(ch_\w+)\//g, (_, id) => LINKS[`${slug.slice(0, 2)} ${UK_CHECKOUTS[id]}`].replace("https://", ""));
   if (["fr", "es", "sv"].includes(c.lang)) html = html.replace('href="/en/privacy"', `href="/${c.lang}/privacy"`);
   html = fill(html, "menu", menu(slug, c.lang, d));
   if (c.lang !== "en") html = html.replace('<header class="nav"', wideNav(1240) + (c.lang === "ar" ? RTL : "") + '\n<header class="nav"');

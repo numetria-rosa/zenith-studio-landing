@@ -20,6 +20,12 @@ export const COUNTRIES = {
   it: { region: "IT", currency: "EUR", lang: "it", dashboard: "it", airports: ["Roma Fiumicino", "Milano"] },
   de: { region: "DE", currency: "EUR", lang: "de", dashboard: "de", airports: ["Frankfurt", "München"] },
   se: { region: "SE", currency: "SEK", lang: "sv", dashboard: "sv", sample: 10, airports: ["Stockholm Arlanda", "Göteborg Landvetter"] },
+  // The same countries in English, which the menu opens first. The addresses above were in emails before these pages existed, so they keep the country's own language.
+  "es-en": { region: "ES", currency: "EUR", lang: "en", airports: ["Madrid", "Barcelona"], who: "For travel agencies in Spain", priced: "Priced in euros" },
+  "fr-en": { region: "FR", currency: "EUR", lang: "en", airports: ["Paris Charles de Gaulle", "Lyon"], who: "For travel agencies in France", priced: "Priced in euros" },
+  "it-en": { region: "IT", currency: "EUR", lang: "en", airports: ["Rome Fiumicino", "Milan"], who: "For travel agencies in Italy", priced: "Priced in euros" },
+  "de-en": { region: "DE", currency: "EUR", lang: "en", airports: ["Frankfurt", "Munich"], who: "For travel agencies in Germany", priced: "Priced in euros" },
+  "se-en": { region: "SE", currency: "SEK", lang: "en", sample: 10, airports: ["Stockholm Arlanda", "Gothenburg Landvetter"], who: "For travel agencies in Sweden", priced: "Priced in Swedish kronor" },
   ae: { region: "AE", currency: "AED", lang: "en", dashboard: "en", sample: 5, airports: ["Dubai", "Abu Dhabi"], who: "For UAE travel agencies", priced: "Priced in UAE dirhams" },
   sa: { region: "SA", currency: "SAR", lang: "en", dashboard: "en", sample: 5, airports: ["Riyadh", "Jeddah"], who: "For travel agencies in Saudi Arabia", priced: "Priced in Saudi riyals" },
   "ae-ar": { region: "AE", currency: "AED", lang: "ar", sample: 5, airports: ["دبي", "أبوظبي"], country: "الإمارات", money: "بالدرهم الإماراتي", unit: "درهم" },

@@ -212,7 +212,8 @@ The agent:
   The "WhatsApp AI Travel Advisor | Zeen" card replaced the Umrah agent's on the landing page and /services; its demos remain.
   zeen-page.test.ts fails if the page's prices, limits or checkout links drift from the product.
 
-- **Zeen's country pages (2026-12-24):** `/demo/uk/zeen-travel-advisor/<us|ca|es|fr|it|de|se|ae|ae-ar|sa|sa-ar>`, chosen from the
+- **Zeen's country pages (2026-12-24):** `/demo/uk/zeen-travel-advisor/<us|ca|es|es-en|fr|fr-en|it|it-en|de|de-en|se|se-en|ae|ae-ar|sa|sa-ar>`
+  (European countries open in English, `-en`, with a switch to their own language at the older address, 2026-12-25), chosen from the
   navbar's country menu; the UK page keeps its address and pounds. They are BUILT from the UK page: edit that one, then run
   `node scripts/build-zeen-country-pages.mjs` (it stops on a sentence with no translation; dictionaries, prices and checkout links
   are in scripts/zeen-pages/). Sweden (SEK 549 / 1,090 / 3,990, pack 199) also brought Swedish to Zeen's replies and to the dashboard (ui-sv.ts). zeen-country-pages.test.ts fails if a page sells the wrong price, currency or checkout. Translations are
