@@ -946,7 +946,7 @@ export const UI_SV: Record<string, string> = {
   "Trip": "Resa",
   "Nothing else yet": "Inget annat än",
   "No trips yet": "Inga resor än",
-  "Add the trips you sell and Zeen will quote them from here. Prices, dates and what’s included are all hers to use once a trip is live.": "Lägg till resorna du säljer så anger Zeen dem härifrån. Priser, datum och vad som ingår kan Zeen använda så snart en resa är live.",
+  "Add the trips you sell and Zeen will quote them from here. As soon as a trip is live, Zeen can use its prices, dates and what’s included.": "Lägg till resorna du säljer så anger Zeen dem härifrån. Priser, datum och vad som ingår kan Zeen använda så snart en resa är live.",
   "Search trips": "Sök resor",
   "Search trips, destinations, hotels": "Sök resor, resmål, hotell",
   "No trips match. Clear a filter or search for something else.": "Inga resor matchar. Ta bort ett filter eller sök efter något annat.",

@@ -950,7 +950,7 @@ export const UI_IT: Record<string, string> = {
   "Trip": "Viaggio",
   "Nothing else yet": "Nient'altro per ora",
   "No trips yet": "Ancora nessun viaggio",
-  "Add the trips you sell and Zeen will quote them from here. Prices, dates and what’s included are all hers to use once a trip is live.": "Aggiungete i viaggi che vendete e Zeen li quoterà da qui. Prezzi, date e cosa è incluso li usa Zeen non appena un viaggio è attivo.",
+  "Add the trips you sell and Zeen will quote them from here. As soon as a trip is live, Zeen can use its prices, dates and what’s included.": "Aggiungete i viaggi che vendete e Zeen li quoterà da qui. Prezzi, date e cosa è incluso li usa Zeen non appena un viaggio è attivo.",
   "Search trips": "Cerca viaggi",
   "Search trips, destinations, hotels": "Cerca viaggi, destinazioni, hotel",
   "No trips match. Clear a filter or search for something else.": "Nessun viaggio corrisponde. Togliete un filtro o cercate altro.",

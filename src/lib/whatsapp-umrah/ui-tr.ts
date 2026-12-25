@@ -950,7 +950,7 @@ export const UI_TR: Record<string, string> = {
   "Trip": "Gezi",
   "Nothing else yet": "Henüz başka bir şey yok",
   "No trips yet": "Henüz gezi yok",
-  "Add the trips you sell and Zeen will quote them from here. Prices, dates and what’s included are all hers to use once a trip is live.": "Sattığınız gezileri ekleyin, Zeen bunlara buradan teklif verir. Fiyatlar, tarihler ve dahil olanlar, bir gezi yayına girer girmez Zeen tarafından kullanılır.",
+  "Add the trips you sell and Zeen will quote them from here. As soon as a trip is live, Zeen can use its prices, dates and what’s included.": "Sattığınız gezileri ekleyin, Zeen bunlara buradan teklif verir. Fiyatlar, tarihler ve dahil olanlar, bir gezi yayına girer girmez Zeen tarafından kullanılır.",
   "Search trips": "Gezi ara",
   "Search trips, destinations, hotels": "Gezi, destinasyon, otel ara",
   "No trips match. Clear a filter or search for something else.": "Eşleşen gezi yok. Bir filtreyi temizleyin veya başka bir şey arayın.",

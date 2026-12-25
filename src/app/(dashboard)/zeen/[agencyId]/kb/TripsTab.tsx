@@ -47,7 +47,7 @@ export function TripsTab({ agencyId, trips }: { agencyId: string; trips: TripCar
     return (
       <Card className="flex flex-col items-center gap-3 px-6 py-14 text-center">
         <div className="text-[17px] font-semibold">{tl("No trips yet")}</div>
-        <p className="m-0 max-w-[440px] text-[14px] leading-[1.5] text-mist">{tl("Add the trips you sell and Zeen will quote them from here. Prices, dates and what’s included are all hers to use once a trip is live.")}</p>
+        <p className="m-0 max-w-[440px] text-[14px] leading-[1.5] text-mist">{tl("Add the trips you sell and Zeen will quote them from here. As soon as a trip is live, Zeen can use its prices, dates and what’s included.")}</p>
         <div className="mt-2 flex gap-[10px]">
           <GlassButton href={`/zeen/${agencyId}/kb?tab=import`}>
             <ZIcon name="upload" size={16} className="text-soft" />
