@@ -92,6 +92,7 @@ const nextConfig: NextConfig = {
       "./public/logos/**/*",
       "./public/work/**/*",
       "./public/lab/**/*",
+      "./public/demos/**/*.mp4",
       "./*.xlsx",
       "./node_modules/@signalwire/compatibility-api/lib/**/*",
       "./node_modules/**/*.map",

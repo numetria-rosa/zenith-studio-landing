@@ -479,6 +479,15 @@ footer{padding-block:48px 64px;color:var(--dim);font-size:14px}
 .zb input:focus-visible,.zb select:focus-visible{outline:2px solid var(--wa-t);outline-offset:1px}
 .zb .hp{position:absolute;left:-9999px}
 .zb .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.zv{width:min(1100px,calc(100vw - 32px),calc((100dvh - 170px)*16/9));max-width:none;box-sizing:border-box;padding:16px;border:1px solid var(--line-2);border-radius:24px;background:#0b0d14;color:var(--frost)}
+.zv::backdrop{background:rgba(0,0,0,.8)}
+.zv-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.zv-h h3{margin:0;font-size:18px;font-weight:500}
+.zv-b{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.zv video{display:block;width:100%;height:100%}
+.zv-b .btn{position:absolute;inset:auto 0 clamp(8px,5%,36px);margin:0 auto;width:fit-content;box-shadow:0 0 0 8px rgba(5,6,10,.45)}
+.zv-b .btn[hidden]{display:none}
+.zv p{margin:12px 0 0;font-size:13px;color:var(--mist)}
 /* Country menu: filled in by scripts/build-zeen-country-pages.mjs, like the pages it links to. */
 .cc{position:relative;flex-shrink:0}
 .cc summary{display:flex;align-items:center;gap:9px;min-height:44px;box-sizing:border-box;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass);color:var(--frost);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;list-style:none;transition:border-color .2s,box-shadow .2s}
@@ -557,6 +566,7 @@ html[lang^=ar] .ccp .sep{letter-spacing:0}
       <div class="ih-cta">
         <a class="btn btn-primary js-start" href="#pricing">Commencer <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#05060A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
         <a class="btn btn-glass" href="#demo">Voir la démo</a>
+        <button class="btn btn-glass" id="zvOpen" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>Voir la vidéo</button>
       </div>
       <div class="providers" aria-label="Répond en">
         <span class="providers-label">Répond en</span><span class="prov"><span class="pi">EN</span>English</span><span class="prov"><span class="pi">FR</span>Français</span><span class="prov"><span class="pi">ES</span>Español</span><span class="prov"><span class="pi">AR</span>العربية</span><span class="prov"><span class="pi">DE</span>Deutsch</span><span class="prov"><span class="pi">IT</span>Italiano</span><span class="prov"><span class="pi">PT</span>Português</span><span class="prov"><span class="pi">TR</span>Türkçe</span><span class="prov"><span class="pi">SV</span>Svenska</span><span class="prov"><span class="pi">UR</span>اردو</span>
@@ -862,6 +872,25 @@ html[lang^=ar] .ccp .sep{letter-spacing:0}
       .then(function (r) { if (!r.ok) throw new Error(); f.reset(); msg.textContent = 'Merci. Votre demande nous est bien parvenue et nous vous répondrons par e-mail.'; })
       .catch(function () { send.disabled = false; msg.textContent = 'L’envoi a échoué. Écrivez-nous à hello@zenith-studio.site.'; });
   });
+})();
+</script>
+<dialog class="zv" id="zvDialog" aria-labelledby="zvTitle"><div class="zv-h"><h3 id="zvTitle">Démonstration commentée de Zeen</h3><button type="button" class="btn btn-glass btn-sm" id="zvClose">Fermer</button></div><div class="zv-b"><video id="zeenVideo" playsinline preload="none" poster="/demos/uk/zeen/zeen-walkthrough.webp" src="/demos/uk/zeen/zeen-walkthrough.mp4"><track kind="captions" srclang="en" label="English" src="/demos/uk/zeen/zeen-walkthrough.vtt"></video><button type="button" class="btn btn-primary" id="zvPlay" autofocus><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>Lancer avec le son</button></div><p>Voix en anglais. L’agence et ses données sont des exemples.</p></dialog>
+<script id="video">
+/* The walkthrough video. The link in our emails (?video=1) opens it at once. Browsers only allow sound after a click, so it starts
+   silent and the button starts it again from the beginning with the voice. Only that click counts as a play (static-html.ts):
+   mail scanners open links too, but they don't press buttons. */
+(function () {
+  var d = document.getElementById('zvDialog'), v = document.getElementById('zeenVideo'), b = document.getElementById('zvPlay'), u = new URL(location.href);
+  function sound() { b.hidden = true; v.controls = true; v.muted = false; v.currentTime = 0; v.play(); v.focus(); }
+  b.addEventListener('click', sound);
+  document.getElementById('zvOpen').addEventListener('click', function () { sound(); d.showModal(); });
+  document.getElementById('zvClose').addEventListener('click', function () { d.close(); });
+  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+  d.addEventListener('close', function () { v.pause(); });
+  if (!u.searchParams.has('video')) return;
+  u.searchParams.delete('video'); history.replaceState(null, '', u); // so the country menu and a reload don't open it again
+  d.showModal(); v.muted = true;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(function () {});
 })();
 </script>
 <script id="countries">

@@ -21,8 +21,8 @@ export type DemoEventData = {
 
 const OWN_HOST = /(^|\.)zenith-studio\.site$/;
 const CHECKOUT_ID = /whop\.com\/checkout\/(ch_[A-Za-z0-9]+)/;
-/** play = chat demo, sim:N = a simulator scenario, view:X = a dashboard tab, faq, scroll:N percent, time:N seconds on the page. */
-export const ENGAGE_TARGET = /^(play|faq|sim:\d{1,2}|view:[a-z-]{1,20}|scroll:(25|50|75|90)|time:(30|60|120))$/;
+/** play = chat demo, video = walkthrough with sound, video:end = watched to the end, sim:N = a simulator scenario, view:X = a dashboard tab, faq, scroll:N percent, time:N seconds on the page. */
+export const ENGAGE_TARGET = /^(play|faq|video|video:end|sim:\d{1,2}|view:[a-z-]{1,20}|scroll:(25|50|75|90)|time:(30|60|120))$/;
 /** Which pay button a checkout id is, on the Zeen page (docs/unit-economics.md). */
 const ZEEN_BUTTONS: Record<string, string> = {
   ch_znpSBYfSqqrpBlx: "Zeen Starter monthly",
@@ -73,7 +73,7 @@ export function demoEventFrom(body: unknown, headers: Pick<Headers, "get">): Dem
   };
 }
 
-const WHAT: Record<string, string> = { play: "played the chat demo", faq: "opened the FAQ" };
+const WHAT: Record<string, string> = { play: "played the chat demo", video: "played the video with sound", "video:end": "watched the video to the end", faq: "opened the FAQ" };
 /** "scroll:50" -> "scrolled 50 percent of the page", "view:leads" -> "opened the leads tab of the dashboard tour". */
 export function engageLabel(target: string): string {
   if (WHAT[target]) return WHAT[target];

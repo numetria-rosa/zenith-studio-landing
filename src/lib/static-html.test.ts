@@ -59,7 +59,7 @@ describe("click tracker script", () => {
       const hit = (sel: string) => (o.match && sel.includes(o.match) ? { getAttribute: () => o.data ?? "" } : null);
       listeners.click!({ target: { closest: (sel: string) => (sel === "a" ? a : hit(sel)) } });
     };
-    return { sent, win, click, scroll: () => listeners.scroll!(), tick: (n: number) => { for (let i = 0; i < n; i++) timers.forEach((f) => f()); } };
+    return { sent, win, click, ended: (muted: boolean) => listeners.ended!({ target: { muted } }), scroll: () => listeners.scroll!(), tick: (n: number) => { for (let i = 0; i < n; i++) timers.forEach((f) => f()); } };
   };
 
   it("reports a click on a Whop checkout link, with the page, the link and a visit id", () => {
@@ -84,6 +84,14 @@ describe("click tracker script", () => {
     t.click({ match: "[data-view]", data: "leads" });
     t.click({ match: "details.faq" });
     expect(t.sent.map((e) => e.target)).toEqual(["play", "sim:2", "sim:4", "view:leads", "faq"]);
+  });
+  it("counts the video only when a person started it with sound, and when it reaches the end", () => {
+    const t = setup();
+    t.ended(true); // the silent start that a mail scanner also sees
+    expect(t.sent).toEqual([]);
+    t.click({ match: "#zvPlay" });
+    t.ended(false);
+    expect(t.sent.map((e) => e.target)).toEqual(["video", "video:end"]);
   });
   it("reports scroll depth as it grows, and time on the page", () => {
     const t = setup();

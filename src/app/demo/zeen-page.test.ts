@@ -19,6 +19,13 @@ describe("Zeen's public page", () => {
     expect(landing).not.toContain("WhatsApp AI Agent for Travel Agencies");
     expect(readFileSync("src/app/demo/[slug]/[serviceName]/route.ts", "utf8")).toContain('"zeen-travel-advisor": "uk/zeen-travel-advisor.html"');
   });
+  it("has the walkthrough video, its picture and its subtitles, and opens it from the link in an email", () => {
+    for (const f of html.match(/\/demos\/uk\/zeen\/zeen-walkthrough\.\w+/g)!) expect(existsSync(`public${f}`), f).toBe(true);
+    expect(html).toContain("u.searchParams.has('video')");
+    const words = readFileSync("public/demos/uk/zeen/zeen-walkthrough.vtt", "utf8");
+    expect(words).toContain(`${["nine", "ten", "eleven", "twelve"][LANGUAGES.length - 9]} languages`);
+    expect(ENGAGE_TARGET.test("video")).toBe(true);
+  });
   it("has every section the Umrah page has", () => {
     for (const id of ["demo", "tour", "features", "languages", "setup", "pricing", "faq", "book"]) expect(html).toContain(`id="${id}"`);
   });

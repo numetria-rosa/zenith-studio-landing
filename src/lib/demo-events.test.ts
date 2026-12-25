@@ -45,6 +45,8 @@ describe("engagement events", () => {
     const e = demoEventFrom({ kind: "engage", target: "view:leads", path: "/demo/uk/whatsapp-umrah-agent", search }, h(ok))!;
     expect(agencyActiveAlertText(e, "Crescent Tours")).toMatchObject({ subject: "Crescent Tours is looking at the demo" });
     expect(engageLabel("scroll:90")).toBe("scrolled 90 percent of the page");
+    const video = demoEventFrom({ kind: "engage", target: "video:end", path: "/demo/uk/zeen-travel-advisor", search }, h(ok))!;
+    expect(agencyActiveAlertText(video, "Crescent Tours").body).toContain("Crescent Tours watched the video to the end on");
     expect(checkoutAlertText({ ...e, kind: "checkout", target: "ch_1" }, "Crescent Tours").subject).toBe("Crescent Tours clicked checkout on /demo/uk/whatsapp-umrah-agent");
   });
 });
