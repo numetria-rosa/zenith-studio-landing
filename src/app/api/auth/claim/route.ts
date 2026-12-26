@@ -44,6 +44,10 @@ async function claim(request: NextRequest): Promise<NextResponse> {
     claim = await db.purchaseClaim.findUnique({ where: { paymentId } });
   }
 
+  // A Zeen trial takes no money, so its payment event can come late or not at all; a new buyer has no password to be sent to.
+  if (!claim && searchParams.get("product") === "zeen") {
+    return NextResponse.redirect(new URL("/sign-in?notice=check_email", origin));
+  }
   if (!claim || claim.expiresAt < new Date()) {
     return NextResponse.redirect(new URL("/sign-in?error=claim_expired", origin));
   }
