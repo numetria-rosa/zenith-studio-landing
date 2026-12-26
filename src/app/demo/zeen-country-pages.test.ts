@@ -37,6 +37,7 @@ describe.each(Object.entries(COUNTRIES))("Zeen's page for %s", (slug, c) => {
   const prices = PRICES[c.currency as keyof typeof PRICES];
   it("shows its own prices, and no pounds", () => {
     expect(html).not.toMatch(/£|\bpounds\b|{[A-Z]+}/);
+    expect(html).not.toContain("UK VAT");
     const amounts = [...html.matchAll(/<div class="amt b[my]"><b>([^<]+)<\/b>/g)].map((m) => Number(digits(m[1]!)));
     expect(amounts).toEqual(prices.plans.flatMap((p) => [p, p * 10]));
     const saved = [...html.matchAll(/<p class="pfor by">([^<]+)<\/p>/g)].map((m) => digits(m[1]!));

@@ -109,6 +109,9 @@ const wideNav = (px) => `<style>#tour .zt-chip{white-space:normal;letter-spacing
 let uk = fill(fill(readFileSync(UK, "utf8"), "head", HEAD), "menu", menu("uk", "en", EN));
 if (uk !== readFileSync(UK, "utf8")) writeFileSync(UK, uk);
 uk = fill(uk, "menu", ""); // each page gets its own below
+const VAT = " Prices are before VAT. If your agency is VAT registered, tick the box for buying as a business at checkout and enter your VAT number, and no VAT is added. If not, 20% UK VAT is added."; // the UK tax: on the UK page only
+if (!uk.includes(VAT)) throw new Error("The UK page's VAT sentence has changed");
+uk = uk.replace(VAT, "");
 
 mkdirSync("public/demos/uk/zeen-countries", { recursive: true });
 for (const [slug, c] of Object.entries(COUNTRIES)) {

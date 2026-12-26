@@ -40,6 +40,7 @@ describe("Zeen's public page", () => {
     expect(html).toContain(`${ZEEN_TRIAL.days} days free · ${ZEEN_TRIAL.replies} AI replies`);
     expect(html).toContain(`Add 500 for £${ZEEN_PACK_PRICE.GBP}`);
   });
+  it("says the prices are before VAT, as Whop adds it at checkout", () => expect(html).toContain("Prices are before VAT. If your agency is VAT registered, tick the box for buying as a business at checkout and enter your VAT number, and no VAT is added. If not, 20% UK VAT is added."));
   it("offers Zeen Business on request, with a form and no checkout", () => {
     const card = html.slice(html.indexOf('<span class="eyebrow m">Zeen Business'), html.indexOf('<div class="incl2"'));
     expect(card).toContain(`<b>£${ZEEN_BUSINESS.monthly.GBP}</b>`);
