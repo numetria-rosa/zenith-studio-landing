@@ -66,6 +66,10 @@ export async function POST(request: NextRequest) {
       // Every other subscribed-or-not event type is accepted and ignored -
       // the WebhookEvent row is still recorded for audit/debug visibility.
       return null;
+    }, {
+      // Prisma's default is 5 s: a slow database would then undo the whole signup and the buyer waits for Whop's retry.
+      maxWait: 10_000,
+      timeout: 20_000,
     });
 
     if (purchaseForMeta?.meta) {

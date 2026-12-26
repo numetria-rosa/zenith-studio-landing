@@ -129,7 +129,7 @@ export async function provisionWaAgency(
   const baseName = params.userName?.trim() || params.userEmail?.split("@")[0] || "New agency";
   const displayName = `${baseName}'s Travel Agency`;
   const slugBase = slugify(baseName) || "agency";
-  const slug = `${slugBase}-${Date.now().toString(36)}`;
+  const slug = `${slugBase}-${Date.now().toString(36)}${crypto.randomUUID().slice(0, 4)}`; // two buyers with one name can sign up in the same millisecond
 
   const agency = await tx.waAgency.create({
     data: {
