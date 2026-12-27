@@ -89,7 +89,7 @@ const AMERICAN = [...NORTH_AMERICA, [/\b([Tt])raveller/g, "$1raveler"], [/\b([Cc
 const RTL = `<style>
 html[dir=rtl] body,html[dir=rtl] :is(button,input,select){font-family:'Noto Sans Arabic',var(--sans)}
 html[dir=rtl] :is(h1,h2,h3,p,a,b,span,small,li,th,td,dt,dd,legend,label,figcaption,button,summary){letter-spacing:0!important}
-html[dir=rtl] :is(.eyebrow,.zt-eyebrow,.ih-eyebrow,.trial-tag,.fact,.providers-label,.lt th,.st .n,.ctrl small,.zt-chip,.zt-inc,.ltag b,.ltag span,.bb .ai){font-family:'Noto Sans Arabic',var(--sans)!important}
+html[dir=rtl] :is(.eyebrow,.zt-eyebrow,.ih-eyebrow,.trial-tag,.fact,.providers-label,.lt th,.st .n,.ctrl small,.zt-chip,.zt-inc,.ltag b,.ltag span,.bb .ai,.rq-m){font-family:'Noto Sans Arabic',var(--sans)!important}
 html[dir=rtl] :is(h1,h2,h3){line-height:1.35!important}
 .stack-fit,.zt-fit,.msgs{direction:ltr}
 .ltag div,.msgs .bb:not([dir]),.msgs .sys{direction:rtl}
@@ -99,9 +99,9 @@ html[dir=rtl] .kv2 dd{text-align:left}
 html[dir=rtl] .rec{margin-left:0;margin-right:8px}
 html[dir=rtl] .st .pb{left:auto;right:0}
 html[dir=rtl] #tour .zt-chip .bar i{left:auto;right:0}
-html[dir=rtl] .btn-primary svg{transform:scaleX(-1)}
+html[dir=rtl] :is(.btn-primary,.rq-bt) svg{transform:scaleX(-1)}
 html[dir=rtl] .zword{font-family:"Fraunces",Georgia,serif}
-html[dir=rtl] .zb .hp{left:auto;right:-9999px}
+html[dir=rtl] .rq .hp{left:auto;right:-9999px}
 </style>`;
 // Longer menu words than in English, so the full menu gives way to the short one sooner.
 const wideNav = (px) => `<style>#tour .zt-chip{white-space:normal;letter-spacing:0;overflow-wrap:anywhere}.fact{white-space:normal}@media (max-width:${px}px){.nav .pill,.nav .nav-cta{display:none}.menu-btn{display:inline-flex}.mobile-menu{display:flex;flex-direction:column;gap:4px;padding:12px;margin-top:12px;border-radius:22px;background:rgba(12,14,20,.96);border:1px solid var(--line-2)}.mobile-menu a{padding:12px 14px;border-radius:14px;color:var(--frost);text-decoration:none;font-size:16px}.cc{margin-inline-start:auto}}</style>`;

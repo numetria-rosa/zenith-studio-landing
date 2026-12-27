@@ -2,9 +2,9 @@
 
 export const BUSINESS_OPTIONS = {
   teamSize: ["1 to 3", "4 to 10", "11 to 30", "More than 30"],
-  trips: ["Up to 30", "31 to 100", "More than 100"],
-  whatsapp: ["Yes", "No"],
-  billing: ["Monthly", "Yearly", "Not sure yet"],
+  trips: ["Up to 15", "16 to 50", "51 to 100", "More than 100"],
+  whatsapp: ["Yes, WhatsApp Business", "Yes, a personal number", "Not yet"],
+  billing: ["Monthly by card", "Yearly by card", "Invoice and bank transfer"],
 } as const;
 
 export type BusinessRequest = {
@@ -30,9 +30,9 @@ export function parseBusinessRequest(body: unknown): BusinessRequest | null {
     email: text("email", 120).toLowerCase(),
     website: text("website", 200),
     teamSize: text("teamSize", 20),
-    trips: text("trips", 20),
-    whatsapp: text("whatsapp", 3),
-    billing: text("billing", 20),
+    trips: text("trips", 30),
+    whatsapp: text("whatsapp", 30),
+    billing: text("billing", 30),
     contact: /^[0-9a-z]{8}$/.test(text("contact", 8)) ? text("contact", 8) : null,
   };
   if (!r.agencyName || !r.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) return null;

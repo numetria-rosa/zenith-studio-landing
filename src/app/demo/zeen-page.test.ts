@@ -52,11 +52,11 @@ describe("Zeen's public page", () => {
     expect(card).not.toContain("whop.com");
   });
   it("compares the plans row by row, with the numbers and the differences the product enforces", () => {
-    const row = (feature: string) => html.match(new RegExp(`<tr[^>]*><th scope="row">${feature}[^<]*</th><td>(.*?)</td><td>(.*?)</td></tr>`))!.slice(1).map((c) => (c.includes("Not included") ? false : c.includes(">Included<") ? true : c));
-    expect(row("AI replies a month")).toEqual([starter.replies.toLocaleString("en-GB"), pro.replies.toLocaleString("en-GB")]);
-    expect(row("Team seats")).toEqual([String(starter.seats), String(pro.seats)]);
-    expect(row("Live trips and group packages")).toEqual([String(starter.catalogue), String(pro.catalogue)]);
-    expect(row("Smart import")).toEqual([starter.smartImport, pro.smartImport]);
+    const row = (feature: string) => html.match(new RegExp(`<tr[^>]*><th scope="row">${feature}[^<]*</th><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>`))!.slice(1).map((c) => (c.includes("Not included") ? false : c.includes(">Included<") ? true : c));
+    expect(row("AI replies a month")).toEqual([starter.replies.toLocaleString("en-GB"), pro.replies.toLocaleString("en-GB"), ZEEN_BUSINESS.replies.toLocaleString("en-GB")]);
+    expect(row("Team seats")).toEqual([String(starter.seats), String(pro.seats), String(ZEEN_BUSINESS.seats)]);
+    expect(row("Live trips and group packages")).toEqual([String(starter.catalogue), String(pro.catalogue), String(ZEEN_BUSINESS.catalogue)]);
+    expect(row("Smart import")).toEqual([starter.smartImport, pro.smartImport, true]);
     // Only the limits, the team tools and Smart import differ.
     expect(html.match(/<tr class="cd">/g)).toHaveLength(6);
     expect(html.match(/<td><span class="cn">Not included<\/span><\/td>/g)).toHaveLength(3);
