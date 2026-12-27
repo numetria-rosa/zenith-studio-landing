@@ -28,6 +28,10 @@ export function isBotAgent(userAgent: string | null): boolean {
   return /bot|crawl|spider|slurp|preview|scan|monitor|fetch|curl|wget|python|headless|lighthouse|facebookexternalhit|embedly|safelinks|proofpoint|mimecast/i.test(userAgent);
 }
 
+/** Set on any browser that opens the admin signed in (api/admin/own-browser): the owner's own visits are not counted. */
+export const OWN_BROWSER_COOKIE = "zs_own";
+export const isOwnBrowser = (cookie: string | null): boolean => !!cookie?.split(/;\s*/).includes(`${OWN_BROWSER_COOKIE}=1`);
+
 export type DemoHitData = { path: string; country: string | null; utmSource: string | null; utmMedium: string | null; utmCampaign: string | null; contact: string | null; referrer: string | null };
 
 const clip = (v: string | null | undefined): string | null => (v ? v.slice(0, 120) : null);
@@ -37,7 +41,7 @@ export const contactFromSearch = (v: string | null): string | null => (v && /^[0
 
 /** What to store for one request, or null when it should not be counted. Pure, so it is testable. */
 export function demoHitFrom(url: string, headers: Pick<Headers, "get">): DemoHitData | null {
-  if (isBotAgent(headers.get("user-agent"))) return null;
+  if (isBotAgent(headers.get("user-agent")) || isOwnBrowser(headers.get("cookie"))) return null;
   const u = new URL(url);
   let referrer: string | null = null;
   try {

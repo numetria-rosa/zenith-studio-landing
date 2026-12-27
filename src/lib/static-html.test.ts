@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { demoHitFrom, injectAnalytics, isBotAgent } from "./static-html";
+import { demoHitFrom, injectAnalytics, isBotAgent, isOwnBrowser } from "./static-html";
 
 const h = (o: Record<string, string>) => ({ get: (k: string) => o[k.toLowerCase()] ?? null });
 const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36";
@@ -101,5 +101,14 @@ describe("click tracker script", () => {
     t.scroll();
     t.tick(30);
     expect(t.sent.map((e) => e.target)).toEqual(["scroll:25", "scroll:50", "scroll:75", "scroll:90", "time:30"]);
+  });
+});
+
+describe("isOwnBrowser", () => {
+  it("does not count a browser that signed in to the admin, even from another country", () => {
+    const visit = (cookie: string) => demoHitFrom("https://www.zenith-studio.site/demo/uk/zeen-travel-advisor", h({ "user-agent": BROWSER, "x-vercel-ip-country": "NL", cookie }));
+    expect(visit("a=b; zs_own=1; c=d")).toBeNull();
+    expect(visit("a=b; xzs_own=1; zs_own=10")).not.toBeNull();
+    expect(isOwnBrowser(null)).toBe(false);
   });
 });

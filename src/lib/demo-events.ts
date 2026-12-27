@@ -1,4 +1,4 @@
-import { contactFromSearch, isBotAgent } from "@/lib/static-html";
+import { contactFromSearch, isBotAgent, isOwnBrowser } from "@/lib/static-html";
 import countryCheckouts from "../../scripts/zeen-pages/whop.json";
 
 /* What the small script static-html.ts adds to each public page may tell us: "start" = a Get started button,
@@ -40,7 +40,7 @@ const clip = (v: unknown, n = 120): string | null => (typeof v === "string" && v
 
 /** The stored event for one beacon, or null when it should be ignored (bots, other sites, nonsense). */
 export function demoEventFrom(body: unknown, headers: Pick<Headers, "get">): DemoEventData | null {
-  if (isBotAgent(headers.get("user-agent"))) return null;
+  if (isBotAgent(headers.get("user-agent")) || isOwnBrowser(headers.get("cookie"))) return null;
   const from = headers.get("origin") ?? headers.get("referer") ?? "";
   try {
     const host = new URL(from).hostname;

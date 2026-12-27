@@ -17,6 +17,7 @@ describe("demoEventFrom", () => {
     expect(demoEventFrom({ ...body, kind: "view" }, h(ok))).toBeNull();
     expect(demoEventFrom({ ...body, path: "/admin/clients" }, h(ok))).toBeNull();
     expect(demoEventFrom("nonsense", h(ok))).toBeNull();
+    expect(demoEventFrom(body, h({ ...ok, cookie: "zs_own=1" }))).toBeNull();
   });
 });
 

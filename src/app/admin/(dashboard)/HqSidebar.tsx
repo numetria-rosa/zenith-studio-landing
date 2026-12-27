@@ -2,6 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { Icon } from "./Icon";
 import { placeOf, SECTIONS } from "./nav";
@@ -25,6 +26,8 @@ function TestSwitch({ shown }: { shown: boolean }) {
 export function HqSidebar({ badges, ownerName, testsShown, toggleTests }: { badges: Badges; ownerName: string; testsShown: boolean; toggleTests: () => Promise<void> }) {
   const pathname = usePathname();
   const here = placeOf(pathname)?.section;
+  // Marks this browser as the owner's, so its visits to the public pages are not counted.
+  useEffect(() => void fetch("/api/admin/own-browser", { method: "POST" }).catch(() => {}), []);
 
   return (
     <aside className="side">

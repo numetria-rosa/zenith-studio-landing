@@ -97,7 +97,7 @@ export default async function HqOutreachFunnelPage() {
       <Toast />
       <HqTopbar
         title="Outreach"
-        subtitle={`Cold emails, with website activity from the last ${DAYS} days. Your own visits (Tunisia) and test links are left out.`}
+        subtitle={`Cold emails, with website activity from the last ${DAYS} days. Your own visits (Tunisia, or a browser signed in here) and test links are left out.`}
         action={
           <form action={update}>
             <SyncButton />

@@ -24,7 +24,7 @@ export default async function HqDemoVisitsPage() {
 
   return (
     <>
-      <HqTopbar title="Page visits" subtitle={`Last ${DAYS} days: ${count("view")} page views, ${count("start")} Get started clicks, ${count("checkout")} checkout clicks. A checkout click also emails you. Your own visits (Tunisia) and test links are left out. Known bots are too, but some email scanners look like real browsers. A campaign tag means the visitor came from that email batch.`} />
+      <HqTopbar title="Page visits" subtitle={`Last ${DAYS} days: ${count("view")} page views, ${count("start")} Get started clicks, ${count("checkout")} checkout clicks. A checkout click also emails you. Your own visits (Tunisia, or a browser signed in here) and test links are left out. Known bots are too, but some email scanners look like real browsers. A campaign tag means the visitor came from that email batch.`} />
       <section className="card">
         <div className="tbl-wrap">
           <table className="tbl">
