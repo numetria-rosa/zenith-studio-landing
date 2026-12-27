@@ -77,7 +77,7 @@ export default async function HqOverviewPage() {
         <Kpi href="/admin/clients?status=active" label="Active clients" value={activeCount} sub={`of ${clients.length} total`} numeric={false} />
         <Kpi href="/admin/clients?status=trial" label="In free trial" value={trials.length} sub={`${fmtMoney(pipelineCents)}/mo if they convert`} numeric={false} />
         <Kpi href="/admin/onboarding" label="Setups running" value={setups.length} sub={nextSetupHours != null ? `next due in ${Math.round(nextSetupHours)}h` : "none"} warn={nextSetupHours != null && nextSetupHours <= 12} numeric={false} />
-        <Kpi href="/admin/agents" label="Agent runs today" value="—" sub="not tracked per-run yet" />
+        <Kpi href="/admin/requests" label="Client requests" value={openRequests.length} sub={openRequests.length ? "waiting for your reply" : "all answered"} numeric={false} />
         <Kpi href="#queue" label="Needs you" value={queue.length} sub={`${soonTrials} trial${soonTrials === 1 ? "" : "s"} end${soonTrials === 1 ? "s" : ""} within 24h`} need numeric={false} />
       </div>
 

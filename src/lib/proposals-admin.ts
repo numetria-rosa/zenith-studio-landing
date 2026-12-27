@@ -128,6 +128,7 @@ export async function createProposalFromAudit(
 
   const proposal = await db.proposal.create({
     data: {
+      isTest: audit.isTest,
       auditId: audit.id,
       clientEmail: audit.email,
       clientName: audit.name,

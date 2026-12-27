@@ -171,6 +171,16 @@ export async function setAgencyTest(agencyId: string, isTest: boolean) {
   await db.waAgency.update({ where: { id: agencyId }, data: { isTest } });
 }
 
+export async function setAuditTest(auditId: string, isTest: boolean) {
+  await assertAdmin();
+  await db.auditRequest.update({ where: { id: auditId }, data: { isTest } });
+}
+
+export async function setProposalTest(proposalId: string, isTest: boolean) {
+  await assertAdmin();
+  await db.proposal.update({ where: { id: proposalId }, data: { isTest } });
+}
+
 export async function switchTestData(on: boolean) {
   await assertAdmin();
   await setShowTestData(on);

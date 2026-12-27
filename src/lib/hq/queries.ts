@@ -44,7 +44,7 @@ export type HqProjectRow = NonNullable<Awaited<ReturnType<typeof listServiceProj
 // getOwnedServiceProject.
 export const listServiceProjectsForHq = cache(async function listServiceProjectsForHq() {
   const rows = await db.serviceProject.findMany({
-    where: { sourceServiceId: { not: null }, stage: { notIn: ["CANCELLED"] } },
+    where: { sourceServiceId: { not: null }, stage: { notIn: ["CANCELLED"] }, ...((await showTestData()) ? {} : { isTest: false }) },
     include: HQ_INCLUDE,
     orderBy: { createdAt: "desc" },
   });
@@ -56,7 +56,7 @@ export const listServiceProjectsForHq = cache(async function listServiceProjects
 
 export async function getServiceProjectForHq(id: string) {
   const row = await db.serviceProject.findUnique({ where: { id }, include: HQ_INCLUDE });
-  if (!row || !isSupportedPlan(row.sourceServiceId)) return null;
+  if (!row || row.stage === "CANCELLED" || !isSupportedPlan(row.sourceServiceId)) return null;
   return row;
 }
 
@@ -111,7 +111,7 @@ export async function listLeadSourcesForHq() {
       orderBy: { updatedAt: "desc" },
       take: 100,
     }),
-    db.auditRequest.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
+    db.auditRequest.findMany({ where: (await showTestData()) ? {} : { isTest: false }, orderBy: { createdAt: "desc" }, take: 100 }),
     db.paidAudit.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
   ]);
   return { prospects, audits, paidAudits };

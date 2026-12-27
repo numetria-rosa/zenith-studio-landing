@@ -5,7 +5,7 @@ import { getHqClients, listSupportRequestsForHq, attentionQueue } from "@/lib/hq
 import { switchTestData } from "@/lib/hq/actions";
 import { showTestData } from "@/lib/hq/test-data";
 import { getZeenAgencies, listBusinessRequests, zeenAttention } from "@/lib/hq/zeen";
-import { HqSidebar } from "./HqSidebar";
+import { HqSidebar, SectionTabs, type Badges } from "./HqSidebar";
 import "./hq.css";
 import { wordmark } from "@/lib/fonts";
 
@@ -41,12 +41,12 @@ export default async function HqLayout({ children }: { children: React.ReactNode
     revalidatePath("/admin", "layout");
   }
 
-  const badges = {
-    needsYou: queue.length + zeen.length,
-    zeen: zeen.filter((i) => i.href === "/admin/zeen").length,
-    zeenBusiness: business.filter((r) => r.status === "NEW").length,
-    setupsRunning: clients.filter((c) => c.status === "setup").length,
-    openRequests: openRequests.length,
+  const badges: Badges = {
+    "/admin": { n: queue.length + zeen.length },
+    "/admin/zeen": { n: zeen.filter((i) => i.href === "/admin/zeen").length },
+    "/admin/zeen-business": { n: business.filter((r) => r.status === "NEW").length },
+    "/admin/onboarding": { n: clients.filter((c) => c.status === "setup").length, tone: "cyan" },
+    "/admin/requests": { n: openRequests.length },
   };
 
   const ownerName = admin.user?.name?.split(" ")[0] || "Owner";
@@ -56,7 +56,10 @@ export default async function HqLayout({ children }: { children: React.ReactNode
       <div className="app">
         <HqSidebar badges={badges} ownerName={ownerName} testsShown={tests} toggleTests={toggleTests} />
         <main className="main">
-          <div className="view">{children}</div>
+          <div className="view">
+            <SectionTabs badges={badges} />
+            {children}
+          </div>
         </main>
       </div>
     </div>

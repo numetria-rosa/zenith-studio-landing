@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -18,8 +19,9 @@ export function isAdminEmail(email: string | null | undefined): boolean {
 
 /** Returns the session if the signed-in user is an admin, else null.
     Callers should treat null the same as "not found" (404), not "forbidden"
-    - an admin route's existence shouldn't be discoverable to non-admins. */
-export async function requireAdmin() {
+    - an admin route's existence shouldn't be discoverable to non-admins.
+    cache() lasts one request only: the layout and the page share one check. */
+export const requireAdmin = cache(async function requireAdmin() {
   const session = await auth();
   if (!session?.user?.id) return null;
 
@@ -29,4 +31,4 @@ export async function requireAdmin() {
   if (user?.role === "ADMIN") return session;
 
   return null;
-}
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agenciesToFollowUp, funnelByMarket, linkedinPosts, type FunnelContact, type FunnelHit } from "./outreach-funnel";
+import { agenciesToFollowUp, funnelByMarket, isOwnVisit, isPersonAction, linkedinPosts, marketLabel, type FunnelContact, type FunnelHit } from "./outreach-funnel";
 
 const d = (s: string) => new Date(s);
 const contacts: FunnelContact[] = [
@@ -66,5 +66,25 @@ describe("linkedinPosts", () => {
       hit({ kind: "view", utmCampaign: "zeen-uk" }),
     ]);
     expect(rows.map((r) => [r.post, r.views, r.engaged])).toEqual([["inbox", 1, 0], ["leads", 2, 1]]);
+  });
+});
+
+describe("numbers the owner can trust", () => {
+  it("leaves out the owner's own visits and our test links, and keeps visits with nothing known", () => {
+    expect([{ country: "TN", utmCampaign: "zeen-uk" }, { country: "NL", utmCampaign: "zeen-test" }, { country: "GB", utmCampaign: "zeen-uk" }, { country: null, utmCampaign: null }].map(isOwnVisit)).toEqual([true, true, false, false]);
+  });
+  it("does not take a scroll for a person, and lists real people first", () => {
+    expect(isPersonAction({ kind: "engage", target: "scroll:90" })).toBe(false);
+    expect(isPersonAction({ kind: "engage", target: "time:60" })).toBe(true);
+    const scroll = [25, 50, 75, 90].map((n) => hit({ kind: "engage", target: `scroll:${n}`, contact: "aaaaaaa1", utmCampaign: "umrah-au" }));
+    const list = agenciesToFollowUp(contacts, [...scroll, hit({ kind: "engage", target: "faq", contact: "bbbbbbb1" })]);
+    expect(list.map((a) => [a.name, a.person])).toEqual([["Medina Tours", true], ["Crescent Tours", false]]);
+    expect(funnelByMarket(contacts, scroll).find((r) => r.market === "au")).toMatchObject({ engagedAgencies: 0 });
+  });
+  it("counts an email planned for later as scheduled, not sent", () => {
+    const now = d("2026-12-27");
+    const [row] = funnelByMarket([{ ...contacts[0]!, market: "zeen-us", status: "queued", emailedAt: d("2027-01-05") }], [], now);
+    expect(row).toMatchObject({ emailed: 0, scheduled: 1 });
+    expect([row!.market, "uk"].map(marketLabel)).toEqual(["Zeen, US", "Umrah, UK"]);
   });
 });

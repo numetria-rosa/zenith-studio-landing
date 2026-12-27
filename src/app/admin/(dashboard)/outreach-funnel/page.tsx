@@ -1,95 +1,154 @@
-import { notFound } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { notFound, redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { getWhopClient } from "@/lib/whop";
-import { agenciesToFollowUp, funnelByMarket, linkedinPosts } from "@/lib/outreach-funnel";
+import { syncDelivery } from "@/lib/outreach-delivery";
+import { agenciesToFollowUp, funnelByMarket, linkedinPosts, marketLabel, REAL_VISITS, type AgencyRow, type MarketRow } from "@/lib/outreach-funnel";
 import { HqTopbar } from "../HqTopbar";
+import { Kpi } from "../Kpi";
+import { Toast } from "../Toast";
+import { SyncButton } from "./SyncButton";
 
-/* The cold-email funnel (Umrah markets and Zeen), per market: emailed, delivered, replied, who opened their link and who did something on the
-   page, checkout clicks and payments. Below it, the named agencies to follow up first. The email side comes from
-   OutreachContact (kept current by scripts/umrah-sync.mjs), the website side from DemoHit, payments from Whop. */
+/* The cold emails (Zeen and Umrah), per market: sent, arrived, replied, who did something on the page. Below it, the named
+   agencies to follow up first. The email side comes from OutreachContact (delivery filled in by lib/outreach-delivery.ts, daily and on the
+   button), the website side from DemoHit without the owner's own visits. */
 const DAYS = 60;
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000);
 
-/** Paid WhatsApp agent payments in Whop, or null when Whop cannot be read right now. */
-async function paidWhatsAppPayments(): Promise<number | null> {
-  try {
-    let n = 0;
-    for await (const p of getWhopClient().payments.list({ company_id: process.env.WHOP_COMPANY_ID!, statuses: ["paid"] })) {
-      if (/whatsapp ai agent/i.test(p.product?.title ?? "")) n++;
-    }
-    return n;
-  } catch {
-    return null;
-  }
-}
-
 const when = (d: Date) => d.toISOString().slice(0, 16).replace("T", " ");
+
+const COLUMNS: [string, (r: MarketRow) => number][] = [
+  ["Agencies", (r) => r.agencies],
+  ["Emailed", (r) => r.emailed],
+  ["Scheduled", (r) => r.scheduled],
+  ["Arrived", (r) => r.delivered],
+  ["Bounced", (r) => r.bounced],
+  ["Replied", (r) => r.replied],
+  ["Opened link", (r) => r.openedAgencies],
+  ["Did something", (r) => r.engagedAgencies],
+  ["Get started", (r) => r.startClicks],
+  ["Checkout", (r) => r.checkoutClicks],
+];
+
+function AgencyTable({ rows }: { rows: AgencyRow[] }) {
+  return (
+    <div className="tbl-wrap">
+      <table className="tbl">
+        <thead>
+          <tr>
+            <th>Agency</th>
+            <th>Market</th>
+            <th>What they did</th>
+            <th>Last activity (UTC)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((a) => (
+            <tr key={a.code}>
+              <td>
+                <b>{a.name}</b>
+              </td>
+              <td>{marketLabel(a.market)}</td>
+              <td>{a.did.join(", ")}</td>
+              <td className="muted">{when(a.lastAt)}</td>
+              <td>{a.suppressed ? "Do not contact" : a.replied ? "Replied" : "Follow up"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export default async function HqOutreachFunnelPage() {
   const admin = await requireAdmin();
   if (!admin) notFound();
 
-  const [contacts, hits, paid] = await Promise.all([
+  const [contacts, hits] = await Promise.all([
     db.outreachContact.findMany({ select: { code: true, name: true, market: true, status: true, emailedAt: true, repliedAt: true, suppressed: true } }),
-    db.demoHit.findMany({ where: { createdAt: { gte: daysAgo(DAYS) } }, select: { kind: true, target: true, contact: true, utmCampaign: true, createdAt: true }, take: 50000 }),
-    paidWhatsAppPayments(),
+    db.demoHit.findMany({ where: { createdAt: { gte: daysAgo(DAYS) }, ...REAL_VISITS }, select: { kind: true, target: true, contact: true, utmCampaign: true, createdAt: true }, take: 50000 }),
   ]);
   const rows = funnelByMarket(contacts, hits);
   const agencies = agenciesToFollowUp(contacts, hits);
+  const people = agencies.filter((a) => a.person);
+  const maybeScanners = agencies.filter((a) => !a.person);
   const posts = linkedinPosts(hits);
-  const sum = (f: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + f(r), 0);
+  const sum = (f: (r: MarketRow) => number, only = "") => rows.filter((r) => r.market.startsWith(only)).reduce((n, r) => n + f(r), 0);
+  const zeen = (f: (r: MarketRow) => number) => sum(f, "zeen-");
+  const unknown = zeen((r) => r.emailed - r.delivered - r.bounced);
+
+  async function update() {
+    "use server";
+    if (!(await requireAdmin())) return;
+    let msg: string;
+    try {
+      const { read, changed } = await syncDelivery();
+      msg = `Checked ${read} emails in Resend, ${changed} updated`;
+    } catch (err) {
+      msg = `Resend could not be read: ${err instanceof Error ? err.message : "try again"}`;
+    }
+    revalidatePath("/admin/outreach-funnel");
+    redirect(`/admin/outreach-funnel?flash=${encodeURIComponent(msg)}`);
+  }
 
   return (
     <>
+      <Toast />
       <HqTopbar
-        title="Outreach funnel"
-        subtitle={`Cold emails (zeen-uk is the UK travel agencies), last ${DAYS} days of website activity. "Opened" can include a security scanner that behaves like a browser; "Engaged" (played the demo, scrolled, stayed) is the human signal. Agencies emailed before 17 Nov have links without a code, so their visits count by market only. ${paid === null ? "Payments could not be read from Whop right now." : `Paid WhatsApp agent payments in Whop: ${paid}.`}`}
+        title="Outreach"
+        subtitle={`Cold emails, with website activity from the last ${DAYS} days. Your own visits (Tunisia) and test links are left out.`}
+        action={
+          <form action={update}>
+            <SyncButton />
+          </form>
+        }
       />
-      <section className="card">
+      <div className="kpis">
+        <Kpi label="Zeen, agencies emailed" value={zeen((r) => r.emailed)} sub={`${zeen((r) => r.scheduled)} more scheduled`} numeric={false} />
+        <Kpi label="Zeen, emails that arrived" value={zeen((r) => r.delivered)} sub={`${zeen((r) => r.bounced)} bounced${unknown ? `, ${unknown} without a report` : ""}`} numeric={false} />
+        <Kpi label="Zeen, replies" value={zeen((r) => r.replied)} sub="from the first email or a follow-up" numeric={false} />
+        <Kpi href="#follow" label="Zeen, really looked" value={people.filter((a) => a.market.startsWith("zeen-")).length} sub="agencies where a person did something" numeric={false} />
+      </div>
+
+      <section className="card pad" id="follow">
+        <h2 style={{ margin: "0 0 4px", fontSize: 16 }}>Agencies to follow up first</h2>
+        <p className="muted" style={{ margin: "0 0 12px" }}>
+          They used their own link and stayed, played the walkthrough or clicked a button. The most interested come first.
+        </p>
+        {people.length ? <AgencyTable rows={people} /> : <div className="empty" style={{ border: "none" }}><b>Nobody yet</b>An agency appears here when a person there does something on the page.</div>}
+        {maybeScanners.length > 0 && (
+          <details style={{ marginTop: 14 }}>
+            <summary className="link" style={{ cursor: "pointer" }}>
+              {maybeScanners.length} more only opened or scrolled the page
+            </summary>
+            <p className="muted" style={{ margin: "10px 0 12px" }}>Often this is the agency&apos;s email security checking the link, not a person, so don&apos;t count on them being interested.</p>
+            <AgencyTable rows={maybeScanners} />
+          </details>
+        )}
+      </section>
+
+      <section className="card pad" style={{ marginTop: 16 }}>
+        <h2 style={{ margin: "0 0 12px", fontSize: 16 }}>By market</h2>
         <div className="tbl-wrap">
           <table className="tbl">
             <thead>
               <tr>
                 <th>Market</th>
-                <th>Agencies</th>
-                <th>Emailed</th>
-                <th>Delivered</th>
-                <th>Bounced</th>
-                <th>Replied</th>
-                <th>Page views</th>
-                <th>Opened (named)</th>
-                <th>Engaged (named)</th>
-                <th>Get started</th>
-                <th>Checkout clicks</th>
+                {COLUMNS.map(([name]) => (
+                  <th key={name}>{name}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={11}>
-                    <div className="empty" style={{ border: "none" }}>
-                      <b>Nothing yet</b>
-                      Run scripts/umrah-sync.mjs to load the agencies, and the website counts appear as visitors arrive.
-                    </div>
-                  </td>
-                </tr>
-              )}
               {rows.map((r) => (
                 <tr key={r.market}>
-                  <td>
-                    <b>{r.market.toUpperCase()}</b>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <b>{marketLabel(r.market)}</b>
                   </td>
-                  <td>{r.agencies}</td>
-                  <td>{r.emailed}</td>
-                  <td>{r.delivered}</td>
-                  <td>{r.bounced}</td>
-                  <td>{r.replied}</td>
-                  <td>{r.views}</td>
-                  <td>{r.openedAgencies}</td>
-                  <td>{r.engagedAgencies}</td>
-                  <td>{r.startClicks}</td>
-                  <td>{r.checkoutClicks}</td>
+                  {COLUMNS.map(([name, f]) => (
+                    <td key={name}>{f(r)}</td>
+                  ))}
                 </tr>
               ))}
               {rows.length > 1 && (
@@ -97,70 +156,23 @@ export default async function HqOutreachFunnelPage() {
                   <td>
                     <b>All</b>
                   </td>
-                  <td>{sum((r) => r.agencies)}</td>
-                  <td>{sum((r) => r.emailed)}</td>
-                  <td>{sum((r) => r.delivered)}</td>
-                  <td>{sum((r) => r.bounced)}</td>
-                  <td>{sum((r) => r.replied)}</td>
-                  <td>{sum((r) => r.views)}</td>
-                  <td>{sum((r) => r.openedAgencies)}</td>
-                  <td>{sum((r) => r.engagedAgencies)}</td>
-                  <td>{sum((r) => r.startClicks)}</td>
-                  <td>{sum((r) => r.checkoutClicks)}</td>
+                  {COLUMNS.map(([name, f]) => (
+                    <td key={name}>{sum(f)}</td>
+                  ))}
                 </tr>
               )}
             </tbody>
           </table>
         </div>
-      </section>
-
-      <section className="card" style={{ marginTop: 16 }}>
-        <h2 style={{ margin: "0 0 4px", fontSize: 16 }}>Agencies to follow up first</h2>
-        <p className="muted" style={{ margin: "0 0 12px" }}>
-          Named agencies that opened their own link, most interested first. A checkout click ranks above everything. Agencies that replied or opted out are marked, so you do not chase them.
+        <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>
+          Arrived and bounced come from Resend, once a day or with the button. Emails sent from Zoho have no report. Agencies emailed before 17 November have links without a code, so they cannot be named.
         </p>
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Agency</th>
-                <th>Market</th>
-                <th>What they did</th>
-                <th>Last activity (UTC)</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {agencies.length === 0 && (
-                <tr>
-                  <td colSpan={5}>
-                    <div className="empty" style={{ border: "none" }}>
-                      <b>No named agency has opened its link yet</b>
-                      Links with an agency code go out from the 17 Nov batch and the follow-ups.
-                    </div>
-                  </td>
-                </tr>
-              )}
-              {agencies.map((a) => (
-                <tr key={a.code}>
-                  <td>
-                    <b>{a.name}</b>
-                  </td>
-                  <td>{a.market.toUpperCase()}</td>
-                  <td>{a.did.join(", ")}</td>
-                  <td className="muted">{when(a.lastAt)}</td>
-                  <td>{a.suppressed ? "Do not contact" : a.replied ? "Replied" : "Follow up"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </section>
 
-      <section className="card" style={{ marginTop: 16 }}>
+      <section className="card pad" style={{ marginTop: 16 }}>
         <h2 style={{ margin: "0 0 4px", fontSize: 16 }}>LinkedIn posts</h2>
         <p className="muted" style={{ margin: "0 0 12px" }}>
-          Visits to the Zeen demo page from each post (utm_campaign linkedin-&lt;post&gt;). Link previews and bots are not counted.
+          Visits to Zeen&apos;s page from each LinkedIn post. Your own visits, link previews and known bots are not counted.
         </p>
         <div className="tbl-wrap">
           <table className="tbl">
@@ -168,7 +180,7 @@ export default async function HqOutreachFunnelPage() {
               <tr>
                 <th>Post</th>
                 <th>Page views</th>
-                <th>Engaged</th>
+                <th>Did something</th>
                 <th>Get started</th>
                 <th>Checkout clicks</th>
                 <th>Last visit (UTC)</th>

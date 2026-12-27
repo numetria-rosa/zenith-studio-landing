@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { showTestData } from "@/lib/hq/test-data";
 
 /* Owner-facing list of free-audit intake submissions (Slice 3), each linking
    to the real per-audit review workspace at /admin/audits/[id] (Slice 4).
@@ -29,7 +30,7 @@ export default async function AdminAuditsPage({
     : [];
 
   const audits = await db.auditRequest.findMany({
-    where: statusList.length ? { status: { in: statusList as never[] } } : undefined,
+    where: { ...((await showTestData()) ? {} : { isTest: false }), ...(statusList.length ? { status: { in: statusList as never[] } } : {}) },
     orderBy: { createdAt: "desc" },
   });
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { setProposalTest } from "@/lib/hq/actions";
 import {
   PROPOSAL_ITEM_KINDS,
   PROPOSAL_ITEM_KIND_LABELS,
@@ -151,6 +152,13 @@ export default async function AdminProposalDetailPage({
     }
   }
 
+  const isTest = proposal.isTest;
+  async function toggleTest() {
+    "use server";
+    await setProposalTest(id, !isTest);
+    revalidatePath("/admin", "layout");
+  }
+
   async function recreateCheckout() {
     "use server";
     const session = await requireAdmin();
@@ -219,6 +227,11 @@ export default async function AdminProposalDetailPage({
                 className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black transition hover:scale-[1.02]"
               >
                 {proposal.status === "DRAFT" ? "Send to client" : "Re-send (new version)"}
+              </button>
+            </form>
+            <form action={toggleTest}>
+              <button type="submit" className="text-xs text-white/50 hover:text-white/80">
+                {isTest ? "Not a test" : "Mark as test"}
               </button>
             </form>
           </div>

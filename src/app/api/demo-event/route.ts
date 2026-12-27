@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { isOwnVisit } from "@/lib/outreach-funnel";
 import { agencyActiveAlertText, checkoutAlertText, demoEventFrom, MAX_ALERTS_PER_HOUR } from "@/lib/demo-events";
 
 /* Receives the click and engagement beacons from the public demo pages (see src/lib/static-html.ts), stores one DemoHit
@@ -16,7 +17,7 @@ export async function POST(request: Request): Promise<Response> {
     await db.demoHit.create({ data: { path: event.path, kind: event.kind, target: event.target, country: event.country, utmSource: event.utmSource, utmMedium: event.utmMedium, utmCampaign: event.utmCampaign, contact: event.contact, visit: event.visit } });
 
     const agency = event.contact ? (await db.outreachContact.findUnique({ where: { code: event.contact }, select: { name: true } }))?.name ?? null : null;
-    const alert = event.kind === "checkout" ? checkoutAlertText(event, agency) : agency && activeToday === 0 ? agencyActiveAlertText(event, agency) : null;
+    const alert = event.kind === "checkout" ? checkoutAlertText(event, agency) : agency && activeToday === 0 && !isOwnVisit(event) ? agencyActiveAlertText(event, agency) : null;
     if (alert) {
       const sentLastHour = await db.demoHit.count({ where: { kind: { in: ["checkout", "engage"] }, createdAt: { gte: new Date(now - 3600000) }, OR: [{ kind: "checkout" }, { contact: { not: null } }] } });
       if (sentLastHour <= MAX_ALERTS_PER_HOUR) {

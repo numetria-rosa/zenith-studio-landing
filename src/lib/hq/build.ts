@@ -1,8 +1,7 @@
 import { cache } from "react";
 import { planActivityFeed, type ConsoleProject } from "@/lib/client-console-data";
-import { listServiceProjectsForHq, listServiceCatalogForHq, listServiceRequestsForHq } from "./queries";
+import { getServiceCatalogBySlug, getServiceProjectForHq, getServiceRequestFor, listServiceProjectsForHq, listServiceCatalogForHq, listServiceRequestsForHq } from "./queries";
 import { toHqClient } from "./map";
-import { showTestData } from "./test-data";
 import type { HqClient } from "./types";
 
 export type HqActivityItem = { clientName: string; text: string; meta: string; tone: "run" | "need" | "done" | "dim"; at: Date };
@@ -12,11 +11,6 @@ export type HqActivityItem = { clientName: string; text: string; meta: string; t
    like the queries it calls - every page that needs the client list gets
    the same one join, computed once per request. */
 export const getHqClients = cache(async function getHqClients(): Promise<HqClient[]> {
-  const [clients, tests] = await Promise.all([getAllHqClients(), showTestData()]);
-  return tests ? clients : clients.filter((c) => !c.isTest);
-});
-
-const getAllHqClients = cache(async function getAllHqClients(): Promise<HqClient[]> {
   const [projects, catalog, requests] = await Promise.all([listServiceProjectsForHq(), listServiceCatalogForHq(), listServiceRequestsForHq()]);
   const catalogBySlug = new Map(catalog.map((c) => [c.slug, c]));
   const requestByKey = new Map(requests.map((r) => [`${r.userId}:${r.serviceId}`, r]));
@@ -28,8 +22,10 @@ const getAllHqClients = cache(async function getAllHqClients(): Promise<HqClient
 });
 
 export async function getHqClient(id: string): Promise<HqClient | null> {
-  const clients = await getAllHqClients(); // a test client still opens from its own link
-  return clients.find((c) => c.id === id) ?? null;
+  const p = await getServiceProjectForHq(id); // a test client still opens from its own link
+  if (!p?.sourceServiceId) return null;
+  const [request, catalog] = await Promise.all([getServiceRequestFor(p.userId, p.sourceServiceId), getServiceCatalogBySlug(p.sourceServiceId)]);
+  return toHqClient(p, request, catalog, new Date());
 }
 
 /* "Live across clients" feed: reuses client-console-data.ts's own
@@ -86,8 +82,7 @@ export const getMrrHistory = cache(async function getMrrHistory(): Promise<HqMrr
 });
 
 export const getHqActivityFeed = cache(async function getHqActivityFeed(limit = 8): Promise<HqActivityItem[]> {
-  const tests = await showTestData();
-  const projects = (await listServiceProjectsForHq()).filter((p) => tests || !p.isTest);
+  const projects = await listServiceProjectsForHq();
   const items: HqActivityItem[] = [];
   for (const p of projects) {
     if (!p.sourceServiceId) continue;

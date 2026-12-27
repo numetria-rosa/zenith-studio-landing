@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { setAuditTest } from "@/lib/hq/actions";
 import { STEPS } from "@/app/[locale]/audit/fields";
 import {
   AUDIT_STATUSES,
@@ -52,6 +53,13 @@ export default async function AdminAuditDetailPage({ params }: { params: Promise
   });
 
   const answers = (audit.formAnswers ?? {}) as Record<string, unknown>;
+
+  const isTest = audit.isTest;
+  async function toggleTest() {
+    "use server";
+    await setAuditTest(id, !isTest);
+    revalidatePath("/admin", "layout");
+  }
 
   async function updateStatus(formData: FormData) {
     "use server";
@@ -174,6 +182,11 @@ export default async function AdminAuditDetailPage({ params }: { params: Promise
                 className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:border-white/35"
               >
                 Create Proposal
+              </button>
+            </form>
+            <form action={toggleTest}>
+              <button type="submit" className="text-xs text-white/50 hover:text-white/80">
+                {isTest ? "Not a test" : "Mark as test"}
               </button>
             </form>
           </div>

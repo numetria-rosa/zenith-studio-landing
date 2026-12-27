@@ -479,6 +479,9 @@ model AuditRequest {
   formAnswers Json
   status      AuditStatus @default(SUBMITTED)
 
+  /// The owner's own testing: hidden from the admin lists unless asked for.
+  isTest Boolean @default(false)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -593,6 +596,9 @@ model Proposal {
 
   status      ProposalStatus @default(DRAFT)
   accessToken String         @unique
+
+  /// The owner's own testing: hidden from the admin lists unless asked for.
+  isTest Boolean @default(false)
 
   sentAt    DateTime?
   viewedAt  DateTime?

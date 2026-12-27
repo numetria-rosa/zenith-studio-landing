@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { showTestData } from "@/lib/hq/test-data";
 import { computeProposalAmountBreakdown, computeProposalTotals } from "@/lib/proposals-admin";
 
 /* Owner-facing list of proposals (Slice 5 of the service-platform build,
@@ -59,7 +60,7 @@ export default async function AdminProposalsPage({
   const sort: SortKey = isSortKey(sortRaw) ? sortRaw : "updated";
 
   const proposals = await db.proposal.findMany({
-    where: statusList.length ? { status: { in: statusList as never[] } } : undefined,
+    where: { ...((await showTestData()) ? {} : { isTest: false }), ...(statusList.length ? { status: { in: statusList as never[] } } : {}) },
     // Sorting by amount is computed (items aren't a DB column), so we
     // always fetch ordered by updatedAt and re-sort in memory below - the
     // row counts here are small (per client-directory.ts's own precedent
