@@ -28,10 +28,12 @@ const ACTIVITY_ICON: Record<ActivityKind, { icon: IconName; color: string }> = {
 };
 
 export default async function MyCourses() {
-  const session = await auth();
-  const s = await loadStudentSpace(session!.user!.id!);
+  // The layout redirects too, but Next renders the page beside it, so a signed-out visit reaches this line first.
+  const userId = (await auth())?.user?.id;
+  if (!userId) redirect(`/sign-in?callbackUrl=${encodeURIComponent("/account")}`);
+  const s = await loadStudentSpace(userId);
   // Courses are for students, services for clients: a client with no courses belongs on their services home.
-  const services = await loadOwnedServices(session!.user!.id!);
+  const services = await loadOwnedServices(userId);
   if (services.length > 0 && s.courses.length === 0) redirect("/my-services");
   const first = s.user.name.split(/\s+/)[0]!;
 

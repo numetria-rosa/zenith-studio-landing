@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { DeleteAccount } from "@/components/account/DeleteAccount";
 import { PageHeader } from "@/components/account/AccountShell";
 import { NotificationToggles } from "@/components/account/NotificationToggles";
@@ -20,8 +21,8 @@ function timezones(): string[] {
 }
 
 export default async function ProfilePage() {
-  const session = await auth();
-  const userId = session!.user!.id!;
+  const userId = (await auth())?.user?.id;
+  if (!userId) redirect(`/sign-in?callbackUrl=${encodeURIComponent("/account/profile")}`);
   const [user, purchases, done] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: userId } }),
     loadPurchases(userId),
