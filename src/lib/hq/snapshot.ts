@@ -12,7 +12,7 @@ export async function snapshotMrr(targetMonth?: Date): Promise<{ serviceSlug: st
   const asOf = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0, 23, 59, 59); // last instant of that month
 
   const projects = await db.serviceProject.findMany({
-    where: { sourceServiceId: { not: null }, stage: { in: ["LIVE", "MAINTENANCE"] } },
+    where: { sourceServiceId: { not: null }, isTest: false, stage: { in: ["LIVE", "MAINTENANCE"] } },
     select: { userId: true, sourceServiceId: true, trialEndsAt: true },
   });
   const [catalog, requests] = await Promise.all([db.serviceCatalog.findMany(), db.serviceRequest.findMany()]);

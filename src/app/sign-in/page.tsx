@@ -3,8 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { db } from "@/lib/db";
-import { tryDecryptPassword } from "@/lib/password";
+import { passwordLogin } from "@/lib/password-login";
 import { createSessionForUser } from "@/lib/session";
 import { wordmark } from "@/lib/fonts";
 
@@ -18,6 +17,7 @@ const mono = GeistMono;
 
 const ERRORS: Record<string, string> = {
   invalid_password: "That email and password don't match.",
+  locked: "Too many wrong passwords. Wait 15 minutes, or use \"Forgot password?\" below.",
   claim_expired: "That sign-in link expired. Use your password instead.",
   payment: "We couldn't confirm that payment yet. If you were charged, sign in and it'll be there shortly.",
 };
@@ -26,11 +26,14 @@ const NOTICES: Record<string, string> = {
   check_email: "If your checkout went through, we've emailed you a link to set your password. It can take a minute to arrive.",
 };
 
+/* Only a path on this site: "//evil.example" and "/\\evil.example" also start with a slash but lead away from it. */
+const safePath = (p: string | undefined) => (p && /^\/(?![/\\\s])/.test(p) ? p : "/start");
+
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; error?: string; notice?: string }> }) {
   const { callbackUrl, error, notice } = await searchParams;
   // Only ever redirect within this site - an absolute or protocol-relative
   // callbackUrl (e.g. "https://evil.example") must never be honored here.
-  const redirectTo = callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : "/start";
+  const redirectTo = safePath(callbackUrl);
   const errorText = error ? ERRORS[error] : undefined;
   const noticeText = notice ? NOTICES[notice] : undefined;
 
@@ -101,20 +104,15 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
 function PasswordSignInForm({ redirectTo }: { redirectTo: string }) {
   async function handlePasswordSignIn(formData: FormData) {
     "use server";
-    const email = String(formData.get("email") || "")
-      .trim()
-      .toLowerCase();
-    const password = String(formData.get("password") || "");
     const rawDest = String(formData.get("redirectTo") || "/start");
-    const dest = rawDest.startsWith("/") ? rawDest : "/start";
+    const dest = safePath(rawDest);
 
-    const user = email ? await db.user.findUnique({ where: { email } }) : null;
-    const ok = password !== "" && tryDecryptPassword(user?.passwordEnc) === password;
-    if (!ok || !user) {
-      redirect(`/sign-in?error=invalid_password&callbackUrl=${encodeURIComponent(dest)}`);
+    const result = await passwordLogin(String(formData.get("email") || ""), String(formData.get("password") || ""));
+    if ("error" in result) {
+      redirect(`/sign-in?error=${result.error === "locked" ? "locked" : "invalid_password"}&callbackUrl=${encodeURIComponent(dest)}`);
     }
 
-    await createSessionForUser(user.id);
+    await createSessionForUser(result.user.id);
     redirect(dest);
   }
 

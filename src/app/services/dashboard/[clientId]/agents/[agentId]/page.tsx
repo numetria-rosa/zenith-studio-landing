@@ -289,7 +289,7 @@ export default async function AgentDetailPage({
     "use server";
     const session2 = await auth();
     if (!session2?.user?.id) signInTo(agentBase);
-    const result = await setTransactionStatus(clientId, session2!.user.id, String(formData.get("id") || ""), String(formData.get("status") || ""));
+    const result = await setTransactionStatus(clientId, session2!.user.id, String(formData.get("dealId") || ""), String(formData.get("status") || ""));
     revalidatePath(dashboardBase, "layout");
     if (!result.ok) failTo(agentBase, result.error);
     redirect(agentBase);
@@ -783,7 +783,7 @@ export default async function AgentDetailPage({
                   </p>
                 </div>
                 <form action={dealStatusAction} style={{ display: "flex", gap: 8 }}>
-                  <input type="hidden" name="id" value={t.id} />
+                  <input type="hidden" name="dealId" value={t.id} />
                   {t.status === "ACTIVE" ? (
                     <>
                       <button type="submit" name="status" value="CLOSED" className={u.btnGhost}>

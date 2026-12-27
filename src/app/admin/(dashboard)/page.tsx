@@ -10,11 +10,13 @@ import {
   activeClientCountByService,
   fmtMoney,
   attentionQueue,
+  bySeverity,
   SERVICE_ORDER,
   SERVICE_SHORT,
   SERVICE_COLOR,
 } from "@/lib/hq";
 import { listSupportRequestsForHq } from "@/lib/hq/queries";
+import { getZeenAgencies, listBusinessRequests, zeenAttention } from "@/lib/hq/zeen";
 import { HqTopbar } from "./HqTopbar";
 import { Kpi } from "./Kpi";
 import { MrrChart } from "./MrrChart";
@@ -27,7 +29,7 @@ export default async function HqOverviewPage() {
   const admin = await requireAdmin();
   if (!admin) notFound();
 
-  const [clients, months, activity, supportRequests] = await Promise.all([getHqClients(), getMrrHistory(), getHqActivityFeed(5), listSupportRequestsForHq()]);
+  const [clients, months, activity, supportRequests, agencies, business] = await Promise.all([getHqClients(), getMrrHistory(), getHqActivityFeed(5), listSupportRequestsForHq(), getZeenAgencies(), listBusinessRequests()]);
 
   const mrr = totalMrrCents(clients);
   const lastMonth = months.length > 1 ? months[months.length - 2].totalCents : mrr;
@@ -46,11 +48,15 @@ export default async function HqOverviewPage() {
   const nextSetupHours = nextSetup ? Math.max(0, (nextSetup.setupReadyBy!.getTime() - now.getTime()) / 3600_000) : null;
 
   const openRequests = supportRequests.filter((r) => r.status === "OPEN");
-  const queue = attentionQueue(
+  const clientQueue = attentionQueue(
     clients,
     openRequests.map((r) => ({ id: r.id, clientId: r.projectId ?? "", clientName: r.project?.title ?? r.user.name ?? r.user.email, title: r.subject, ageLabel: "" })),
     now
   );
+
+  const queue = bySeverity([...zeenAttention(agencies, business, now), ...clientQueue]);
+  const paying = agencies.filter((a) => a.state.key === "paying");
+  const newRequests = business.filter((r) => r.status === "NEW").length;
 
   const mix = SERVICE_ORDER.map((s) => ({ slug: s, mrr: mrrByService(clients, s), count: activeClientCountByService(clients, s) }));
   const maxMix = Math.max(1, ...mix.map((m) => m.mrr));
@@ -59,8 +65,15 @@ export default async function HqOverviewPage() {
     <>
       <HqTopbar title={`Good morning, ${admin.user?.name?.split(" ")[0] || "there"}`} subtitle="Everything across every client, in one place." />
 
+      <div className="kpis">
+        <Kpi href="/admin/zeen" label="Zeen, paying" value={paying.length} sub={`about £${Math.round(paying.reduce((n, a) => n + a.monthlyGbp, 0))} a month`} numeric={false} />
+        <Kpi href="/admin/zeen" label="Zeen, in free trial" value={agencies.filter((a) => a.state.key === "trial").length} sub="3 days, 20 replies each" numeric={false} />
+        <Kpi href="/admin/zeen" label="Zeen, setup not finished" value={agencies.filter((a) => a.nextStep && (a.state.key === "trial" || a.state.key === "paying")).length} sub="trial and paying agencies" numeric={false} />
+        <Kpi href="/admin/zeen-business" label="Zeen Business requests" value={newRequests} sub={newRequests ? "waiting for your reply" : "all answered"} need={newRequests > 0} numeric={false} />
+      </div>
+
       <div className="kpis k6">
-        <Kpi href="/admin/billing" label="MRR" value={fmtMoney(mrr)} sub={<em style={delta < 0 ? { color: "var(--amber-t)" } : undefined}>{delta >= 0 ? "+" : "−"}{fmtMoney(Math.abs(delta))} vs last month</em>} />
+        <Kpi href="/admin/billing" label="Other services, MRR" value={fmtMoney(mrr)} sub={<em style={delta < 0 ? { color: "var(--amber-t)" } : undefined}>{delta >= 0 ? "+" : "−"}{fmtMoney(Math.abs(delta))} vs last month</em>} />
         <Kpi href="/admin/clients?status=active" label="Active clients" value={activeCount} sub={`of ${clients.length} total`} numeric={false} />
         <Kpi href="/admin/clients?status=trial" label="In free trial" value={trials.length} sub={`${fmtMoney(pipelineCents)}/mo if they convert`} numeric={false} />
         <Kpi href="/admin/onboarding" label="Setups running" value={setups.length} sub={nextSetupHours != null ? `next due in ${Math.round(nextSetupHours)}h` : "none"} warn={nextSetupHours != null && nextSetupHours <= 12} numeric={false} />

@@ -20,6 +20,7 @@ function client(overrides: Partial<HqClient> = {}): HqClient {
     trialEndsAt: null,
     agents: [],
     adminNote: "",
+    isTest: false,
     priceCents: 108000,
     slaHours: 24,
     ...overrides,

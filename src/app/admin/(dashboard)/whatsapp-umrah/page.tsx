@@ -2,20 +2,21 @@ import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { showTestData } from "@/lib/hq/test-data";
 import { saveWhatsAppConnection } from "@/lib/whatsapp-umrah/connect";
 import { HqTopbar } from "../HqTopbar";
 import { Toast } from "../Toast";
 
 /* Manual WABA connect, per CLAUDE.md's onboarding path: "First agencies
    connect manually via the admin dashboard (paste WABA ID, phone number
-   ID, token)." Embedded Signup is behind a flag, off, until Zenith is an
-   approved Tech Provider - this page is the only way an agency goes live
-   until then. */
+   ID, token)." Embedded Signup is on, so this is the fallback for an
+   agency that can't connect by itself. Zeen and Umrah agencies alike. */
 export default async function AdminWhatsAppUmrahPage() {
   const admin = await requireAdmin();
   if (!admin) notFound();
 
   const agencies = await db.waAgency.findMany({
+    where: (await showTestData()) ? {} : { isTest: false },
     orderBy: { createdAt: "desc" },
     include: {
       whatsapp: true,
@@ -46,7 +47,7 @@ export default async function AdminWhatsAppUmrahPage() {
 
   return (
     <>
-      <HqTopbar title="WhatsApp Umrah" subtitle="Connect each agency's WhatsApp Business number manually." />
+      <HqTopbar title="WhatsApp numbers" subtitle="Agencies normally connect by themselves. Use this only when one asks you to do it for them." />
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {agencies.length === 0 && <p className="muted">No agencies yet.</p>}
         {agencies.map((agency) => {

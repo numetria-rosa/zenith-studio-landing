@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "./Icon";
-import { SERVICE_ORDER, SERVICE_SHORT } from "@/lib/hq";
+import { SERVICE_ORDER, SERVICE_SHORT } from "@/lib/hq/types";
 
 export function NewClientDialog({ action }: { action: (formData: FormData) => Promise<void> }) {
   const router = useRouter();

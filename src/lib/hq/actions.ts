@@ -1,4 +1,8 @@
+import { createHash } from "node:crypto";
+import { Resend } from "resend";
 import { db } from "@/lib/db";
+import { hasPlaceholder, isBusinessStatus } from "@/lib/zeen/business-desk";
+import { setShowTestData } from "./test-data";
 import { requireAdmin } from "@/lib/admin";
 import { getWhopClient } from "@/lib/whop";
 
@@ -155,4 +159,49 @@ export async function createClient(input: { businessName: string; contactEmail: 
     update: { billingCycle: input.billingCycle },
   });
   return project.id;
+}
+
+export async function setProjectTest(projectId: string, isTest: boolean) {
+  await assertAdmin();
+  await db.serviceProject.update({ where: { id: projectId }, data: { isTest } });
+}
+
+export async function setAgencyTest(agencyId: string, isTest: boolean) {
+  await assertAdmin();
+  await db.waAgency.update({ where: { id: agencyId }, data: { isTest } });
+}
+
+export async function switchTestData(on: boolean) {
+  await assertAdmin();
+  await setShowTestData(on);
+}
+
+export async function updateBusinessRequest(id: string, fields: { status?: string; note?: string }) {
+  await assertAdmin();
+  if (fields.status !== undefined && !isBusinessStatus(fields.status)) throw new Error("unknown status");
+  await db.zeenBusinessRequest.update({ where: { id }, data: { ...(fields.status !== undefined && { status: fields.status }), ...(fields.note !== undefined && { note: fields.note.trim().slice(0, 4000) }) } });
+  if (fields.status && fields.status !== "NEW") await db.zeenBusinessRequest.updateMany({ where: { id, contactedAt: null }, data: { contactedAt: new Date() } });
+}
+
+/** Emails the agency from hello@, with a copy to hello@ so the conversation is in the mailbox. Returns what went wrong, or null. */
+export async function sendBusinessReply(id: string, subject: string, body: string): Promise<string | null> {
+  await assertAdmin();
+  const text = body.replace(/\r\n/g, "\n").trim();
+  if (!subject.trim() || !text) return "Write a subject and a message first.";
+  if (hasPlaceholder(text)) return "Paste the demo link and the checkout link first, or remove those lines.";
+  const request = await db.zeenBusinessRequest.findUniqueOrThrow({ where: { id } });
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return "Email is not set up here, so nothing was sent.";
+  const { error } = await new Resend(key).emails.send(
+    { from: "Zenith Studio <hello@zenith-studio.site>", to: request.email, bcc: "hello@zenith-studio.site", replyTo: "hello@zenith-studio.site", subject: subject.replace(/\s+/g, " ").trim().slice(0, 200), text: text.slice(0, 20_000) },
+    // A double click sends one email, not two: https://resend.com/docs/dashboard/emails/idempotency-keys
+    { idempotencyKey: createHash("sha256").update(`${id}|${subject}|${text}`).digest("hex") }
+  );
+  if (error) {
+    console.error("[zeen-business] reply not sent:", error.message);
+    return "The email was not sent. Try again in a minute.";
+  }
+  await db.zeenBusinessRequest.updateMany({ where: { id, status: "NEW" }, data: { status: "CONTACTED" } });
+  await db.zeenBusinessRequest.updateMany({ where: { id, contactedAt: null }, data: { contactedAt: new Date() } });
+  return null;
 }

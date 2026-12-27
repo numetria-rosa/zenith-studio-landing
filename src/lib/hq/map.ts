@@ -58,6 +58,7 @@ export function toHqClient(
     trialEndsAt: row.trialEndsAt,
     agents,
     adminNote: row.adminNote ?? "",
+    isTest: row.isTest,
     priceCents: priceCentsFor(catalog, billingCycle),
     slaHours: catalog?.slaHours ?? 24,
   };

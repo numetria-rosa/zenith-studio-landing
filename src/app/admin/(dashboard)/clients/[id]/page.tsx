@@ -13,6 +13,7 @@ import {
   adjustReadyBy,
   switchBillingCycle,
   saveAdminNote,
+  setProjectTest,
 } from "@/lib/hq/actions";
 import { ServiceTag } from "../../ServiceTag";
 import { StatusPill, AgentPill } from "../../Pill";
@@ -45,6 +46,13 @@ export default async function HqClientDetailPage({ params, searchParams }: { par
     await setProjectPaused(id, willPause);
     revalidatePath(`/admin/clients/${id}`);
     redirect(`/admin/clients/${id}?flash=${encodeURIComponent(`${willPause ? "Paused" : "Resumed"} all agents · ${client!.name}`)}`);
+  }
+
+  async function testAction(): Promise<void> {
+    "use server";
+    await setProjectTest(id, !client!.isTest);
+    revalidatePath("/admin", "layout");
+    redirect(`/admin/clients/${id}?flash=${encodeURIComponent(client!.isTest ? "Counted as a real client" : "Marked as a test, hidden from the numbers")}`);
   }
 
   async function convertAction(): Promise<void> {
@@ -135,6 +143,9 @@ export default async function HqClientDetailPage({ params, searchParams }: { par
             <Icon name="ext" size={16} />
             View as client
           </a>
+          <form action={testAction}>
+            <button className="btn" type="submit">{client.isTest ? "Not a test" : "Mark as test"}</button>
+          </form>
           {client.status !== "setup" && (
             <form action={togglePauseAll}>
               <input type="hidden" name="willPause" value={paused ? "0" : "1"} />

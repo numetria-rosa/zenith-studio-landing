@@ -1,6 +1,10 @@
+import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { getHqClients, listSupportRequestsForHq, attentionQueue } from "@/lib/hq";
+import { switchTestData } from "@/lib/hq/actions";
+import { showTestData } from "@/lib/hq/test-data";
+import { getZeenAgencies, listBusinessRequests, zeenAttention } from "@/lib/hq/zeen";
 import { HqSidebar } from "./HqSidebar";
 import "./hq.css";
 import { wordmark } from "@/lib/fonts";
@@ -19,7 +23,7 @@ export default async function HqLayout({ children }: { children: React.ReactNode
   const admin = await requireAdmin();
   if (!admin) notFound();
 
-  const [clients, requests] = await Promise.all([getHqClients(), listSupportRequestsForHq()]);
+  const [clients, requests, agencies, business, tests] = await Promise.all([getHqClients(), listSupportRequestsForHq(), getZeenAgencies(), listBusinessRequests(), showTestData()]);
   const openRequests = requests.filter((r) => r.status !== "RESOLVED" && r.status !== "CLOSED");
   const queue = attentionQueue(
     clients,
@@ -29,8 +33,18 @@ export default async function HqLayout({ children }: { children: React.ReactNode
     new Date()
   );
 
+  const zeen = zeenAttention(agencies, business, new Date());
+
+  async function toggleTests(): Promise<void> {
+    "use server";
+    await switchTestData(!(await showTestData()));
+    revalidatePath("/admin", "layout");
+  }
+
   const badges = {
-    needsYou: queue.length,
+    needsYou: queue.length + zeen.length,
+    zeen: zeen.filter((i) => i.href === "/admin/zeen").length,
+    zeenBusiness: business.filter((r) => r.status === "NEW").length,
     setupsRunning: clients.filter((c) => c.status === "setup").length,
     openRequests: openRequests.length,
   };
@@ -40,7 +54,7 @@ export default async function HqLayout({ children }: { children: React.ReactNode
   return (
     <div className={`zhq ${wordmark.variable}`}>
       <div className="app">
-        <HqSidebar badges={badges} ownerName={ownerName} />
+        <HqSidebar badges={badges} ownerName={ownerName} testsShown={tests} toggleTests={toggleTests} />
         <main className="main">
           <div className="view">{children}</div>
         </main>

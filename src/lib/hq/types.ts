@@ -35,6 +35,7 @@ export type HqClient = {
   trialEndsAt: Date | null;
   agents: HqAgent[];
   adminNote: string;
+  isTest: boolean;
   priceCents: number; // resolved for this client's service + billingCycle
   slaHours: number;
 };
@@ -56,13 +57,13 @@ export type HqService = {
   agents: { name: string; real: boolean }[];
 };
 
-export type AttentionKind = "error" | "payment" | "setup" | "health" | "trial" | "request";
+export type AttentionKind = "error" | "payment" | "setup" | "health" | "trial" | "request" | "zeen";
 export type AttentionSeverity = "red" | "amber" | "cyan";
 
 export type AttentionItem = {
   kind: AttentionKind;
   severity: AttentionSeverity;
-  icon: "alert" | "card" | "clock" | "flag" | "users" | "chat";
+  icon: "alert" | "card" | "clock" | "flag" | "users" | "chat" | "mail";
   title: string;
   subtitle: string;
   actionLabel: string;

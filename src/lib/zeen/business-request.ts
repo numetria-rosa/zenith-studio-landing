@@ -53,5 +53,5 @@ export const businessAlertText = (r: BusinessRequest) =>
     `Uses WhatsApp for customers: ${r.whatsapp}`,
     `Prefers to pay: ${r.billing}`,
     "",
-    "Reply to this email to answer them. Also listed in the admin panel under Zeen interest.",
+    "Answer it from the admin panel, under Zeen Business: the reply is already drafted there. Promised within 1 business day.",
   ].join("\n");

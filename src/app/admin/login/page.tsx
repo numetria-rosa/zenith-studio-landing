@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { tryDecryptPassword } from "@/lib/password";
+import { passwordLogin } from "@/lib/password-login";
 import { createSessionForUser } from "@/lib/session";
 import { isAdminEmail } from "@/lib/admin";
 
@@ -26,20 +25,11 @@ export default async function AdminLoginPage({
 
   async function handleAdminSignIn(formData: FormData) {
     "use server";
-    const email = String(formData.get("email") || "")
-      .trim()
-      .toLowerCase();
-    const password = String(formData.get("password") || "");
+    const result = await passwordLogin(String(formData.get("email") || ""), String(formData.get("password") || ""));
+    if ("error" in result) redirect(`/admin/login?error=${result.error}`);
+    if (result.user.role !== "ADMIN" && !isAdminEmail(result.user.email)) redirect("/admin/login?error=invalid");
 
-    const user = email ? await db.user.findUnique({ where: { email } }) : null;
-    const passwordOk = tryDecryptPassword(user?.passwordEnc) === password && password !== "";
-    const isAdmin = !!user && (user.role === "ADMIN" || isAdminEmail(user.email));
-
-    if (!passwordOk || !user || !isAdmin) {
-      redirect("/admin/login?error=invalid");
-    }
-
-    await createSessionForUser(user.id);
+    await createSessionForUser(result.user.id);
     redirect("/admin");
   }
 
@@ -56,6 +46,12 @@ export default async function AdminLoginPage({
           {error === "invalid" && (
             <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300">
               That email/password combination isn&apos;t a valid admin account.
+            </p>
+          )}
+
+          {error === "locked" && (
+            <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300">
+              Too many wrong passwords. Wait 15 minutes, or set a new one below.
             </p>
           )}
 
@@ -80,6 +76,9 @@ export default async function AdminLoginPage({
             >
               Sign in
             </button>
+            <a href="/sign-in/forgot" className="text-center text-sm text-white/50 underline-offset-4 hover:underline">
+              Forgot password?
+            </a>
           </form>
         </div>
       </div>

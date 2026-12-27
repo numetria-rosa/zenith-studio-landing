@@ -748,8 +748,9 @@ model ServiceProject {
   proposalId       String?
   sourceServiceId  String?
 
-  stage ProjectStage @default(NEW)
-  title String
+  stage  ProjectStage @default(NEW)
+  title  String
+  isTest Boolean      @default(false) // hidden from Zenith HQ unless test data is shown
 
   // law-firms only, null everywhere else. Drives billing-clerk.ts's choice
   // of narrative prompt and output shape per src/lib/legal-specialties.ts,
@@ -1716,6 +1717,7 @@ model WaAgency {
   // agent's system prompt and off-topic wording, see lib/whatsapp-umrah/vertical.ts. Every existing agency is "umrah".
   vertical String         @default("umrah")
   status  WaAgencyStatus @default(ONBOARDING)
+  isTest  Boolean        @default(false) // hidden from Zenith HQ unless test data is shown
 
   // The owner's recorded acceptance of the DPA, terms, AI disclosure and Meta billing (see lib/whatsapp-umrah/terms.ts).
   termsAcceptedAt   DateTime?
@@ -2500,7 +2502,20 @@ model ZeenBusinessRequest {
   whatsapp   String
   billing    String
   contact    String? // outreach tracking code from the link they came from
+  status      String    @default("NEW") // NEW | CONTACTED | DEMO_SENT | WON | LOST, see lib/zeen/business-desk.ts
+  note        String    @default("")
+  contactedAt DateTime? // when it first left NEW
   createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// A wrong password, kept for a day to limit guessing (lib/password-login.ts).
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  ip        String
+  createdAt DateTime @default(now())
 
   @@index([createdAt])
 }

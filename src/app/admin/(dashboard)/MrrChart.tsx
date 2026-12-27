@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { SERVICE_ORDER, SERVICE_COLOR, SERVICE_SHORT, fmtMoney } from "@/lib/hq";
+import { SERVICE_ORDER, SERVICE_COLOR, SERVICE_SHORT } from "@/lib/hq/types";
+import { fmtMoney } from "@/lib/hq/derive";
 import type { HqMrrMonth } from "@/lib/hq/build";
 
 export function MrrChart({ months }: { months: HqMrrMonth[] }) {

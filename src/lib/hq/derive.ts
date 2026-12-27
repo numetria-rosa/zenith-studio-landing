@@ -139,6 +139,10 @@ export function attentionQueue(clients: HqClient[], openRequests: { id: string; 
     });
   }
 
+  return bySeverity(items);
+}
+
+export function bySeverity(items: AttentionItem[]): AttentionItem[] {
   const rank: Record<AttentionItem["severity"], number> = { red: 0, amber: 1, cyan: 2 };
   return items
     .map((x, i) => ({ x, i }))

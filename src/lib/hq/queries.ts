@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { db } from "@/lib/db";
+import { showTestData } from "./test-data";
 import { isSupportedPlan } from "@/lib/client-console-data";
 
 /* Zenith HQ's one data-access module (reads). Every HQ page/action imports
@@ -76,6 +77,7 @@ export async function getServiceCatalogBySlug(slug: string) {
    every client, newest first. */
 export const listSupportRequestsForHq = cache(async function listSupportRequestsForHq() {
   return db.supportRequest.findMany({
+    where: (await showTestData()) ? {} : { OR: [{ projectId: null }, { project: { isTest: false } }] },
     include: {
       user: { select: { name: true, email: true } },
       project: { select: { id: true, title: true, sourceServiceId: true } },
