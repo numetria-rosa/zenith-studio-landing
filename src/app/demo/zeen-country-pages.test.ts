@@ -50,7 +50,7 @@ describe.each(Object.entries(COUNTRIES))("Zeen's page for %s", (slug, c) => {
     for (const [plan, url] of Object.entries(links)) expect(checkoutName(url!.match(/ch_\w+/)![0])).toBe(`Zeen ${plan}${plan!.includes("yearly") ? "" : " monthly"} ${own.toUpperCase()}`);
   });
   it("has the UK page's structure, language, menu and real fixed replies", () => {
-    const shape = (h: string) => h.replace(/<style>[\s\S]*?<\/style>|<!--countries:menu-->[\s\S]*?<!--\/countries:menu-->/g, "").match(/<\/?[a-z]+\d?/g);
+    const shape = (h: string) => h.replace(/<style>[\s\S]*?<\/style>|<track kind="subtitles"[^>]*>|<!--countries:menu-->[\s\S]*?<!--\/countries:menu-->/g, "").match(/<\/?[a-z]+\d?/g);
     expect(shape(html)).toEqual(shape(uk));
     expect(html).toMatch(new RegExp(`<html lang="${c.lang}-${c.region}"${c.lang === "ar" ? ' dir="rtl"' : ""}>`));
     expect(html.match(/<nav class="ccp"[\s\S]*?<\/nav>/)![0].match(/<a /g)).toHaveLength(24);
@@ -79,4 +79,11 @@ it("opens each European country in English first, with a switch to its own langu
 
 it("has no page for a country that isn't sold to", async () => {
   for (const market of ["xx", "constructor", "../uk"]) expect((await GET(new Request("http://localhost/"), { params: Promise.resolve({ slug: "uk", serviceName: "zeen-travel-advisor", market }) })).status).toBe(404);
+});
+
+it("shows French subtitles on the walkthrough video, on the French page only, in step with the voice", () => {
+  const track = 'src="/demos/uk/zeen/zeen-walkthrough-fr.vtt" default>';
+  for (const slug of Object.keys(COUNTRIES)) expect(page(slug).includes(track), slug).toBe(slug === "fr");
+  const times = (f: string) => readFileSync(`public/demos/uk/zeen/${f}.vtt`, "utf8").match(/^.* --> .*$/gm);
+  expect(times("zeen-walkthrough-fr")).toEqual(times("zeen-walkthrough"));
 });

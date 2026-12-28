@@ -148,6 +148,13 @@ for (const [slug, c] of Object.entries(COUNTRIES)) {
     .replace('<html lang="en">', `<html lang="${hreflang(slug)}"${c.lang === "ar" ? ' dir="rtl"' : ""}>`)
     .replace(/whop\.com\/checkout\/(ch_\w+)\//g, (_, id) => LINKS[`${slug.slice(0, 2)} ${UK_CHECKOUTS[id]}`].replace("https://", ""));
   if (["fr", "es", "sv"].includes(c.lang)) html = html.replace('href="/en/privacy"', `href="/${c.lang}/privacy"`);
+  // The voice is English: the French page shows French subtitles from the start.
+  if (c.lang === "fr") {
+    const track = '<track kind="captions" srclang="en" label="English" src="/demos/uk/zeen/zeen-walkthrough.vtt">';
+    if (!html.includes(track)) throw new Error("The walkthrough's captions have changed");
+    html = html.replace(track, `<track kind="subtitles" srclang="fr" label="Français" src="/demos/uk/zeen/zeen-walkthrough-fr.vtt" default>${track}`);
+    html = html.replace('<header class="nav"', '<style>.zv-b .btn{bottom:clamp(56px,22%,120px)}</style>\n<header class="nav"'); // the play button above the subtitles, not on them
+  }
   html = fill(html, "menu", menu(slug, c.lang, d));
   if (c.lang !== "en") html = html.replace('<header class="nav"', wideNav(1240) + (c.lang === "ar" ? RTL : "") + '\n<header class="nav"');
   // "AED 1,399" is longer than "£299": smaller, so "/ month" stays beside it.

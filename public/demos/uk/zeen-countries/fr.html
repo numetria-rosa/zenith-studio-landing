@@ -602,6 +602,7 @@ html[lang^=ar] .ccp .sep{letter-spacing:0}
 @media (max-width: 760px){.setup{grid-template-columns:minmax(0,1fr)}.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion: reduce){#tour .zt-view img{transition:none}}
 </style>
+<style>.zv-b .btn{bottom:clamp(56px,22%,120px)}</style>
 <style>#tour .zt-chip{white-space:normal;letter-spacing:0;overflow-wrap:anywhere}.fact{white-space:normal}@media (max-width:1240px){.nav .pill,.nav .nav-cta{display:none}.menu-btn{display:inline-flex}.mobile-menu{display:flex;flex-direction:column;gap:4px;padding:12px;margin-top:12px;border-radius:22px;background:rgba(12,14,20,.96);border:1px solid var(--line-2)}.mobile-menu a{padding:12px 14px;border-radius:14px;color:var(--frost);text-decoration:none;font-size:16px}.cc{margin-inline-start:auto}}</style>
 <header class="nav" id="nav">
   <div class="wrap">
@@ -991,7 +992,7 @@ html[lang^=ar] .ccp .sep{letter-spacing:0}
   });
 })();
 </script>
-<dialog class="zv" id="zvDialog" aria-labelledby="zvTitle"><div class="zv-h"><h3 id="zvTitle">Démonstration commentée de Zeen</h3><button type="button" class="btn btn-glass btn-sm" id="zvClose">Fermer</button></div><div class="zv-b"><video id="zeenVideo" playsinline preload="none" poster="/demos/uk/zeen/zeen-walkthrough.webp" src="/demos/uk/zeen/zeen-walkthrough.mp4"><track kind="captions" srclang="en" label="English" src="/demos/uk/zeen/zeen-walkthrough.vtt"></video><button type="button" class="btn btn-primary" id="zvPlay" autofocus><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>Lancer avec le son</button></div><p>Voix off en anglais. L’agence et ses données sont des exemples.</p></dialog>
+<dialog class="zv" id="zvDialog" aria-labelledby="zvTitle"><div class="zv-h"><h3 id="zvTitle">Démonstration commentée de Zeen</h3><button type="button" class="btn btn-glass btn-sm" id="zvClose">Fermer</button></div><div class="zv-b"><video id="zeenVideo" playsinline preload="none" poster="/demos/uk/zeen/zeen-walkthrough.webp" src="/demos/uk/zeen/zeen-walkthrough.mp4"><track kind="subtitles" srclang="fr" label="Français" src="/demos/uk/zeen/zeen-walkthrough-fr.vtt" default><track kind="captions" srclang="en" label="English" src="/demos/uk/zeen/zeen-walkthrough.vtt"></video><button type="button" class="btn btn-primary" id="zvPlay" autofocus><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>Lancer avec le son</button></div><p>Voix off en anglais, sous-titres en français. L’agence et ses données sont des exemples.</p></dialog>
 <script id="video">
 /* The walkthrough video. The link in our emails (?video=1) opens it at once. Browsers only allow sound after a click, so it starts
    silent and the button starts it again from the beginning with the voice. Only that click counts as a play (static-html.ts):
