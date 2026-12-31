@@ -5,7 +5,7 @@ import { FOCUS } from "./buttons";
 import { cx, roveIndex } from "./logic";
 import { useTr } from "@/components/wa/i18n";
 
-export type TabDef = { id: string; label: ReactNode; icon?: ReactNode; count?: number; /** Show the count as an amber badge (something needs attention) instead of plain grey. Hidden when the count is 0. */ alert?: boolean };
+export type TabDef = { id: string; label: ReactNode; icon?: ReactNode; count?: number | string; /** Show the count as an amber badge (something needs attention) instead of plain grey. Hidden when the count is 0. */ alert?: boolean };
 
 /** The Knowledge base tab bar: one glass pill group, the active tab lifted. Arrow keys move between tabs. Pair each panel with `<TabPanel>`. */
 export function Tabs({ tabs, value, onChange, "aria-label": ariaLabel, idBase, className }: { tabs: TabDef[]; value: string; onChange: (id: string) => void; "aria-label": string; idBase: string; className?: string }) {
@@ -36,7 +36,7 @@ export function Tabs({ tabs, value, onChange, "aria-label": ariaLabel, idBase, c
           >
             {t.icon}
             {tr(t.label)}
-            {t.count !== undefined && (t.alert ? t.count > 0 && <span className="rounded-[8px] bg-amber px-[7px] py-px font-mono text-[11.5px] text-void">{t.count}</span> : <span className="font-mono text-[11.5px] text-dim">{t.count}</span>)}
+            {t.count !== undefined && (t.alert ? Number(t.count) > 0 && <span className="rounded-[8px] bg-amber px-[7px] py-px font-mono text-[11.5px] text-void">{t.count}</span> : <span className="font-mono text-[11.5px] text-dim">{t.count}</span>)}
           </button>
         );
       })}

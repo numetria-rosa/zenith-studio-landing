@@ -38,6 +38,7 @@ export type Thread = {
   entries: Entry[];
   window: { open: boolean; label: string };
   lead: PanelLead | null;
+  brief?: { done: boolean; lines: [string, string][] } | null;
   pastTrips: string[];
   language: string;
   marketing: boolean;
@@ -230,6 +231,7 @@ export function InboxView(p: Props) {
             agencyId={p.agencyId}
             contactId={thread.contactId}
             lead={thread.lead}
+            brief={thread.brief}
             team={p.team}
             currency={p.currency}
             pastTrips={thread.pastTrips}

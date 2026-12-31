@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TripQuoteRequest } from "@/lib/whatsapp-umrah/agent/types";
 import { emptyPackage } from "./kb/package";
 import { emptyTrip, tripToText, type TripFields } from "./kb/trip";
-import { byName, childRange, asksGroupPrice, depositCheck, depositPrompt, exactQuoteCheck, withoutGeneralDeposit, fillRequest, monthAsked, priceFollowUp, pricesIn, quotePrompt, quoteTrip, seasonPriceCheck, withFrom, writtenFiguresCheck, type PricedPackage, type PricedTrip } from "./trip-quote";
+import { byName, childRange, asksGroupPrice, depositCheck, depositPrompt, exactQuoteCheck, withoutGeneralDeposit, fillRequest, monthAsked, priceFollowUp, pricesIn, quotePrompt, quoteTrip, seasonPriceCheck, withFrom, withPackageName, writtenFiguresCheck, type PricedPackage, type PricedTrip } from "./trip-quote";
 
 const bali: TripFields = {
   ...emptyTrip(), name: "Bali Escape", nights: 7,
@@ -103,6 +103,13 @@ describe("group packages", () => {
     const q = quote({ childAges: [] });
     expect(q.kind === "ok" && q.lines.at(-1)).toBe("Without the package, Bali Escape on its own for the same people: £2,380 in total");
     expect(exactQuoteCheck("The package is £2,780, or £2,380 without it.", q)).toBeNull();
+  });
+  it("are always named, once", () => {
+    const q = quote({ childAges: [] });
+    expect(quotePrompt(q)).toContain('call it "Bali Honeymoon for Two"');
+    expect(withPackageName("It is £2,780.", q)).toBe("*Bali Honeymoon for Two*\n\nIt is £2,780.");
+    expect(withPackageName("*Bali honeymoon for two* is £2,780.", q)).toBe("*Bali honeymoon for two* is £2,780.");
+    expect(withPackageName("It is £3,210.", quote({}))).toBe("It is £3,210."); // a trip, not a package
   });
   it("only apply on dates they run, and obey the trip's seats and rules", () => {
     const windowed = [{ id: "p1", fields: { ...packages[0]!.fields, travelWindow: "Apr – Oct 2027" } }];

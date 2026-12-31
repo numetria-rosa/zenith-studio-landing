@@ -4,13 +4,15 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar, Card, GlassButton, Input, MonoLabel, PageHeader, Pill, PrimaryButton, ZIcon } from "@/components/zeen";
 import { isRtl } from "@/components/wa/tokens";
 import { WithPrices } from "@/components/zeen/WithPrices";
+import { BriefCard } from "@/components/zeen/BriefCard";
+import type { TripBrief } from "@/lib/zeen/custom-trip";
 import type { LeadFields } from "@/lib/whatsapp-umrah/agent/types";
 import { MAX_SIM_MESSAGE } from "@/lib/zeen/simulator";
 import { simulateAction, type SimReply } from "./actions";
 import { useT } from "@/components/wa/i18n";
 
 type Answer = Extract<SimReply, { ok: true }>;
-export type SimEntry = { who: "customer"; text: string } | ({ who: "ai" } & Pick<Answer, "text" | "seconds" | "sources" | "teamReason" | "handedOver" | "addedToUnanswered">);
+export type SimEntry = { who: "customer"; text: string } | ({ who: "ai" } & Pick<Answer, "text" | "seconds" | "sources" | "teamReason" | "handedOver" | "addedToUnanswered" | "briefLines">);
 
 const LINE = "mt-[6px] flex items-start justify-end gap-[6px] text-right font-mono text-[11px] leading-[1.5] text-dim";
 
@@ -39,6 +41,7 @@ function Footnote({ e }: { e: Extract<SimEntry, { who: "ai" }> }) {
           <span><span className="text-amber">{t("Your team would be brought in:")}</span> {e.teamReason}</span>
         </div>
       )}
+      {e.briefLines && <BriefCard className="mt-2" lines={e.briefLines} />}
     </>
   );
 }
@@ -47,6 +50,7 @@ export function SimulatorChat({ agencyId, agencyName, questions, rail, initial =
   const t = useT();
   const [entries, setEntries] = useState<SimEntry[]>(initial);
   const [known, setKnown] = useState<LeadFields>({});
+  const [brief, setBrief] = useState<TripBrief | null>(null);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   // Not a transition: that stays pending while the page refreshes the sidebar counts, long after the reply has arrived.
@@ -69,11 +73,12 @@ export function SimulatorChat({ agencyId, agencyName, questions, rail, initial =
     setPending(true);
     void (async () => {
       try {
-        const r = await simulateAction(agencyId, message, history, known);
+        const r = await simulateAction(agencyId, message, history, known, brief);
         if (mine !== session.current) return;
         if (!r.ok) return setError(r.error);
         setKnown(r.known);
-        setEntries((list) => [...list, { who: "ai", text: r.text, seconds: r.seconds, sources: r.sources, teamReason: r.teamReason, handedOver: r.handedOver, addedToUnanswered: r.addedToUnanswered }]);
+        setBrief(r.brief);
+        setEntries((list) => [...list, { who: "ai", text: r.text, seconds: r.seconds, sources: r.sources, teamReason: r.teamReason, handedOver: r.handedOver, addedToUnanswered: r.addedToUnanswered, briefLines: r.briefLines }]);
       } catch {
         if (mine === session.current) setError("Something went wrong running this test. Please try again.");
       } finally {
@@ -82,7 +87,7 @@ export function SimulatorChat({ agencyId, agencyName, questions, rail, initial =
     })();
   }
 
-  const reset = () => { session.current++; setPending(false); setEntries([]); setKnown({}); setText(""); setError(""); };
+  const reset = () => { session.current++; setPending(false); setEntries([]); setKnown({}); setBrief(null); setText(""); setError(""); };
 
   return (
     <div>

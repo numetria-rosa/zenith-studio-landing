@@ -10,7 +10,8 @@ import type { WaPlan } from "@prisma/client";
 
 export const MIN_MARGIN = 0.8;
 
-export const PLAN_PRICE_GBP: Record<WaPlan, number> = { STARTER: 49, GROWTH: 99, PRO: 199 };
+/** SOLO is a Zeen plan only (zeen/plans.ts); here it repeats Starter so an Umrah agency could never get more from it. */
+export const PLAN_PRICE_GBP: Record<WaPlan, number> = { STARTER: 49, GROWTH: 99, PRO: 199, SOLO: 49 };
 
 /** The Starter plan is sold in six currencies, each its own Whop plan (see scripts/create-whatsapp-umrah-country-plans.mjs).
     What the owner charges in each, and what that is worth in pounds at a strong-pound exchange rate (1.37 USD, 1.90 CAD,
@@ -33,7 +34,7 @@ export const WHOP_FEE_RATE = 0.072;
 export const WHOP_FEE_FIXED_GBP = 0.23;
 
 /** A share of Neon, Vercel and email per agency (an allowance, not a measurement). */
-export const INFRA_PER_AGENCY_GBP: Record<WaPlan, number> = { STARTER: 1, GROWTH: 1.5, PRO: 2 };
+export const INFRA_PER_AGENCY_GBP: Record<WaPlan, number> = { STARTER: 1, GROWTH: 1.5, PRO: 2, SOLO: 1 };
 
 /** Dollars to pounds, set a little against us ($1 was about 0.78 pounds when the model prices were checked). */
 export const USD_TO_GBP = 0.8;

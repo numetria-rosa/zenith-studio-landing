@@ -1,5 +1,6 @@
 import { DRAFT_SYSTEM_PROMPT } from "../../../../prompts/whatsapp-umrah/draft-system-v9";
 import { CORE_LANGUAGES, INTENTS, type AgentDraft, type GuardFailure, type Language } from "./types";
+import { CUSTOM_TRIP_SCHEMA } from "@/lib/zeen/custom-trip";
 import { TRIP_QUOTE_SCHEMA } from "./quote-schema";
 import { todayLine, type DraftInput, type DraftResult } from "./draft";
 
@@ -54,12 +55,12 @@ const AGENT_DRAFT_TOOL = {
   },
 } as const;
 
-const toolFor = (languages: readonly Language[], tripQuote: boolean) => ({
+const toolFor = (languages: readonly Language[], tripQuote: boolean, customTrip: boolean) => ({
   ...AGENT_DRAFT_TOOL,
   input_schema: {
     ...AGENT_DRAFT_TOOL.input_schema,
-    properties: { ...AGENT_DRAFT_TOOL.input_schema.properties, language: { type: "string", enum: languages }, ...(tripQuote ? { tripQuote: TRIP_QUOTE_SCHEMA } : {}) },
-    required: [...AGENT_DRAFT_TOOL.input_schema.required, ...(tripQuote ? ["tripQuote"] : [])],
+    properties: { ...AGENT_DRAFT_TOOL.input_schema.properties, language: { type: "string", enum: languages }, ...(tripQuote ? { tripQuote: TRIP_QUOTE_SCHEMA } : {}), ...(customTrip ? { customTrip: CUSTOM_TRIP_SCHEMA } : {}) },
+    required: [...AGENT_DRAFT_TOOL.input_schema.required, ...(tripQuote ? ["tripQuote"] : []), ...(customTrip ? ["customTrip"] : [])],
   },
 });
 
@@ -79,7 +80,7 @@ export async function escalateDraft(input: DraftInput, previousFailures: GuardFa
         // Haiku 5.5 and 4,096 on Haiku 4.5 (ours is about 2,600, so on 4.5 this is silently a no-op), per
         // platform.claude.com/docs/en/build-with-claude/prompt-caching, read 2026-11-09.
         system: [{ type: "text", text: input.systemPrompt ?? DRAFT_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-        tools: [toolFor(input.languages ?? CORE_LANGUAGES, !!input.tripQuote)],
+        tools: [toolFor(input.languages ?? CORE_LANGUAGES, !!input.tripQuote, !!input.customTrip)],
         tool_choice: { type: "tool", name: "agent_draft" },
         messages: [{ role: "user", content: userPrompt }],
       }),

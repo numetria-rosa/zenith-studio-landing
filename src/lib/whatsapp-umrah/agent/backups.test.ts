@@ -14,8 +14,8 @@ vi.mock("./escalate", () => ({ escalateDraft: async () => next(model.claude) }))
 vi.mock("../kb/retrieve", () => ({ loadKbChunks: async () => ({ ok: true, chunks: [{ id: "c1", documentId: "t1", content: "FAQ: How much is the deposit? Answer: The deposit is £150 per person.", distance: 0 }] }) }));
 vi.mock("@/lib/db", () => ({ db: { waAgency: { findUnique: async () => ({ name: "Bluewave", vertical: "umrah", agentSettings: null }) }, waKbChunk: { findMany: async () => [] }, waOccasion: { findMany: async () => [] }, waKbDocument: { findMany: async () => [] } } }));
 
-import { parseDraft } from "./draft";
-import { anyOfNullable, asDraft, availableBackups, REST_MS, wakeAll } from "./backups";
+import { asDraft, parseDraft, refusedDraft } from "./draft";
+import { anyOfNullable, availableBackups, REST_MS, wakeAll } from "./backups";
 import { BACKUP_DEADLINE_MS, runAgentPipeline } from "./pipeline";
 
 const draft = (reply: string, over: Partial<AgentDraft> = {}): AgentDraft => ({ reply, language: "en", intent: "pricing", leadFields: null, handoffReason: null, confidence: 0.9, kbIdsUsed: ["c1"], readyToBook: false, ...over });
@@ -202,6 +202,16 @@ describe("what a backup sends back", () => {
     const once = JSON.stringify({ reply: text });
     expect(parseDraft(once)).toEqual({ reply: text });
     expect(parseDraft(once.replaceAll("\\n", "\\\\n"))).toEqual({ reply: text }); // word for word what the small model sent, 2026-12-25
+  });
+  it("is also read out of a Groq refusal, when the fields we rely on are there", () => {
+    const refusal = (answer: unknown, code = "json_validate_failed") => JSON.stringify({ error: { code, message: "expected array, but got null", failed_generation: typeof answer === "string" ? answer : JSON.stringify(answer) } });
+    const sent = { ...right(), tripQuote: { trip: "Bali Escape", adults: 2, childAges: null, extras: null } }; // as seen, 2026-12-30
+    expect(refusedDraft(400, refusal(sent), ["en"])).toEqual(sent);
+    expect(refusedDraft(400, refusal({ ...sent, intent: undefined }), ["en"])).toBeNull();
+    expect(refusedDraft(400, refusal('{"reply":"cut o'), ["en"])).toBeNull();
+    expect(refusedDraft(400, refusal(sent, "other"), ["en"])).toBeNull();
+    expect(refusedDraft(413, refusal(sent), ["en"])).toBeNull();
+    expect(refusedDraft(400, "not json", ["en"])).toBeNull();
   });
   it("is accepted only in the shape our checks rely on", () => {
     const good = right();

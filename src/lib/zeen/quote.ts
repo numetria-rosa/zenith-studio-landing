@@ -36,7 +36,7 @@ export const englishMonths = (text: string) =>
 const MONTH = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const LAST_DAY = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 /** Every "14 Jun" or "Aug" in a text. A day range like "14–21 Jun" counts from its first day. */
-const datesIn = (text: string) =>
+export const datesIn = (text: string) =>
   [...englishMonths(text).matchAll(/(?:\b(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s+)?\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/gi)].map((m) => ({ day: m[1] ? Number(m[1]) : null, month: MONTH.indexOf(m[2]!.slice(0, 3).toLowerCase()) }));
 
 /** The season that covers the customer's travel dates, or null when that isn't certain: a quote must never start on a guessed price.

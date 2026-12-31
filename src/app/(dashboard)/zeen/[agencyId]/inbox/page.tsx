@@ -8,6 +8,8 @@ import { LANGUAGE_NAMES } from "@/lib/whatsapp-umrah/agent/persona";
 import { LANGUAGES } from "@/lib/whatsapp-umrah/agent/types";
 import { requireTravelPage } from "@/lib/zeen/access";
 import { agencyTimezone, colorFor, customerName, getThread, leadPlace, listInboxChats, liveTrips, teamMembers } from "@/lib/zeen/crm";
+import { briefRows } from "@/lib/zeen/agent-travel";
+import { cleanBrief } from "@/lib/zeen/custom-trip";
 import { replyWindow, startingTab, inInboxTab } from "@/lib/zeen/inbox";
 import { formatMoney } from "@/lib/zeen/kb/money";
 import { cleanPackage } from "@/lib/zeen/kb/package";
@@ -76,6 +78,7 @@ export default async function InboxPage({ params, searchParams }: { params: Prom
   let thread: Thread | null = null;
   if (raw) {
     const lead = raw.leads[0] ?? null;
+    const brief = cleanBrief(lead?.brief);
     const name = customerName(raw.contact);
     const place = lead ? leadPlace(lead, trips) : { destination: null, tripType: null, trip: null };
     const customerWords = raw.messages.filter((m) => m.sender === "CUSTOMER" && m.body);
@@ -106,6 +109,7 @@ export default async function InboxPage({ params, searchParams }: { params: Prom
       ],
       entries: entries.map((e) => e.entry),
       window: replyWindow(raw.lastCustomerMessageAt, now),
+      brief: brief ? { done: brief.done, lines: await briefRows(agencyId, brief) } : null,
       lead: lead ? { id: lead.id, stage: lead.stage, value: lead.value, ownerId: lead.ownerId, followUpAt: lead.followUpAt?.toISOString() ?? null, followUpLabel: lead.followUpAt ? stamp(lead.followUpAt) : null } : null,
       pastTrips: raw.pastTrips,
       language: customerWords.length ? LANGUAGE_NAMES[guessLanguage(customerWords[customerWords.length - 1]!.body!, LANGUAGES)] : "Not known yet",

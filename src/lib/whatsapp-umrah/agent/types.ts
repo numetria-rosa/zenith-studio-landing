@@ -1,3 +1,5 @@
+import type { TripBrief } from "@/lib/zeen/custom-trip";
+
 /* Shared types for the agent pipeline. See CLAUDE.md 3.1 for the hard
    rules this exists to enforce, and section 4 of the original spec
    (draft -> guards -> escalate -> handoff) for the pipeline shape. */
@@ -80,6 +82,8 @@ export type AgentDraft = {
   /** The customer has clearly committed to booking (set by the model, see prompt rule 14). */
   readyToBook?: boolean;
   tripQuote?: TripQuoteRequest | null;
+  /** Travel, only when the agency plans custom trips: what the customer wants planned. Read by lib/zeen/custom-trip.ts, never trusted as it is. */
+  customTrip?: unknown;
 };
 
 export type GuardFailure = { guard: string; detail: string };
@@ -108,7 +112,7 @@ export type PromptRunRecord = {
 export type KbSource = { id: string; kind: string; title: string };
 
 export type PipelineResult =
-  | { action: "reply"; text: string; language: Language; intent: Intent; leadFields: LeadFields | null; model: string; guardsTriggered: string[]; promptRuns: PromptRunRecord[]; sources: KbSource[]; readyToBook?: boolean; /** Travel only: Zeen sends this reply and also brings a person in, for this reason. */ teamReason?: string }
+  | { action: "reply"; text: string; language: Language; intent: Intent; leadFields: LeadFields | null; model: string; guardsTriggered: string[]; promptRuns: PromptRunRecord[]; sources: KbSource[]; readyToBook?: boolean; /** Travel only: Zeen sends this reply and also brings a person in, for this reason. */ teamReason?: string; /** Travel only: the custom trip this chat is about, to keep on the lead. */ brief?: TripBrief }
   | {
       action: "handoff";
       reason: string;

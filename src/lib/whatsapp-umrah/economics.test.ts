@@ -28,7 +28,7 @@ describe("the 80% margin rule", () => {
   });
 
   it("prices are the ones the budgets were worked out for", () => {
-    expect(PLAN_PRICE_GBP).toEqual({ STARTER: 49, GROWTH: 99, PRO: 199 });
+    expect(PLAN_PRICE_GBP).toEqual({ STARTER: 49, GROWTH: 99, PRO: 199, SOLO: 49 });
   });
 });
 

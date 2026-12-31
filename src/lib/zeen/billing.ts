@@ -1,6 +1,6 @@
 import type { WaPlan, WaSubscriptionStatus } from "@prisma/client";
 import { formatMoney, type Currency } from "./kb/money";
-import { ZEEN_PACK_PRICE, ZEEN_TRIAL, soldCurrency, zeenPlan, zeenYearlyPrice } from "./plans";
+import { ZEEN_PACK_PRICE, ZEEN_TRIAL, canUpgrade, soldCurrency, zeenPlan, zeenYearlyPrice } from "./plans";
 import { zeenWhopPlan } from "./whop-ids";
 
 /* What the Settings page shows about the subscription. Pure. */
@@ -17,7 +17,7 @@ export type ZeenBilling = {
   trialNote: string | null;
   /** The pack price, when the owner can buy one (paid and active). */
   packPrice: string | null;
-  /** The Agency Pro price, when the owner can upgrade (an active Starter). */
+  /** The Agency Pro price, when the owner can upgrade (an active Solo or Starter). */
   upgrade: string | null;
 };
 
@@ -41,6 +41,6 @@ export function billingFor(sub: Sub, currency: Currency): ZeenBilling {
     trialNote: trial ? `Free trial: ${ZEEN_TRIAL.replies} AI replies until your first payment on ${sub.trialEndsAt!.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}.` : null,
     packPrice: active && !trial ? formatMoney(ZEEN_PACK_PRICE[sold], sold) : null,
     // Not offered to yearly payers: the Upgrade checkout is monthly, and it would drop the year they have already paid for.
-    upgrade: active && !yearly && sub.plan === "STARTER" ? `${formatMoney(zeenPlan("GROWTH").price[sold], sold)} a month` : null,
+    upgrade: active && !yearly && canUpgrade(sub.plan) ? `${formatMoney(zeenPlan("GROWTH").price[sold], sold)} a month` : null,
   };
 }

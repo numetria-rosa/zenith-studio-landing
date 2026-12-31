@@ -12,6 +12,8 @@ import { cleanFaq } from "@/lib/zeen/kb/faq";
 import { INFO_TYPES, STANDARD_INFO, cleanInfo, defaultInfoTitle, emptyInfo, type InfoType } from "@/lib/zeen/kb/info";
 import { cleanPackage } from "@/lib/zeen/kb/package";
 import { timeAgo } from "@/lib/zeen/time";
+import { cleanCustomTrips } from "@/lib/zeen/kb/custom";
+import { CustomTripsTab } from "./CustomTripsTab";
 import { KbTabs } from "./KbTabs";
 import { PackagesTab, type PackageCardData } from "./PackagesTab";
 import { FaqsTab, type FaqRow } from "./FaqsTab";
@@ -27,6 +29,7 @@ export const metadata = { title: "Knowledge base" };
 const ADD: Record<KbTab, { label: string; path: string }> = {
   trips: { label: "Add a trip", path: "kb/trips/new" },
   packages: { label: "New package", path: "kb/packages/new" },
+  custom: { label: "Add a trip", path: "kb/trips/new" },
   faqs: { label: "Add an FAQ", path: "kb/faqs/new" },
   info: { label: "Add info", path: "kb/info/new" },
   unanswered: { label: "Add a trip", path: "kb/trips/new" },
@@ -39,7 +42,7 @@ export default async function KnowledgeBasePage({ params, searchParams }: { para
   await requireTravelPage(agencyId);
   const { tab: raw } = await searchParams;
   const tab = asKbTab(raw);
-  const [counts, unanswered] = await Promise.all([countDocs(agencyId), countOpenUnanswered(agencyId)]);
+  const [counts, unanswered, custom] = await Promise.all([countDocs(agencyId), countOpenUnanswered(agencyId), db.waAgentSettings.findUnique({ where: { agencyId }, select: { customTrips: true } }).then((s) => cleanCustomTrips(s?.customTrips))]);
   const add = ADD[tab];
 
   return (
@@ -60,9 +63,10 @@ export default async function KnowledgeBasePage({ params, searchParams }: { para
           </>
         }
       />
-      <KbTabs agencyId={agencyId} tab={tab} counts={{ trips: counts.TRIP, packages: counts.GROUP_PACKAGE, faqs: counts.FAQ, info: counts.INFO, unanswered }}>
+      <KbTabs agencyId={agencyId} tab={tab} counts={{ trips: counts.TRIP, packages: counts.GROUP_PACKAGE, custom: custom.on ? tl("On") : tl("Off"), faqs: counts.FAQ, info: counts.INFO, unanswered }}>
         {tab === "trips" && <TripsPanel agencyId={agencyId} />}
         {tab === "packages" && <PackagesPanel agencyId={agencyId} />}
+        {tab === "custom" && <CustomTripsTab agencyId={agencyId} initial={custom} currency={await agencyCurrency(agencyId)} />}
         {tab === "faqs" && <FaqsPanel agencyId={agencyId} />}
         {tab === "info" && <InfoPanel agencyId={agencyId} />}
         {tab === "unanswered" && <UnansweredPanel agencyId={agencyId} />}

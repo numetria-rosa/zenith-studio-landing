@@ -258,3 +258,6 @@ AI budget still renew each calendar month. With the whole AI budget used, margin
 Pro (monthly: about 81% and 77%). Settings offers yearly payers no Upgrade button, because that checkout is monthly and
 would drop the year already paid for: they email us to move to Agency Pro. No refund policy for yearly plans is decided.
 
+**Zeen Solo (decided 2026-12-30, partners only, not sold yet).** USD 15 a month for 150 replies, 1 seat, 5 live trips and packages.
+Worth GBP 10.50 at a strong-pound rate: fee GBP 0.99, hosting GBP 1, AI budget GBP 0.75, so about 74% is kept with the whole budget
+spent and about 77% in a normal month (an accepted exception to the 80% rule). Through a partner at 35% commission about 42% is left.

@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/secrets";
 import { sendPlainEmail } from "@/lib/outreach-mail";
 import { runAgentPipeline } from "./agent/pipeline";
-import { leadSummaryLine, loadKnownLeadFields, mergeLeadFields, upsertLeadFromDraft, notifyOwnerOfHotLead } from "./leads";
+import { leadSummaryLine, loadBrief, loadKnownLeadFields, mergeLeadFields, upsertLeadFromDraft, notifyOwnerOfHotLead } from "./leads";
 import { BOOKING_READY_REASON } from "./agent/reasons";
 import { createWhatsAppProvider } from "./provider";
 import { withinCap, recordAiReply } from "./entitlements";
@@ -18,7 +18,7 @@ import { HOLDING_MESSAGES, OPT_IN_REPLIES, OPT_OUT_REPLIES, SENSITIVE_DATA_REPLI
 import type { WhatsAppProvider } from "./provider/types";
 import type { EchoedStaffMessage, FailedDelivery, InboundMediaMessage, InboundTextMessage } from "./webhook";
 import type { Language } from "./agent/types";
-import { recordUnanswered } from "@/lib/zeen/agent-travel";
+import { briefText, recordUnanswered } from "@/lib/zeen/agent-travel";
 import { asVertical, languagesFor } from "./vertical";
 
 export const META_TOKEN_ENV = "META_ACCESS_TOKEN_ENCRYPTION_KEY";
@@ -204,7 +204,8 @@ export async function processInboundMessage(msg: InboundTextMessage, providerOve
   // What this customer has already told us (dates, travellers, airport...), kept on the lead, so it survives past the
   // last 12 messages and the agent never asks for it twice.
   const knownFields = await loadKnownLeadFields(conversation.id);
-  const result = await runAgentPipeline({ agencyId: agency.id, customerMessage: msg.body, conversationHistory, knownDetails: leadSummaryLine(knownFields), knownFields });
+  const brief = agency.vertical === "travel" ? await loadBrief(conversation.id) : null;
+  const result = await runAgentPipeline({ agencyId: agency.id, customerMessage: msg.body, conversationHistory, knownDetails: leadSummaryLine(knownFields), knownFields, brief });
 
   if (result.promptRuns.length > 0) {
     await db.waPromptRun.createMany({
@@ -234,7 +235,8 @@ export async function processInboundMessage(msg: InboundTextMessage, providerOve
   }
   if (outboundText) await deliver(delivery, outboundText, providerOverride, result.action === "reply" && result.sources.length ? result.sources.map((s) => s.id) : undefined);
   if (result.action === "handoff" && result.knowledgeGap) await recordUnanswered(agency.id, msg.body, msg.contactName);
-  const summary = leadSummaryLine(mergeLeadFields(knownFields, result.leadFields));
+  const nowBrief = result.action === "reply" ? result.brief : undefined;
+  const summary = nowBrief ? await briefText(agency.id, nowBrief) : leadSummaryLine(mergeLeadFields(knownFields, result.leadFields));
   // For a committed booking the agent has just confirmed the package, total, deposit and next step; the team takes the
   // chat to collect documents and payment, with the details above ready for them.
   if (handoffReason) await handOff(agency.id, conversation.id, handoffReason, msg.body, summary);
@@ -245,10 +247,11 @@ export async function processInboundMessage(msg: InboundTextMessage, providerOve
   // information to reach the lead list. See leads.ts and the pipeline
   // commit for why this was originally missed.
   const leadResult = result.intent
-    ? await upsertLeadFromDraft({ agencyId: agency.id, conversationId: conversation.id, contactId: contact.id, leadFields: result.leadFields, intent: result.intent })
+    ? await upsertLeadFromDraft({ agencyId: agency.id, conversationId: conversation.id, contactId: contact.id, leadFields: result.leadFields, intent: result.intent, brief: nowBrief })
     : null;
 
-  if (leadResult?.becameHot && ownerEmail) {
+  // A custom trip has its own email, with the whole brief, once the questions are done.
+  if (leadResult?.becameHot && ownerEmail && !nowBrief) {
     await notifyOwnerOfHotLead({
       agencyName: agency.name,
       ownerEmail,

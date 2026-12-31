@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Field, GhostButton, GlassButton, Input, MonoLabel, MoneyInput, PrimaryButton, Select, ZIcon, cx } from "@/components/zeen";
+import { BriefCard } from "@/components/zeen/BriefCard";
 import { ConfirmRemove } from "@/components/zeen/kb/parts";
 import { Modal } from "@/components/wa/ConfirmDialog";
 import { useT } from "@/components/wa/i18n";
@@ -18,6 +19,8 @@ type Props = {
   agencyId: string;
   contactId: string;
   lead: PanelLead | null;
+  /** A trip the customer wants planned from scratch, and whether Zeen has finished asking. */
+  brief?: { done: boolean; lines: [string, string][] } | null;
   team: Teammate[];
   currency: Currency;
   pastTrips: string[];
@@ -64,6 +67,7 @@ export function LeadPanel(p: Props) {
           <div className="text-[13.5px] text-dim">{t("{agent} creates the lead as soon as the customer shares trip details.", { agent: AGENT_NAME })}</div>
         )}
       </div>
+      {p.brief && <BriefCard lines={p.brief.lines} unfinished={!p.brief.done} />}
       <div>
         <MonoLabel className="mb-2 text-[10.5px]!">{t("Customer")}</MonoLabel>
         <div className={ROW}><span className="text-mist">{t("Past trips")}</span><span className="text-right">{p.pastTrips.length ? p.pastTrips.join(", ") : <span className="text-dim">{t("None here yet")}</span>}</span></div>

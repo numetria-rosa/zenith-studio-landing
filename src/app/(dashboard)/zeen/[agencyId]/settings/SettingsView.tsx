@@ -283,7 +283,7 @@ export function SettingsView(p: SettingsProps) {
                     <Pill color={p.billing.active ? "#3DDC97" : "#FFD27A"} dot>{p.billing.statusLabel}</Pill>
                   </div>
                   <div className="mt-1 text-[13px] text-dim">{p.billing.replies.toLocaleString("en-GB")} {t("AI replies a month ·")} {p.seats} {p.seats === 1 ? t("seat") : t("seats")} · {p.billing.catalogue} {t("live trips and packages ·")} {p.billing.price} {p.billing.yearly ? t("a year, billed through Whop") : t("a month, billed through Whop")}</div>
-                  {p.billing.yearly && p.billing.active && p.billing.planName === "Zeen Starter" && <div className="mt-1 text-[13px] text-dim">{t("To move to Agency Pro on yearly billing, email hello@zenith-studio.site.")}</div>}
+                  {p.billing.yearly && p.billing.active && p.billing.planName !== `Zeen ${PRO.name}` && <div className="mt-1 text-[13px] text-dim">{t("To move to Agency Pro on yearly billing, email hello@zenith-studio.site.")}</div>}
                   {p.billing.trialNote && <div className="mt-1 text-[13px] text-amber">{p.billing.trialNote}</div>}
                   {p.billing.upgrade && <div className="mt-3 flex items-center gap-2 text-[13px] text-[#C7B0FF]"><ZIcon name="sparkle" size={14} className="shrink-0" />{PRO_ADDS}</div>}
                   {p.isOwner && p.billing.upgrade && (

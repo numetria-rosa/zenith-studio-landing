@@ -1958,6 +1958,8 @@ model WaAgentSettings {
   handoffRecipientIds String[] @default([])
   /// Zeen travel: the hand-off rules the owner can change (see lib/zeen/agent-rules.ts). Null = the defaults.
   handoffRules        Json?
+  /// Zeen travel: how the agency plans trips from scratch (lib/zeen/kb/custom.ts). Null or off = Zeen only offers the ready made trips.
+  customTrips         Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2110,6 +2112,8 @@ model WaLead {
   quoteExpiresAt DateTime?
   destination    String?
   tripType       String?
+  /// Zeen travel: what the customer wants in a trip planned from scratch, and where that chat has got to (lib/zeen/custom-trip.ts).
+  brief          Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2162,6 +2166,7 @@ enum WaPlan {
   STARTER
   GROWTH
   PRO
+  SOLO // Zeen only: independent agents, sold through partners
 }
 
 enum WaSubscriptionStatus {

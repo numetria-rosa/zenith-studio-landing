@@ -12,7 +12,7 @@ import { parseOccasionForm } from "@/lib/whatsapp-umrah/occasions";
 import { requireTravelMember, type ActionDone } from "@/lib/zeen/access";
 import { zeenWhopPlan } from "@/lib/zeen/whop-ids";
 import { checkSettings, cleanAlertPhone, cleanEmail, hoursFrom, type SettingsState } from "@/lib/zeen/settings";
-import { soldCurrency, zeenPlan } from "@/lib/zeen/plans";
+import { canUpgrade, soldCurrency, zeenPlan } from "@/lib/zeen/plans";
 import { createZeenUpgradeCheckout } from "@/lib/zeen/checkout";
 import { createExtraRepliesCheckout } from "@/lib/whatsapp-umrah/extra-replies";
 import { agencyCurrency } from "@/lib/zeen/kb/store";
@@ -169,7 +169,7 @@ export async function upgradePlanAction(agencyId: string): Promise<CheckoutResul
   const { agency, userId, role } = await requireTravelMember(agencyId);
   if (role !== "OWNER") return OWNER_ONLY;
   const sub = await db.waSubscription.findUnique({ where: { agencyId: agency.id }, select: { plan: true, status: true, whopPlanId: true } });
-  if (sub?.plan !== "STARTER" || sub.status !== "ACTIVE") return { ok: false, error: "The upgrade is for an active Starter plan." };
+  if (!sub || !canUpgrade(sub.plan) || sub.status !== "ACTIVE") return { ok: false, error: "The upgrade is for an active Solo or Starter plan." };
   if (zeenWhopPlan(sub.whopPlanId)?.yearly) return { ok: false, error: "To move to Agency Pro on yearly billing, email hello@zenith-studio.site." };
   try {
     const url = await createZeenUpgradeCheckout(agency.id, soldCurrency(await agencyCurrency(agency.id)), siteUrl());

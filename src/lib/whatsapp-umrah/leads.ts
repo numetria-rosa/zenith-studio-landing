@@ -4,6 +4,7 @@ import { sendPlainEmail } from "@/lib/outreach-mail";
 import { createWhatsAppProvider } from "./provider";
 import { stageAfterAgent } from "@/lib/zeen/leads";
 import type { WhatsAppProvider } from "./provider/types";
+import { cleanBrief, type TripBrief } from "@/lib/zeen/custom-trip";
 import type { LeadFields, Intent } from "./agent/types";
 
 /* Lead capture and the hot-lead rule - see spec section 3.2. Upserts the
@@ -53,6 +54,12 @@ export async function loadKnownLeadFields(conversationId: string): Promise<LeadF
   };
 }
 
+/** The custom trip this chat is about (travel only), or null. */
+export async function loadBrief(conversationId: string): Promise<TripBrief | null> {
+  const l = await db.waLead.findFirst({ where: { conversationId }, orderBy: { createdAt: "desc" }, select: { brief: true } });
+  return cleanBrief(l?.brief);
+}
+
 export type UpsertLeadResult = { lead: { id: string; status: string }; becameHot: boolean };
 
 /** One lead per conversation (a customer asking about their trip across
@@ -68,8 +75,9 @@ export async function upsertLeadFromDraft(input: {
   contactId: string;
   leadFields: LeadFields | null;
   intent: Intent;
+  brief?: TripBrief;
 }): Promise<UpsertLeadResult | null> {
-  if (!input.leadFields && input.intent !== "booking_interest" && input.intent !== "person_request") return null;
+  if (!input.brief && !input.leadFields && input.intent !== "booking_interest" && input.intent !== "person_request") return null;
 
   const existing = await db.waLead.findFirst({
     where: { conversationId: input.conversationId },
@@ -102,6 +110,7 @@ export async function upsertLeadFromDraft(input: {
     status: nextStatus,
     // The travel sales pipeline: a new lead the agent has qualified moves to Qualified; a stage a person set is never moved back.
     stage: stageAfterAgent(existing?.stage ?? "NEW", nextStatus),
+    ...(input.brief ? { brief: input.brief as object, ...(input.brief.destinations.length ? { destination: input.brief.destinations.join(", ") } : {}) } : {}),
   };
 
   const lead = existing

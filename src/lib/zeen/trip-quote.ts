@@ -61,7 +61,7 @@ export function cleanRequest(input: TripQuoteRequest | null | undefined): TripQu
 }
 
 /** Whether a date text falls in a season. A season with no dates written covers any date. */
-const covers = (seasonDates: string, travelDate: string) => !seasonDates.trim() || seasonFor([{ dates: seasonDates }, { dates: "" }], travelDate) === 0;
+export const covers = (seasonDates: string, travelDate: string) => !seasonDates.trim() || seasonFor([{ dates: seasonDates }, { dates: "" }], travelDate) === 0;
 
 /** "1 Jan – 31 Dec": a season for the whole year, so the date can't change the price. */
 const wholeYear = (dates: string) => /^\s*1\s+jan[a-z]*(?:\s+\d{4})?\s*[–—-]\s*31\s+dec[a-z]*(?:\s+\d{4})?\s*$/i.test(dates);
@@ -209,10 +209,14 @@ export function quoteTrip(raw: TripQuoteRequest | null | undefined, trips: Price
 
 /** What the model is told once the calculator has run. */
 export function quotePrompt(q: QuoteOutcome): string {
-  if (q.kind === "ok") return `EXACT QUOTE FOR THIS CUSTOMER (calculated by the system. Give this total exactly. The only prices you may mention are the ones in these lines. Never change or add up figures. Say it is subject to availability, and who it is priced for):\n${q.lines.map((l) => `- ${l}`).join("\n")}`;
+  if (q.kind === "ok") return `EXACT QUOTE FOR THIS CUSTOMER (calculated by the system. Give this total exactly. The only prices you may mention are the ones in these lines. Never change or add up figures. Say it is subject to availability, and who it is priced for${q.source.kind === "GROUP_PACKAGE" ? `. This is a package: call it "${q.title}", and if a price without it is listed, give that too` : ""}):\n${q.lines.map((l) => `- ${l}`).join("\n")}`;
   if (q.kind === "ask") return `NO TOTAL YET for ${q.title}: the system needs ${q.need} before it can calculate. Ask for that in one short question. Do not state or work out any total; you may mention per-person prices exactly as the knowledge base writes them.`;
   return "";
 }
+
+/** A package's price is only clear with the package's name. The model sometimes leaves it out (seen in tests, 2026-12-30), so it is put
+    on top as a heading, which reads the same in every language. */
+export const withPackageName = (reply: string, q: QuoteOutcome) => (q.kind === "ok" && q.source.kind === "GROUP_PACKAGE" && !plain(reply).includes(plain(q.title)) ? `*${q.title}*\n\n${reply}` : reply);
 
 /* ---------- the checks on what the reply says ---------- */
 
@@ -273,7 +277,7 @@ export function fillRequest(r: TripQuoteRequest | null | undefined, date: string
 }
 
 /** The trips (or packages) a text names in full. */
-const tripsNamed = <T extends { fields: { name: string } }>(text: string, trips: T[]) => trips.filter((t) => { const n = plain(t.fields.name); return n.length >= 3 && ` ${plain(text)} `.includes(` ${n} `); });
+export const tripsNamed = <T extends { fields: { name: string } }>(text: string, trips: T[]) => trips.filter((t) => { const n = plain(t.fields.name); return n.length >= 3 && ` ${plain(text)} `.includes(` ${n} `); });
 
 /** "in the low season", "in winter": a line that says which of the trip's seasons it means.
     ponytail: only read in English. */

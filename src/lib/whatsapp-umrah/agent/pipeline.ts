@@ -3,7 +3,8 @@ import { loadKbChunks, type RetrievedChunk } from "../kb/retrieve";
 import { loadOccasions, occasionsPrompt } from "../occasions";
 import { groupFrom, isKnowledgeGap, withNamedPackages, withoutEmojis } from "@/lib/zeen/agent-rules";
 import { loadTravelContext, teamReasonFor, type TravelContext } from "@/lib/zeen/agent-travel";
-import { asksGroupPrice, depositCheck, depositPrompt, exactQuoteCheck, fillRequest, monthAsked, priceFollowUp, quotePrompt, quoteTrip, seasonPriceCheck, withFrom, withoutGeneralDeposit, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
+import { basicLines, budgetTotal, customPrompt, customTurn, samePlace, type TripBrief } from "@/lib/zeen/custom-trip";
+import { asksGroupPrice, byName, depositCheck, depositPrompt, exactQuoteCheck, fillRequest, monthAsked, priceFollowUp, quotePrompt, quoteTrip, seasonPriceCheck, tripsNamed, withFrom, withoutGeneralDeposit, withPackageName, writtenFiguresCheck, type QuoteOutcome } from "@/lib/zeen/trip-quote";
 import { loadQuotes } from "../kb/quotes";
 import { quoteRequest } from "../kb/quote-sentence";
 import { containsSensitiveData, isIdentityQuestion, isOptOutMessage } from "./pre-guards";
@@ -99,6 +100,7 @@ export type PipelineInput = {
   /** Which model writes the first draft. Groq by default; "claude" is for comparing the two (the retry is always Claude). */
   firstDrafter?: "groq" | "claude";
   knownFields?: LeadFields; // the same facts, structured (package preference, travellers), to price from
+  brief?: TripBrief | null; // travel: the custom trip this chat is about, from earlier turns
   knownDetails?: string; // what earlier turns of this chat already told us, e.g. "2 travellers, Ramadan 2027" (see leadSummaryLine)
 };
 
@@ -146,12 +148,26 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   const travel = vertical === "travel" ? await loadTravelContext(input.agencyId, input.customerMessage, input.knownFields) : null;
   const chat = { history: input.conversationHistory ?? "", customerMessage: input.customerMessage };
   const depositLine = travel ? depositPrompt(travel.trips, travel.packages, travel.currency, chat) : "";
-  const chunks = retrieval.ok ? retrieval.chunks : [];
+  // In the middle of a custom trip the ready made ones are left out unless the client names one: they are most of the request, and
+  // with the custom trip instructions it went over Groq's 8,000 tokens a minute (seen in tests, 2026-12-30).
+  const catalogue = travel ? [...travel.trips, ...travel.packages] : [];
+  const planning = !!travel?.custom && !!input.brief && !input.brief.done && !asksGroupPrice(input.customerMessage) && !tripsNamed(input.customerMessage, catalogue).length && !(travel?.trips ?? []).some((t) => samePlace(input.customerMessage, t.fields.destination.split(",")[0]!));
+  // Outside a brief the request carries them all. When the message names a place or a trip, the ready made trips to other places are cut
+  // down to their basic lines: still there to offer ("Greece" and a Santorini cruise), without the hotels, days and seasons.
+  const there = new Set((travel?.trips ?? []).filter((t) => t.fields.destination.split(/[,&]/).some((d) => samePlace(input.customerMessage, d))).map((t) => t.id));
+  for (const x of tripsNamed(input.customerMessage, catalogue)) there.add(x.id);
+  for (const p of travel?.packages ?? []) if (there.has(p.id) && p.fields.tripRef) there.add(p.fields.tripRef);
+  const asksPlace = !!travel?.custom && (there.size > 0 || [...travel.custom.places, ...travel.custom.notPlaces].some((p) => samePlace(input.customerMessage, p)));
+  const isOther = (id: string) => catalogue.some((x) => x.id === id) && !there.has(id) && !there.has(travel?.packages.find((p) => p.id === id)?.fields.tripRef ?? "");
+  const chunks = (retrieval.ok ? retrieval.chunks : [])
+    .filter((c) => !planning || !catalogue.some((x) => x.id === c.documentId))
+    .map((c) => (asksPlace && isOther(c.documentId) ? { ...c, content: basicLines(c.content) } : c))
+    .filter((c) => c.content);
   const kbContext = formatKbContext(travel && depositLine ? withoutGeneralDeposit(chunks, [...travel.trips, ...travel.packages]) : chunks);
-  const extraContext = [quotes.text, quoteLine, travel?.promptLine, travel?.matchLine, depositLine, occasionsPrompt(await loadOccasions(input.agencyId)), known].filter(Boolean).join("\n\n");
+  const extraContext = [quotes.text, quoteLine, travel?.promptLine, travel?.matchLine, depositLine, occasionsPrompt(await loadOccasions(input.agencyId)), known, travel?.custom ? customPrompt(travel.custom, input.brief ?? null, travel.currency) : ""].filter(Boolean).join("\n\n");
   const prompt = systemPromptFor(vertical);
   // Contact details and names are taken out of the customer's own text before ANY model sees it (redact.ts). The checks below read the originals.
-  const draftInput = { customerMessage: redactPersonal(input.customerMessage), kbContext, extraContext, conversationHistory: redactPersonal(input.conversationHistory ?? ""), persona: personaPrompt(persona), systemPrompt: prompt.text, languages: languagesFor(vertical), tripQuote: !!travel };
+  const draftInput = { customerMessage: redactPersonal(input.customerMessage), kbContext, extraContext, conversationHistory: redactPersonal(input.conversationHistory ?? ""), persona: personaPrompt(persona), systemPrompt: prompt.text, languages: languagesFor(vertical), tripQuote: !!travel, customTrip: !!travel?.custom };
   const promptRuns: PromptRunRecord[] = [];
 
   let drafter = input.firstDrafter === "claude" ? claudeDrafter() : groqDrafter();
@@ -174,11 +190,17 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     console.error("[whatsapp-umrah pipeline] draft failed:", first.error); // the detail is for us; the owner gets a plain reason
     return handoffResult(TECHNICAL_PROBLEM_REASON, fallbackLanguage, ["draft_error"], null, promptRuns);
   }
+  // A trip planned from scratch. A ready made trip or package named in tripQuote is priced as usual instead.
+  const customRead = (d: AgentDraft) => {
+    if (!travel?.custom || !d.customTrip || HARD_HANDOFF_INTENTS.includes(d.intent) || d.intent === "off_topic" || d.intent === "identity_question" || d.readyToBook) return null;
+    return d.tripQuote?.trip && byName(d.tripQuote.trip, [...travel.trips, ...travel.packages], (x) => x.fields.name) ? null : d.customTrip;
+  };
+  const custom = customRead(first.draft);
   // The small model sometimes lists per-person prices and leaves the calculator out. It is asked once more, and told so.
   let calculatorSkipped = false;
-  const asksNow = !!travel && !first.draft.tripQuote && asksGroupPrice(input.customerMessage);
+  const asksNow = !!travel && !custom && !first.draft.tripQuote && asksGroupPrice(input.customerMessage);
   // The date or the head count sent on its own, after a price question, is the same request spread over two messages.
-  const followUp = travel && !asksNow && !first.draft.tripQuote?.trip ? priceFollowUp(input.customerMessage, input.conversationHistory ?? "", travel.trips) : null;
+  const followUp = travel && !custom && !asksNow && !first.draft.tripQuote?.trip ? priceFollowUp(input.customerMessage, input.conversationHistory ?? "", travel.trips) : null;
   if (travel && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) && (asksNow || followUp)) {
     const reminder = followUp ? `${QUOTE_REMINDER} They are still asking about ${followUp}; use what they said earlier in the conversation too.` : QUOTE_REMINDER;
     const nudged = { ...draftInput, extraContext: [extraContext, reminder].filter(Boolean).join("\n\n") };
@@ -198,7 +220,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   // Travel: the model has read what the customer wants priced, and the sums are done here. A request that needs a person
   // never gets a total; one with a detail missing is told to ask for it.
   const dateFor = (d: AgentDraft) => monthAsked(input.customerMessage) ?? (d.tripQuote?.travelDate || d.leadFields?.travelDates || input.knownFields?.travelDates || null);
-  const quote: QuoteOutcome = travel && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) ? quoteTrip(fillRequest(first.draft.tripQuote, dateFor(first.draft), groupFrom(input.customerMessage)), travel.trips, travel.packages, travel.currency) : { kind: "none" };
+  const quote: QuoteOutcome = travel && !custom && !HARD_HANDOFF_INTENTS.includes(first.draft.intent) ? quoteTrip(fillRequest(first.draft.tripQuote, dateFor(first.draft), groupFrom(input.customerMessage)), travel.trips, travel.packages, travel.currency) : { kind: "none" };
   const promptContext = [extraContext, quotePrompt(quote)].filter(Boolean).join("\n\n");
   const finalInput = { ...draftInput, extraContext: promptContext };
   const check = (draft: AgentDraft): GuardFailure[] => {
@@ -225,6 +247,21 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
   const lang = first.draft.language;
   if (first.draft.intent === "identity_question") return fixedReplyResult(identityReply(lang, persona.agentName, persona.agencyName), lang, "identity_question", "identity_question", persona, promptRuns);
   if (first.draft.intent === "off_topic") return fixedReplyResult(offTopicRepliesFor(vertical)[lang], lang, "off_topic", "off_topic", persona, promptRuns);
+  // Custom trip: code asks the next question, or closes with the agency's guide price and passes the brief on. The model's own
+  // words are only kept when they pass every check, so a wrong one costs a sentence and never a wrong price or a second call.
+  if (custom && travel?.custom) {
+    const kept = firstFailures.every((f) => f.guard === "no_kb_source") ? // it states nothing to look up; numbers are still checked
+      withoutEmojis(first.draft.reply) : null;
+    const turn = customTurn({ settings: travel.custom, currency: travel.currency, saved: input.brief ?? null, read: custom, said: kept, message: input.customerMessage, language: lang });
+    if (turn) {
+      const b = turn.brief;
+      const travelers = (b.adults ?? 0) + b.childAges.length + (b.childrenWithoutAge ?? 0);
+      const own = { travelDates: b.dates, travelers: travelers || null, budgetGbp: budgetTotal(b, travel.currency), departureCity: b.departureCity, hotelTier: b.style, packagePreference: null };
+      const leadFields = withKnown({ ...first.draft, leadFields: own as unknown as LeadFields }, input.knownFields).leadFields;
+      const result = replyResult({ ...first.draft, reply: turn.text, leadFields }, `${drafter.name}:${drafter.model}`, guardNames(firstFailures), promptRuns, persona, await resolveSources(input.agencyId, kept ? first.draft.kbIdsUsed : []));
+      return result.action === "reply" ? { ...result, brief: b, ...(turn.team ? { teamReason: turn.team } : {}) } : result;
+    }
+  }
   if (calculatorSkipped) return handoffResult("a price needs your team: Zeen couldn't work out the price for this group", lang, ["quote_needs_team"], withKnown(first.draft, input.knownFields), promptRuns);
   if (quote.kind === "team") {
     return handoffResult(`a price needs your team: ${quote.why}`, lang, ["quote_needs_team"], withKnown(first.draft, input.knownFields), promptRuns);
@@ -236,7 +273,7 @@ export async function runAgentPipeline(input: PipelineInput): Promise<PipelineRe
     return withGap(travel, first.draft, handoffResult(plainHandoffReason(first.draft, firstFailures), lang, guardNames(firstFailures), withKnown(first.draft, input.knownFields), promptRuns, withoutEmojis(withoutClosingQuestion(priced(first.draft)))));
   }
   const reply = async (draft: AgentDraft, model: string, triggered: string[]) => {
-    const sent = travel ? { ...draft, reply: withoutEmojis(withoutRepeatedQuestion(priced(draft), input.conversationHistory ?? "")) } : draft;
+    const sent = travel ? { ...draft, reply: withoutEmojis(withoutRepeatedQuestion(withPackageName(priced(draft), quote), input.conversationHistory ?? "")) } : draft;
     return withTeamReason(input.agencyId, travel, sent, replyResult(sent, model, triggered, promptRuns, persona, await resolveSources(input.agencyId, draft.kbIdsUsed)), quote);
   };
   // With a detail missing, even a clean first draft goes round again: it was written before anyone knew what to ask for.

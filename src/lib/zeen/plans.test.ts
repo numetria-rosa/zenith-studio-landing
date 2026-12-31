@@ -32,7 +32,13 @@ describe("Zeen's plans", () => {
     expect([zeenPlan("STARTER"), zeenPlan("GROWTH")].map((p) => [p.name, p.replies, p.seats, p.catalogue, p.price.GBP])).toEqual([["Starter", 1000, 1, 15, 39], ["Agency Pro", 2500, 3, 30, 79]]);
   });
   // Agency Pro's floor is the owner's accepted exception (about 77% at GBP 79 with the Haiku 4.5 backup).
-  it.each([["STARTER", MIN_MARGIN], ["GROWTH", 0.766]] as const)("%s keeps its margin floor even when its whole AI budget is spent, in every currency", (plan, floor) => {
+  it("Solo is $15 for 150 replies, one seat and five live trips", () => {
+    const p = zeenPlan("SOLO");
+    expect([p.name, p.replies, p.seats, p.catalogue, p.price.USD, p.smartImport]).toEqual(["Solo", 150, 1, 5, 15, false]);
+    expect(p.replies * PLANNING_COST_PER_REPLY_GBP).toBeLessThanOrEqual(p.aiBudget.USD);
+    expect(planLimits("travel", "SOLO", "USD").replies).toBe(150);
+  });
+  it.each([["STARTER", MIN_MARGIN], ["GROWTH", 0.766], ["SOLO", 0.73]] as const)("%s keeps its margin floor even when its whole AI budget is spent, in every currency", (plan, floor) => {
     for (const c of CURRENCIES) {
       const { gbp, infraGbp } = zeenPlan(plan);
       expect((gbp[c] - fee(gbp[c]) - infraGbp - zeenAiBudgetGbp(plan, c)) / gbp[c]).toBeGreaterThanOrEqual(floor);

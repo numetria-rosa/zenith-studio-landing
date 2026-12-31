@@ -91,7 +91,7 @@ describe("questions Zeen could not answer", () => {
 });
 
 describe("why a reply brings the team in", () => {
-  const context: TravelContext = { rules: DEFAULT_RULES, currency: "GBP", group: null, matches: [], fewLeft: [{ name: "Bali Escape", seats: 2, date: "12 Jul 2027" }], promptLine: "", matchLine: "", trips: [], packages: [] };
+  const context: TravelContext = { rules: DEFAULT_RULES, currency: "GBP", group: null, matches: [], fewLeft: [{ name: "Bali Escape", seats: 2, date: "12 Jul 2027" }], promptLine: "", matchLine: "", trips: [], packages: [], custom: null };
   it("an answer marked 'then hand over'", async () => {
     store.faqs = [{ title: "Refunds", fields: { question: "Refunds", answer: "See our policy", handoffAfter: true } }];
     expect(await teamReasonFor("a1", context, "See our policy", null, [{ id: "f1", kind: "FAQ", title: "Refunds" }])).toMatch(/Refunds/);

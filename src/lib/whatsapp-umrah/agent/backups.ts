@@ -1,5 +1,5 @@
-import { draftRequest, parseDraft, type DraftInput, type DraftResult } from "./draft";
-import { CORE_LANGUAGES, INTENTS, type AgentDraft, type GuardFailure } from "./types";
+import { asDraft, draftRequest, parseDraft, type DraftInput, type DraftResult } from "./draft";
+import { CORE_LANGUAGES, type GuardFailure } from "./types";
 
 /* The backup drafters between Groq and Claude (the owner's decision, 2026-12-01: Mistral, then OpenRouter, free tiers for
    now, Claude last). A backup is used only when its key is set. It gets the same instructions and reply schema as Groq, and
@@ -46,18 +46,6 @@ export type Backup = { name: Provider["name"]; model: string; draft: (input: Dra
     in the environment (the owner keeps them) without being used, until Mistral is on paid pay-as-you-go. */
 export function availableBackups(now = Date.now()): Backup[] {
   return PROVIDERS.filter((p) => process.env[p.keyEnv] && (!p.onlyIf || process.env[p.onlyIf] === "true") && (resting.get(p.name) ?? 0) <= now).map((p) => ({ name: p.name, model: p.model(), draft: (input, failures) => draftWith(p, input, failures) }));
-}
-
-/** The reply as our schema describes it, or null. Not every service enforces a schema strictly, and the checks and the
-    dashboard rely on these fields. */
-export function asDraft(value: unknown, languages: readonly string[]): AgentDraft | null {
-  const d = value as Partial<AgentDraft> | null;
-  if (!d || typeof d !== "object" || typeof d.reply !== "string" || !d.reply.trim()) return null;
-  if (!languages.includes(d.language as string) || !(INTENTS as readonly string[]).includes(d.intent as string)) return null;
-  if (typeof d.confidence !== "number" || typeof d.readyToBook !== "boolean" || !Array.isArray(d.kbIdsUsed) || !d.kbIdsUsed.every((x) => typeof x === "string")) return null;
-  if (d.handoffReason !== null && typeof d.handoffReason !== "string") return null;
-  if (d.leadFields !== null && typeof d.leadFields !== "object") return null;
-  return d as AgentDraft;
 }
 
 async function draftWith(p: Provider, input: DraftInput, failures: GuardFailure[]): Promise<DraftResult> {

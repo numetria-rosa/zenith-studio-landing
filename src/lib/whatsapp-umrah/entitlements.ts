@@ -31,13 +31,14 @@ const PLAN_FEATURES: Record<WaPlan, Set<Feature>> = {
   // pricing table in the original spec) without granting anything yet.
   GROWTH: new Set(),
   PRO: new Set(),
+  SOLO: new Set(),
 };
 
 /** Replies a month a plan promises. Sized so that PLANNING_COST_PER_REPLY_GBP x cap fits the plan's AI budget
     (economics.ts); the budget, not this count, is what finally protects the margin. */
-const PLAN_REPLY_CAP: Record<WaPlan, number> = { STARTER: 1000, GROWTH: 3500, PRO: 8000 };
-const PLAN_NUMBER_CAP: Record<WaPlan, number> = { STARTER: 1, GROWTH: 1, PRO: 3 };
-const PLAN_SEAT_CAP: Record<WaPlan, number> = { STARTER: 1, GROWTH: 3, PRO: 10 };
+const PLAN_REPLY_CAP: Record<WaPlan, number> = { STARTER: 1000, GROWTH: 3500, PRO: 8000, SOLO: 1000 };
+const PLAN_NUMBER_CAP: Record<WaPlan, number> = { STARTER: 1, GROWTH: 1, PRO: 3, SOLO: 1 };
+const PLAN_SEAT_CAP: Record<WaPlan, number> = { STARTER: 1, GROWTH: 3, PRO: 10, SOLO: 1 };
 
 export function can(plan: WaPlan, feature: Feature): boolean {
   return PLAN_FEATURES[plan].has(feature);

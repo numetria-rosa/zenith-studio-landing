@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getOwnedAgency } from "@/lib/whatsapp-umrah/dashboard-data";
 import { asVertical } from "@/lib/whatsapp-umrah/vertical";
+import { cleanCustomTrips, customTripsProblem } from "@/lib/zeen/kb/custom";
 import { cleanFaq, faqToText } from "@/lib/zeen/kb/faq";
 import { cleanInfo, infoToText } from "@/lib/zeen/kb/info";
 import { cleanPackage, packageToText } from "@/lib/zeen/kb/package";
@@ -137,6 +138,17 @@ export async function dismissUnansweredAction(agencyId: string, questionId: stri
 const FEATURES = ["website_import", "pdf_import", "pdf_attachments"] as const;
 
 /** The "Would you use this?" vote on a coming-soon feature. `answer: null` takes the vote back. */
+/** Saves how the agency plans trips from scratch. It can be saved half filled in, but only switched on when it is complete. */
+export async function saveCustomTripsAction(agencyId: string, input: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { agency } = await requireAgency(agencyId);
+  const customTrips = cleanCustomTrips(input);
+  const problem = customTrips.on ? customTripsProblem(customTrips) : null;
+  if (problem) return { ok: false, error: problem };
+  await db.waAgentSettings.upsert({ where: { agencyId: agency.id }, create: { agencyId: agency.id, customTrips }, update: { customTrips } });
+  refreshKb(agencyId);
+  return { ok: true };
+}
+
 export async function voteFeatureAction(agencyId: string, feature: string, answer: "YES" | "NO" | null): Promise<void> {
   const { agency, userId } = await requireAgency(agencyId);
   if (!(FEATURES as readonly string[]).includes(feature)) throw new Error("unknown_feature");
