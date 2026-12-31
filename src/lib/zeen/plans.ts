@@ -31,7 +31,7 @@ const STARTER: ZeenPlan = { name: "Starter", replies: 1000, seats: 1, catalogue:
 const AGENCY_PRO: ZeenPlan = { name: "Agency Pro", replies: 2500, seats: 3, catalogue: 30, smartImport: true, price: { GBP: 79, USD: 99, EUR: 89, CAD: 139, AED: 369, SAR: 379, SEK: 1090 }, gbp: { GBP: 79, USD: 72, EUR: 74, CAD: 73, AED: 73, SAR: 73.5, SEK: 76.5 }, infraGbp: 1.5, aiBudget: { GBP: 11, USD: 9.5, EUR: 10, CAD: 9.5, AED: 9.5, SAR: 9.5, SEK: 10 } };
 
 /** For independent agents, sold through partners only (owner's decision, 2026-12-30): $15 a month for 150 replies. Not on the public
-    page, and no Whop plan exists until the owner approves it. At the full AI budget it keeps about 74%, an accepted exception to the
+    page, its two hidden Whop plans (USD 15 a month, 150 a year) are in whop-ids.ts. At the full AI budget it keeps about 74%, an accepted exception to the
     80% rule. Only dollars are decided: the other prices are placeholders at Starter's ratio, for the type, and must not be sold. */
 const SOLO: ZeenPlan = { name: "Solo", replies: 150, seats: 1, catalogue: 5, smartImport: false, price: { GBP: 12, USD: 15, EUR: 14, CAD: 21, AED: 55, SAR: 58, SEK: 169 }, gbp: { GBP: 12, USD: 10.5, EUR: 11.5, CAD: 11, AED: 10.5, SAR: 11, SEK: 11.5 }, infraGbp: 1, aiBudget: { GBP: 0.75, USD: 0.75, EUR: 0.75, CAD: 0.75, AED: 0.75, SAR: 0.75, SEK: 0.75 } };
 

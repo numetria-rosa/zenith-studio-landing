@@ -199,7 +199,7 @@ The agent:
 - **Custom trips and Zeen Solo (2026-12-30):** Knowledge base > Custom trips (`WaAgentSettings.customTrips`, every plan). The model only
   reads what the client said; code picks the questions, works out the guide price from the agency's own figures and writes the closing
   (zeen/custom-trip.ts, texts in ten languages in custom-trip-words.ts); the brief is kept on `WaLead.brief`. Zeen Solo is `WaPlan.SOLO`:
-  USD 15, 150 replies, 1 seat, 5 live trips, sold through partners only, no Whop plan until the owner approves.
+  USD 15, 150 replies, 1 seat, 5 live trips, sold through partners only: two hidden Whop plans (USD 15 a month, 150 a year; whop-ids.ts), never linked from a public page.
 - **AI backups (2026-12-02, owner's decision):** when Groq fails (a rate limit fails at once, no waiting), or its draft fails a
   check: Cerebras (gpt-oss-120b, free tier, CEREBRAS_API_KEY), then Mistral and OpenRouter only if their key AND MISTRAL_ENABLED / OPENROUTER_ENABLED=true are set (off for now: the owner keeps the Mistral key), then Claude
   last (agent/backups.ts, both agents). Live-tested 2026-12-02: Cerebras works; Mistral answers 402 (its API needs paid

@@ -48,6 +48,9 @@ export const ZEEN_WHOP_PLANS: ZeenWhopPlan[] = [
   { plan: "STARTER", currency: "SEK", kind: "trial", yearly: true, id: "plan_ljbqG8lAuHmn4" },
   { plan: "GROWTH", currency: "SEK", kind: "trial", yearly: true, id: "plan_qiwj2avbDVxK7" },
   { plan: "GROWTH", currency: "SEK", kind: "upgrade", id: "plan_cOKWon5Dz2JBZ" },
+  // Zeen Solo, sold through partners only: never link it from a public page (2026-12-31, scripts/create-zeen-solo-whop-plan.mjs).
+  { plan: "SOLO", currency: "USD", kind: "trial", id: "plan_V031TUo7PQLcU" },
+  { plan: "SOLO", currency: "USD", kind: "trial", yearly: true, id: "plan_9r3cYVe4qf63M" },
 ];
 
 /** One-time plans for a pack of 500 extra replies. */
