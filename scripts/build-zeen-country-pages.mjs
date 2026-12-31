@@ -4,6 +4,7 @@
 // add it to scripts/zeen-pages/<language>.json (English text -> translation; "£" amounts are converted here).
 // None of the translations has been reviewed by a native speaker.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { writeLight } from "./build-zeen-light.mjs";
 import { swap } from "./zeen-pages/text.mjs";
 import { COUNTRIES, PRICES } from "./zeen-pages/markets.mjs";
 
@@ -164,3 +165,4 @@ for (const [slug, c] of Object.entries(COUNTRIES)) {
   writeFileSync(`public/demos/uk/zeen-countries/${slug}.html`, html);
   console.log(slug, c.lang, c.currency, (html.length / 1024).toFixed(0) + " KB");
 }
+writeLight(); // the light colours follow the UK page too
